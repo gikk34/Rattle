@@ -132,6 +132,7 @@ const LADDER='Find five secret words from their clues, one at a time, from 3 let
 const clueOf=w=>CLUE3[w]||CLUES[w];
 const val=r=>r.pts-(r.ms||0)/1e6; /* rounds are won on this */
 const clock=ms=>{const t=Math.floor(ms/100);return Math.floor(t/600)+':'+String(Math.floor(t/10)%60).padStart(2,'0')+'.'+t%10};
+const climbed=(n,ms)=>n===RUNGS?`Finished in ${clock(ms)}`:n?`Last word at ${clock(ms)}`:'Didn’t find the first word';
 /* a ladder ignores every other setting */
 const rules=c=>c.ladder?{...DEF,ladder:true,size:c.size,match:c.match,secs:120,bonus:false,cancel:false,cancel3:false}:{...c};
 let LIST7=null,CW=null;
@@ -249,21 +250,24 @@ function home(){G=null;LV.leave();
  <div class="modes">${WEB?'<button class="mode hot" id="live"><b>Play together</b><span>Each on your own phone, no sign-in</span></button>':'<button class="mode hot" id="duo"><b>Two phones</b><span>Same board on each phone, no sign-in</span></button>'}
  <button class="mode" id="pass"><b>Pass the phone</b><span>One phone, 2 to 8 players, same board each</span></button>
  ${WEB?'':'<button class="mode" id="live"><b>Live party</b><span>Scores sync by themselves, everyone signs in to Claude</span></button>'}
- <div class="two"><button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
- <button class="mode" id="daily"><b>Daily puzzle</b><span id="dayl">${dayLine()}</span></button></div>
+ <div class="two"><button class="mode" id="daily"><b>Daily puzzle</b><span id="dayl">${dayLine()}</span></button>
+ <button class="mode" id="dailyL"><b>Daily ladder</b><span id="daylL">${dayLine('L')}</span></button></div>
+ <button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
  <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button></div>
- <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Turn on any mix of modes when you set up a game.</li><li>Bonus tiles: 2L and 3L multiply that letter. 2W and 3W multiply the whole word. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Daily puzzle: one try at the same board as everyone else, new each day. Its secret word is worth ${DAILY.sp} points.</li><li>Secret word ladder: a separate game you pick in the settings. ${LADDER}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
+ <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Turn on any mix of modes when you set up a game.</li><li>Bonus tiles: 2L and 3L multiply that letter. 2W and 3W multiply the whole word. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Daily puzzle: one try at the same board as everyone else, new each day. Its secret word is worth ${DAILY.sp} points.</li><li>Daily ladder: one try at the same Secret word ladder as everyone else, new each day. The fastest to finish wins.</li><li>Secret word ladder: a separate game you pick in the settings. ${LADDER}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
  trace($('.tray'),[5,2,7,11]);
  $('#live').onclick=()=>liveHome();if($('#duo'))$('#duo').onclick=()=>duoSetup();$('#board').onclick=()=>{LB.type=LB.size=null;boardPage()};$('#pass').onclick=passSetup;$('#solo').onclick=()=>soloSetup();
- $('#daily').onclick=()=>{settle();dayDone()?results():dailyPage()}}
+ for(const k of['','L'])$('#daily'+k).onclick=()=>{settle();dayDone(k)?results():dailyPage(k)}}
 
-/* ---------- daily puzzle ----------
+/* ---------- daily puzzle and daily ladder ----------
    Everyone gets the same board for the date on their phone, and one try: the clock keeps running if you leave.
    On the website each finished daily is shared as a small stored message {n:name, l:words, t:when}, and every phone
    works out the scores from the words itself. Phones pass on what they know, so a relay that forgets is refilled.
-   DAY.all keeps {day:{playerId:{n,l,t,p,c,s}}}: p points, c how many words, s whether the secret word was found. */
-const DAILY={size:4,secs:120,bonus:true,tl:1,min:3,secret:true,sp:30},daySeed=d=>'daily-'+d;
-const dayBack=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return dayOf(d)},week=()=>[0,1,2,3,4,5,6].map(dayBack);
+   DAY.all keeps {day:{playerId:{n,l,t,p,c,s,m}}}: p points, c how many words, s whether the secret word was found.
+   There are two dailies. k is '' for the puzzle and 'L' for the ladder, and a ladder's day is written L2026-12-28. Its p
+   is how many words were found and m (also in its message) how many ms in the last one was. */
+const DAILY={size:4,secs:120,bonus:true,tl:1,min:3,secret:true,sp:30},DAILYL=rules({ladder:true,size:4,match:'open'}),daySeed=d=>'daily-'+d,cfgFor=d=>d[0]==='L'?DAILYL:DAILY;
+const dayBack=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return dayOf(d)},week=()=>['','L'].flatMap(k=>[0,1,2,3,4,5,6].map(n=>k+dayBack(n)));
 let pid=store.get('pid','');if(!/^[0-9a-f]{12}$/.test(pid))store.set('pid',pid=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join(''));
 const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const DAY={all:store.get('days',{}),net:null,state:'wait',view:'today',opened:0,
@@ -271,10 +275,11 @@ const DAY={all:store.get('days',{}),net:null,state:'wait',view:'today',opened:0,
  /* returns true if the entry is new; for one player the earliest finish counts */
  add(day,id,e){if(!week().includes(day)||!/^[0-9a-f]{12}$/.test(id)||!e||typeof e.n!=='string'||typeof e.l!=='string'||e.l.length>3000||!Number.isFinite(e.t))return false;
   const name=e.n.trim().slice(0,14),of=this.all[day]??={},old=of[id];if(!name||old&&old.t<=e.t||!old&&Object.keys(of).length>=300)return false;
-  const b=board(daySeed(day),DAILY),r=judge(b,[{id,name,words:e.l.split(' ').filter(Boolean)}],DAILY)[0];
-  of[id]={n:RUDE.test(name.toLowerCase())?'Player':name,l:r.ws.map(x=>x.w).join(' '),t:e.t,p:r.pts,c:r.ws.length,s:r.extra.length>0};this.keep();return true},
+  const words=e.l.split(' ').filter(Boolean),r=judge(board(daySeed(day),cfgFor(day)),[{id,name,words,t:words.map(()=>e.m)}],cfgFor(day))[0];
+  of[id]={n:RUDE.test(name.toLowerCase())?'Player':name,l:r.ws.map(x=>x.w).join(' '),t:e.t,p:r.pts,c:r.ws.length,s:r.extra.length>0,...(r.ms?{m:r.ms}:{})};this.keep();return true},
  post(day,e){if(this.add(day,pid,e))this.net?.put(day,pid,this.wire(this.all[day][pid]))},
- wire:({n,l,t})=>({n,l,t}),
+ wire:({n,l,t,m})=>({n,l,t,...(m?{m}:{})}),
+ v:e=>e.p-(e.m||0)/1e6, /* what a day is won on */
  async open(){this.opened=Date.now();if(!WEB||this.net||this.busy)return;this.busy=true;this.state='wait';
   try{this.net=await RattleNet.store(week(),(day,id,e)=>{if(this.add(day,id,e)){clearTimeout(this.t);this.t=setTimeout(()=>drawDays(),60)}},
     ()=>week().flatMap(d=>Object.entries(this.all[d]||{}).filter(([,e])=>typeof e.l==='string').map(([id,e])=>[d,id,this.wire(e)])));this.state='on'}catch(e){console.warn('daily',e?.code||e);this.state='off'}
@@ -282,31 +287,34 @@ const DAY={all:store.get('days',{}),net:null,state:'wait',view:'today',opened:0,
  close(){this.net?.close();this.net=null},
  /* one line per name, best first; the same name twice in a day counts the first finish */
  table(day){const m=new Map();for(const[id,e]of Object.entries(this.all[day]||{}).sort((a,b)=>a[1].t-b[1].t||(a[0]<b[0]?-1:1))){const k=e.n.toLowerCase();if(!m.has(k))m.set(k,{...e,id})}
-  const mine=(this.all[day]?.[pid]?.n||'').toLowerCase(),l=[...m].map(([k,e])=>({...e,me:k===mine})).sort((a,b)=>b.p-a.p||a.t-b.t);l.forEach(e=>e.at=1+l.filter(x=>x.p>e.p).length);return l},
- totals(){const m=new Map(),now=today();for(const d in this.all)for(const e of this.table(d)){const k=e.n.toLowerCase(),x=m.get(k)||{n:e.n,won:0,played:0,pts:0,best:0,s:0};x.won+=e.at===1&&d!==now;x.played++;x.pts+=e.p;x.best=Math.max(x.best,e.p);x.s+=e.s;x.me||=e.me;m.set(k,x)}return[...m.values()].sort((a,b)=>b.won-a.won||b.pts-a.pts)}};
+  const mine=(this.all[day]?.[pid]?.n||'').toLowerCase(),l=[...m].map(([k,e])=>({...e,me:k===mine})).sort((a,b)=>this.v(b)-this.v(a)||a.t-b.t);l.forEach(e=>e.at=1+l.filter(x=>this.v(x)>this.v(e)).length);return l},
+ totals(k){const m=new Map(),now=k+today();for(const d in this.all)if((d[0]==='L')===(k==='L'))for(const e of this.table(d)){const k=e.n.toLowerCase(),x=m.get(k)||{n:e.n,won:0,played:0,pts:0,best:0,s:0,fast:0};if(e.m&&e.p===RUNGS)x.fast=Math.min(x.fast||1e9,e.m);x.won+=e.at===1&&d!==now;x.played++;x.pts+=e.p;x.best=Math.max(x.best,e.p);x.s+=e.s;x.me||=e.me;m.set(k,x)}return[...m.values()].sort((a,b)=>b.won-a.won||b.pts-a.pts)}};
 setInterval(()=>{if(DAY.net&&Date.now()-DAY.opened>15000&&!$('#days'))DAY.close();else if(!DAY.net&&!DAY.busy&&DAY.state==='off'&&$('#days')&&Date.now()-DAY.opened>8000)DAY.open()},3000);
-const dayDone=()=>{const d=store.get('daily',null);if(!d||d.day!==today()||!d.cfg.sp)return false;G={mode:'daily',cfg:DAILY,seed:daySeed(d.day),players:[{id:'me',name:'You',words:d.words,tot:0}],round:1};return true};
-const place=()=>{const l=DAY.table(today()),e=l.find(x=>x.me);return e?`${nth(e.at)} of ${l.length}`:''};
-const dayLine=()=>{const d=store.get('daily',null);return d&&d.day===today()&&d.cfg.sp?`You scored ${d.pts}${WEB&&place()?', '+place():''}`:'Find the secret word'};
+const dayDone=(k='')=>{const d=store.get('daily'+k,null);if(!d||d.day!==k+today()||!k&&!d.cfg.sp)return false;G={mode:'daily',kind:k,cfg:cfgFor(d.day),seed:daySeed(d.day),players:[{id:'me',name:'You',words:d.words,t:d.t||[],tot:0}],round:1};return true};
+const place=k=>{const l=DAY.table(k+today()),e=l.find(x=>x.me);return e?`${nth(e.at)} of ${l.length}`:''};
+const dayLine=(k='')=>{const d=store.get('daily'+k,null);if(!d||d.day!==k+today()||!k&&!d.cfg.sp)return k?'Climb from 3 letters to 7':'Find the secret word';
+ return(k?d.pts===RUNGS?'Finished in '+clock(d.t.at(-1)):`${d.pts} of ${RUNGS} words`:'You scored '+d.pts)+(WEB&&place(k)?', '+place(k):'')};
 /* a daily in progress is saved after every word; once its time is up it counts, even if the page was closed */
-function settle(){const u=store.get('dayrun',null);if(!u||Date.now()<u.end)return;store.set('dayrun',null);const b=board(daySeed(u.day),DAILY),r=judge(b,[{id:'me',name:'You',words:u.words}],DAILY)[0];store.set('daily',{day:u.day,cfg:DAILY,words:u.words,pts:r.pts});if(WEB)DAY.post(u.day,{n:u.name,l:u.words.join(' '),t:u.end})}
-function dailyPlay(){let u=store.get('dayrun',null);if(!u&&dayDone())return results();if(!u){u={day:today(),end:Date.now()+3000+DAILY.secs*1000,words:[],name:store.get('me','')||'Player'};store.set('dayrun',u)}
- G={mode:'daily',cfg:DAILY,seed:daySeed(u.day),players:[{id:'me',name:'You',words:u.words,tot:0}],round:1,turn:0};
- play({b:board(G.seed,DAILY),secs:DAILY.secs,end:u.end,words:u.words,label:'Daily puzzle',leave:home,onCount(){store.set('dayrun',u)},done(){u.end=Math.min(u.end,Date.now());store.set('dayrun',u);settle();results()}})}
-function dailyPage(){settle();const run=store.get('dayrun',null),done=dayDone();G=null;
- show('daily',top()+`<div class="col"><h2>Daily puzzle</h2>${done?'':`<p>One try, ${DAILY.secs} seconds, and the same board for everyone today. Find the secret word from its clue for ${DAILY.sp} extra points.</p>${run?'<p>Your clock is still running.</p>':''}
+function settle(){for(const k of['','L']){const u=store.get('dayrun'+k,null);if(!u||Date.now()<u.end)continue;store.set('dayrun'+k,null);const c=cfgFor(u.day),r=judge(board(daySeed(u.day),c),[{id:'me',name:'You',words:u.words,t:u.t}],c)[0];
+ store.set('daily'+k,{day:u.day,cfg:c,words:u.words,t:u.t,pts:r.pts});if(WEB)DAY.post(u.day,{n:u.name,l:u.words.join(' '),t:u.end,...(r.ms?{m:r.ms}:{})})}}
+function dailyPlay(k=G?.kind||''){let u=store.get('dayrun'+k,null);if(!u&&dayDone(k))return results();if(!u)u={day:k+today(),end:Date.now()+3000+DAILY.secs*1000,words:[],t:[],name:store.get('me','')||'Player'};
+ const c=cfgFor(u.day),save=()=>store.set('dayrun'+k,u),done=()=>{u.end=Math.min(u.end,Date.now());save();settle();results()};save();
+ G={mode:'daily',kind:k,cfg:c,seed:daySeed(u.day),players:[{id:'me',name:'You',words:u.words,t:u.t,tot:0}],round:1,turn:0};if(k&&u.words.length===RUNGS)return done();
+ play({b:board(G.seed,c),secs:c.secs,end:u.end,words:u.words,label:k?'Daily ladder':'Daily puzzle',leave:home,...(k?{onFind(){u.t.push(sinceStart())}}:{}),onCount:save,done})}
+function dailyPage(k=''){settle();const run=store.get('dayrun'+k,null),done=dayDone(k);G=null;
+ show('daily',top()+`<div class="col"><h2>${k?'Daily ladder':'Daily puzzle'}</h2>${done?'':`<p>${k?`One try, and the same ladder for everyone today. Find five secret words from their clues, from 3 letters up to 7, in ${DAILY.secs} seconds. The fastest to the top wins.`:`One try, ${DAILY.secs} seconds, and the same board for everyone today. Find the secret word from its clue for ${DAILY.sp} extra points.`}</p>${run?'<p>Your clock is still running.</p>':''}
  ${WEB&&!run?`<div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"><p class="soft">Your name, words and score are shared with everyone who plays the daily.</p><p class="err" id="msg" role="status"></p></div>`:''}`}
- <button class="btn hot" id="go">${done?'See today’s words':run?'Back to the puzzle':'Start'}</button>${WEB?'<div id="days" class="names"></div>':''}</div>`);
+ <button class="btn hot" id="go">${done?'See today’s words':run?`Back to the ${k?'ladder':'puzzle'}`:'Start'}</button>${WEB?`<div id="days" class="names" data-kind="${k}"></div>`:''}</div>`);
  wireTop(home);if($('#me'))$('#me').oninput=e=>store.set('me',e.target.value.trim());
- $('#go').onclick=()=>{if(dayDone())return results();if(WEB&&!store.get('dayrun',null)&&!store.get('me','')){$('#msg').textContent='Add your name first, so the leaderboard knows who you are.';return $('#me').focus()}dailyPlay()};
+ $('#go').onclick=()=>{if(dayDone(k))return results();if(WEB&&!store.get('dayrun'+k,null)&&!store.get('me','')){$('#msg').textContent='Add your name first, so the leaderboard knows who you are.';return $('#me').focus()}dailyPlay(k)};
  if(WEB){DAY.open();drawDays()}}
-function drawDays(){const l=$('#dayl');if(l)l.textContent=dayLine();const el=$('#days');if(!el)return;
+function drawDays(){for(const k of['','L']){const l=$('#dayl'+k);if(l)l.textContent=dayLine(k)}const el=$('#days');if(!el)return;const k=el.dataset.kind;
  if(!WEB){el.innerHTML='<p class="soft">The daily leaderboard is in the website version of Rattle.</p>';return}
- const v=DAY.view,day=v==='yday'?dayBack(1):today(),own=DAY.all[day]?.[pid],t=v==='all'?DAY.totals():DAY.table(day),i=t.findIndex(x=>x.me),show=t.map((x,k)=>[x,k]).filter(([,k])=>k<20||k===i),me=t[i];
+ const v=DAY.view,day=k+(v==='yday'?dayBack(1):today()),own=DAY.all[day]?.[pid],t=v==='all'?DAY.totals(k):DAY.table(day),i=t.findIndex(x=>x.me),show=t.map((x,k)=>[x,k]).filter(([,k])=>k<20||k===i),me=t[i];
  const line=(a,b,c,e)=>`<li${e.me?' class="me"':''}><span class="at">${a}</span><div><b>${esc(e.n)}${e.me?' (you)':''}</b><span class="soft">${b}</span></div><b class="n">${c}</b></li>`;
- el.innerHTML=`${v!=='all'&&me?`<h2>${v==='today'?'You’re':'You finished'} ${nth(me.at)} of ${t.length}</h2>`:'<h3>Daily leaderboard</h3>'}
+ el.innerHTML=`${v!=='all'&&me?`<h2>${v==='today'?'You’re':'You finished'} ${nth(me.at)} of ${t.length}</h2>`:`<h3>Daily ${k?'ladder ':''}leaderboard</h3>`}
  <div class="seg">${[['today','Today'],['yday','Yesterday'],['all','All days']].map(([k,n])=>`<button data-day="${k}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>
- ${t.length?`<ol class="days">${show.map(([e])=>v==='all'?line('',`${e.played} day${e.played===1?'':'s'} played, average ${(e.pts/e.played).toFixed(1)}, best ${e.best}`,`${e.won} won`,e):line(e.at,`${e.c} word${e.c===1?'':'s'}${e.s?', found the secret word':''}`,e.p,e)).join('')}</ol>`:`<p>${v==='yday'?'No scores from yesterday.':v==='all'?'No scores yet.':'Nobody has finished today’s puzzle yet.'}</p>`}
+ ${t.length?`<ol class="days">${show.map(([e])=>v==='all'?line('',`${e.played} day${e.played===1?'':'s'} played, ${k?`${(e.pts/e.played).toFixed(1)} words a day${e.fast?`, fastest ${clock(e.fast)}`:''}`:`average ${(e.pts/e.played).toFixed(1)}, best ${e.best}`}`,`${e.won} won`,e):line(e.at,k?climbed(e.p,e.m):`${e.c} word${e.c===1?'':'s'}${e.s?', found the secret word':''}`,k?`${e.p} of ${RUNGS}`:e.p,e)).join('')}</ol>`:`<p>${v==='yday'?'No scores from yesterday.':v==='all'?'No scores yet.':'Nobody has finished today’s '+(k?'ladder':'puzzle')+' yet.'}</p>`}
  ${v==='all'&&t.length?'<p class="soft">Today counts as a win once the day is over. This phone keeps every day it has seen, back to when you started using it.</p>':''}
  ${own&&v!=='all'&&me&&me.id!==pid?'<p class="soft">Someone finished earlier under the same name, and only the first score counts. If that wasn’t you, use a different name tomorrow.</p>':''}
  ${DAY.state==='on'?'':`<p class="soft">${DAY.state==='wait'?'Getting everyone’s scores…':'Can’t reach the leaderboard right now. Your score is saved on this phone and goes up next time you open Rattle online.'}</p>`}`;
@@ -374,19 +382,19 @@ function finishLocal(){const rows=judge(board(G.seed,G.cfg),G.players,G.cfg);if(
 }
 function results(){if(G.mode==='duo')return duoResults();const pass=G.mode==='pass',b=board(G.seed,G.cfg),rows=judge(b,G.players,G.cfg);
  const tot=Object.fromEntries(G.players.map(p=>[p.id,p.tot])),who=Object.fromEntries(G.players.map(p=>[p.id,p.name])),m=G.cfg.match,champ=pass?matchWinner(m,G.wins||{},tot,G.round):null,last=!!champ;
- drawResults({b,rows,tot,multi:pass,title:!pass?null:champ?who[champ]+' wins the match':'Round '+G.round,note:pass?(champ?final(m,G.wins,tot,who):standing(m,G.wins||{},tot,G.round,who)||wonLine(G.cfg,G.wins,who)):G.mode==='solo'?(G.newBest?`New best for ${typeName(typeOf(G.cfg))}, ${sq(G.cfg.size)}.`:''):G.mode==='daily'?'Come back tomorrow for a new puzzle.':'',
+ drawResults({b,rows,tot,multi:pass,title:!pass?null:champ?who[champ]+' wins the match':'Round '+G.round,note:pass?(champ?final(m,G.wins,tot,who):standing(m,G.wins||{},tot,G.round,who)||wonLine(G.cfg,G.wins,who)):G.mode==='solo'?(G.newBest?`New best for ${typeName(typeOf(G.cfg))}, ${sq(G.cfg.size)}.`:''):G.mode==='daily'?`Come back tomorrow for a new ${G.kind?'ladder':'puzzle'}.`:'',
  actions:pass?`<button class="btn hot" id="next">${last?'Play again':'Next round'}</button>`:G.mode==='solo'?'<button class="btn hot" id="next">New board</button>':'<button class="btn hot" id="next">Play solo</button>',back:home});
- if(G.mode==='daily'){$('.res>div>div').insertAdjacentHTML('afterend','<div id="days" class="names"></div>');DAY.view='today';DAY.open();drawDays()}
+ if(G.mode==='daily'){$('.res>div>div').insertAdjacentHTML('afterend',`<div id="days" class="names" data-kind="${G.kind||''}"></div>`);DAY.view='today';DAY.open();drawDays()}
  $('#next').onclick=()=>{if(G.mode==='daily')return soloSetup();if(pass&&!last){G.round++;G.turn=0;G.seed=mkSeed();G.players.forEach(p=>p.words=[]);return handoff()}begin({mode:G.mode,cfg:G.cfg,seed:mkSeed(),players:G.players.map(p=>({id:p.id,name:p.name,tot:0}))})}}
 /* short definitions, one file per first letter, fetched the first time one is needed. "=run" means a form of "run". */
 const DEFS={};
 const defFile=l=>DEFS[l]??=fetch(`defs/${l}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete DEFS[l];throw e});
 async function define(w){const el=$('#def');el.dataset.w=w;const put=(t,of)=>{if(el.dataset.w!==w)return;el.textContent='';const b=document.createElement('b');b.textContent=w;el.append(b,of?` (from ${of}): `:': ',t)};
  put('looking it up…');try{let d=(await defFile(w[0]))[w],of='';if(d?.[0]==='='){of=d.slice(1);d=(await defFile(of[0]))[of]}put(d||'no short definition for this one.',d?of:'')}catch{put('couldn’t load the definition. Tap the word to try again.')}}
-function ladderResults({b,rows,tot,multi,title,note,actions,back}){const w=rows.filter(r=>val(r)===val(rows[0])),how=r=>r.pts===RUNGS?`Finished in ${clock(r.ms)}`:r.pts?`${r.pts} of ${RUNGS}, the last at ${clock(r.ms)}`:'Didn’t find the first word';
+function ladderResults({b,rows,tot,multi,title,note,actions,back}){const w=rows.filter(r=>val(r)===val(rows[0])),how=r=>climbed(r.pts,r.ms);
  if(multi&&/^Round \d+$/.test(title))title=w.length===1?`${w[0].name} wins round ${title.slice(6)}`:title+' is a tie';
  show('results',top()+`<div class="res w"><div>${multi?`<h2>${esc(title)}</h2>`:`<div><p class="big">${rows[0].pts} of ${RUNGS}</p><p>${how(rows[0])}.</p></div>`}${note?`<p class="soft">${esc(note)}</p>`:''}
- ${multi?`<ol class="days">${rows.map(r=>`<li><div><b>${esc(r.name)}</b><span class="soft">${how(r)}</span></div><b class="n">${r.pts}</b></li>`).join('')}</ol>`:''}<div class="wrap">${actions}</div>
+ ${multi?`<ol class="days">${rows.map(r=>`<li><div><b>${esc(r.name)}</b><span class="soft">${how(r)}</span></div><b class="n">${r.pts} of ${RUNGS}</b></li>`).join('')}</ol>`:''}<div class="wrap">${actions}</div>
  <h3>The ladder</h3><ul class="days">${b.ladder.map(w=>`<li><button class="chip" data-w="${w}">${w}</button><div><span>${esc(clueOf(w))}</span></div></li>`).join('')}</ul></div>
  <div>${tiles(b)}<p class="def soft">Tap a word to see it on the board.</p></div></div>`);wireWords(b,back)}
 function wireWords(b,back){wireTop(back);$$('[data-w]').forEach(c=>c.onclick=()=>{$$('.chip.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');if(!b.ladder)define(c.dataset.w);trace($('.tray'),b.all.get(c.dataset.w).path);if(innerWidth<680)$('.tray').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
@@ -480,7 +488,7 @@ const LSTATS=[STATS[0],STATS[1],['Fastest finish',p=>p.fin?1/p.fast:0,p=>p.fin?c
 function boardPage(msg=''){const all=LB.rounds('any'),type=LB.type??all[0]?.[1].type??'all',size=LB.size??all[0]?.[1].size??'all',rs=LB.rounds(type,size),top5=LB.stats(type,size).slice(0,6);
  const types=[...new Set(all.map(x=>x[1].type).concat(type==='all'?[]:type))],Z={4:sq(4),5:sq(5),6:sq(6)},pick=(k,v,list)=>`<div class="seg">${list.map(([x,t])=>`<button data-k="${k}" data-f="${x}" aria-pressed="${x===String(v)}">${t}</button>`).join('')}</div>`;
  const each=types.flatMap(t=>[4,5,6].map(z=>[t,z,LB.stats(t,z)])).filter(x=>x[2].length);
- show('board',top()+`<div class="col"><h2>Leaderboard</h2>${WEB?'<button class="btn" id="todaily">Daily puzzle leaderboard</button>':''}${all.length?`<div class="names"><div class="wrap pick">${[['all','All modes'],...types.map(t=>[t,typeName(t)])].map(([x,t])=>`<button data-k="type" data-f="${esc(x)}" aria-pressed="${x===type}">${t}</button>`).join('')}</div>${pick('size',size,[['all','All sizes'],...Object.entries(Z)])}</div>`:''}
+ show('board',top()+`<div class="col"><h2>Leaderboard</h2>${WEB?'<div class="two"><button class="btn" id="todaily">Daily puzzle</button><button class="btn" id="todailyL">Daily ladder</button></div>':''}${all.length?`<div class="names"><div class="wrap pick">${[['all','All modes'],...types.map(t=>[t,typeName(t)])].map(([x,t])=>`<button data-k="type" data-f="${esc(x)}" aria-pressed="${x===type}">${t}</button>`).join('')}</div>${pick('size',size,[['all','All sizes'],...Object.entries(Z)])}</div>`:''}
  ${top5.length?`<div class="podium">${top5.map(p=>`<div><b>${p.won}</b><span>${esc(p.n)}</span></div>`).join('')}</div><p class="soft">Rounds won, out of ${rs.length} played: ${type==='all'?'all modes':typeName(type)}, ${size==='all'?'all board sizes':Z[size]}.${type==='all'&&types.some(extra)?' Extra bonus tiles and Secret word ladder rounds aren’t included.':''}</p>
  <div class="scroll"><table><thead><tr><th><span class="vh">Stat</span></th>${top5.map(p=>`<th>${esc(p.n)}</th>`).join('')}</tr></thead><tbody>${(type==='ladder'?LSTATS:STATS).map(([t,v,f])=>{const hi=v?Math.max(...top5.map(v)):0;return`<tr><th>${t}</th>${top5.map(p=>`<td${v&&hi>0&&v(p)===hi&&top5.length>1?' class="hi"':''}>${esc((f||v)(p))}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
  <h3>Recent rounds</h3><ul class="log">${rs.slice(0,15).map(([k,v])=>`<li><div><b>${[...v.res].sort((a,b)=>b.p-a.p||(a.m||0)-(b.m||0)).map(x=>esc(x.n)+' '+esc(x.p)+(x.m?` (${clock(x.m)})`:'')).join(', ')}</b><span class="soft">${esc(new Date(+v.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}, ${typeName(v.type)}, ${Z[v.size]||''}, ${esc(v.secs)} seconds${v.min>3?`, ${+v.min}+ letters`:''}</span></div><button class="btn" data-rm="${esc(k)}">Remove</button></li>`).join('')}</ul>`
@@ -489,7 +497,7 @@ function boardPage(msg=''){const all=LB.rounds('any'),type=LB.type??all[0]?.[1].
  ${all.length?`<div class="opt"><h3>Copy this leaderboard</h3><p class="soft">Copies every round, so you can paste it into Rattle ${WEB?'on another phone':'on another phone or on the website'}.</p><button class="btn" id="cplb">Copy leaderboard</button></div>`:''}
  <div class="opt"><label for="old"><h3>Add earlier rounds</h3></label><p class="soft">Paste a copied leaderboard, or everyone’s “Rattle…” messages from the same round, one after another. Adding a round twice counts it once.</p><textarea id="old" rows="4" placeholder="Paste here"></textarea><button class="btn" id="addold">Add</button><p class="err" id="msg" role="status">${esc(msg)}</p></div>
  <p class="soft">Use the same name every time, or you’ll show up as two people. ${LB.col?'Your leaderboard is saved to your Claude account.':WEB?'It’s saved in this browser. Each time you play together, your phones also swap any rounds the other is missing.':'This leaderboard is saved in this browser only, so clearing its data erases it.'}</p></div>`);
- wireTop(home);if(WEB)$('#todaily').onclick=dailyPage;$$('[data-f]').forEach(b=>b.onclick=()=>{LB.type=type;LB.size=size;LB[b.dataset.k]=b.dataset.k==='size'&&b.dataset.f!=='all'?+b.dataset.f:b.dataset.f;boardPage()});
+ wireTop(home);if(WEB)for(const k of['','L'])$('#todaily'+k).onclick=()=>dailyPage(k);$$('[data-f]').forEach(b=>b.onclick=()=>{LB.type=type;LB.size=size;LB[b.dataset.k]=b.dataset.k==='size'&&b.dataset.f!=='all'?+b.dataset.f:b.dataset.f;boardPage()});
  $$('[data-go]').forEach(b=>b.onclick=()=>{LB.type=b.dataset.go;LB.size=+b.dataset.z;boardPage()});
  $$('[data-rm]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';return}LB.remove(b.dataset.rm);const y=scrollY;boardPage();scrollTo(0,y)});
  if($('#cplb'))$('#cplb').onclick=async e=>{try{await navigator.clipboard.writeText(LB.text());e.target.textContent='Copied'}catch{const i=$('#old');i.value=LB.text();i.focus();i.select();$('#msg').textContent='Copy the text in the box above.'}};
