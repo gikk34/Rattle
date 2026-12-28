@@ -1,0 +1,7 @@
+{
+  // Cloudflare serves this folder as it is; .assetsignore lists what stays out. A push to main publishes it.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rattle",
+  "compatibility_date": "2026-12-28",
+  "assets": { "directory": "." }
+}
