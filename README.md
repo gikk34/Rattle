@@ -9,3 +9,5 @@ Find words in a tray of letter tiles, scored by letter value. Play together on s
 - `net.js`: passes encrypted messages between phones through free public MQTT relays
 - `mqtt.min.js`: [MQTT.js](https://github.com/mqttjs/MQTT.js), MIT license
 - `defs/`: short definitions from WordNet 3.1 and Webster's 1913 dictionary, see `defs/LICENSE.txt`
+- `clues.json`: common words and their definitions, for Secret word
+- `manifest.webmanifest`, `icon-*.png`: let phones add the site to the home screen as an app
