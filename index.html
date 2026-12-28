@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Rattle</title>
-<meta name="description" content="A party word game: find words in a tray of letter tiles, scored by letter value. Play together on your own phones.">
+<meta name="description" content="The fast-paced party game for word lovers. Play with friends in the same room or across the world.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rattle"><meta name="theme-color" content="#1f4fd8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#10266b" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rattle"><meta name="theme-color" content="#234536">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#1f4fd8,#10266b);--deep:light-dark(#163aa6,#0a1a4d);--well:light-dark(#0f2c85,#07123a);--ink:#fff;--soft:light-dark(#dbe5ff,#b9c8f5);--line:#ffffff38;
+:root{color-scheme:light dark;--bg:#234536;--deep:#17332a;--well:#0f251d;--ink:#faeeda;--soft:#cfd8c4;--line:#faeeda38;
 --wood:#f8dfae;--woodlo:#d9ae66;--tink:#2a1a0c;--hot:#ff6a45;--hotink:#2a0d04;--good:#ffe27a;--tray:#2c2c2c;--honey:#c9a06b;--honeylo:#8f6a3c;--brown:#2c1a0a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -41,8 +41,8 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 .t[class*=b]{padding-top:22%;gap:calc(5cqw/var(--n));font-size:calc(42cqw/var(--n))}
 .t em{position:absolute;left:0;top:0;font:700 max(11px,calc(15cqw/var(--n)))/1 Rubik,sans-serif;padding:7% 9%;border-radius:40% 0 40% 0;color:#fff}
 .grid[style="--n:6"] .t em{font-size:10px;padding:2px 3px 2px 4px;border-radius:7px 0 6px 0}.grid[style="--n:6"] .t{font-size:calc(42cqw/6)}
-.b2L{--rim:#1d9e75}.b2W{--rim:#ef9f27}.b2L em,.b2W em{background:var(--rim);color:var(--brown)}.b3L{background:#9dbcf7}.b3L em{background:#1c3fa8}.b3W{background:#ff9d8a}.b3W em{background:#a3200c}
-.b3L,.b3W{box-shadow:0 .9cqw 0 #0005}.b2L,.b2W{box-shadow:inset 0 0 0 max(3px,calc(5cqw/var(--n))) var(--rim),0 .9cqw 0 var(--honeylo)}
+.b2L,.b3L{--rim:#1d9e75}.b2W,.b3W{--rim:#ef9f27}.t[class*=b] em{background:var(--rim);color:var(--brown)}
+.t[class*=b]{box-shadow:inset 0 0 0 max(3px,calc(5cqw/var(--n))) var(--rim),0 .9cqw 0 var(--honeylo)}
 .t.on{background:var(--good);transform:scale(.94)}
 .t.lit{outline:4px solid var(--hot);outline-offset:1px;animation:lit 1s ease-in-out infinite alternate}.t.lit:not(.on){background:#ffd0bf}@keyframes lit{to{outline-color:#fff}}
 .tray svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -56,7 +56,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 .cur{min-height:44px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:26px;font-weight:800;text-align:center}
 .m2L,.m2W{padding:0 .18em;margin:0 .06em;border-radius:.22em;color:var(--tink)}.m2L{background:#1d9e75}.m2W{background:#ef9f27}.cur small{font-size:16px;font-weight:500}.cur.ok{color:var(--good)}
 .acts{display:flex;justify-content:center;gap:10px}
-.rdy{position:fixed;inset:auto 12px 12px;max-width:560px;margin:auto;z-index:5;background:#fff;color:#12276b;border-radius:15px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;box-shadow:0 6px 24px #0006}.res>.rdy{display:flex}.res>.rdy[hidden]{display:none}.rdy span{flex:1;min-width:120px}
+.rdy{position:fixed;inset:auto 12px 12px;max-width:560px;margin:auto;z-index:5;background:var(--ink);color:var(--deep);border-radius:15px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;box-shadow:0 6px 24px #0006}.res>.rdy{display:flex}.res>.rdy[hidden]{display:none}.rdy span{flex:1;min-width:120px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
 .chip{background:var(--deep);border-radius:9px;padding:4px 10px;font-weight:500;min-height:0;display:inline-flex;gap:7px;align-items:center}
 .chip small{font-size:12px;color:var(--soft)}.chip.sel small{color:inherit}
@@ -65,7 +65,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 .opts{display:grid;gap:14px}
 .opt{display:grid;gap:6px;border:0;padding:0;margin:0}.opt legend{padding:0;margin-bottom:6px;font-weight:700}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--well);border-radius:13px;padding:4px;gap:4px}
-.seg:has([data-set=ladder]){grid-auto-flow:row;grid-template-columns:1fr 1fr}.seg:has([data-set=match]){grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}.seg button{border-radius:10px;font-weight:500;padding:4px 6px;font-size:15px;line-height:1.2}.seg [aria-pressed=true]{background:#fff;color:#12276b;font-weight:700}
+.seg:has([data-set=ladder]){grid-auto-flow:row;grid-template-columns:1fr 1fr}.seg:has([data-set=match]){grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}.seg button{border-radius:10px;font-weight:500;padding:4px 6px;font-size:15px;line-height:1.2}.seg [aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:700}
 input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--well);padding:8px 14px;font-size:17px}
 textarea{font:inherit;color:inherit;width:100%;border-radius:12px;border:2px solid var(--line);background:var(--well);padding:10px 14px;resize:vertical}textarea::placeholder,input::placeholder{color:var(--soft);opacity:.8}
 .row{display:flex;gap:10px;align-items:center}.row .btn{flex:none}
@@ -82,8 +82,8 @@ details{background:var(--deep);border-radius:16px;padding:4px 16px}summary{min-h
 .log{list-style:none;display:grid;gap:10px}.log li{display:flex;gap:10px;align-items:center;justify-content:space-between}.log div{display:grid}.log .btn,.check b{flex:none}.check span{flex:1}.log span{font-size:15px}
 .days{list-style:none;margin:0;padding:0;display:grid;gap:6px}.days li{display:flex;gap:12px;align-items:center;background:var(--deep);border-radius:12px;padding:8px 14px}.days li.me{outline:2px solid var(--good)}.days div{flex:1;display:grid;min-width:0}.days div b{overflow-wrap:anywhere}.days div span{font-size:15px}.days .at:empty{display:none}.days .at{min-width:1.2em;font-weight:800;font-size:20px}.days .n{font-size:20px;color:var(--good);white-space:nowrap}
 .check{display:flex;align-items:center;gap:12px;background:var(--well);border-radius:13px;padding:6px 14px;text-align:left;font-weight:500;width:100%}.check small{display:block;color:var(--soft);font-weight:400;font-size:14px;line-height:1.35}.check+.check{margin-top:0}.slide{background:var(--well);border-radius:13px;padding:10px 14px}.slide label{font-weight:500}.slide input{display:block;border:0;background:none;padding:0;min-height:44px;accent-color:var(--good);touch-action:pan-y}.ends{display:flex;justify-content:space-between;font-size:14px}.slide p{font-size:14px;margin-top:6px}.slide p b{color:var(--good)}
-.pick button{background:var(--well);border-radius:11px;padding:6px 14px;font-weight:500}.pick [aria-pressed=true]{background:#fff;color:#12276b;font-weight:700}.clue{background:var(--deep);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35}.clue.got{background:var(--good);color:var(--tink)}.play.c .tray{width:min(100%,470px,max(270px,calc(100dvh - 400px)))}
-.check b{margin-left:auto;color:var(--good)}.check i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #fff;display:grid;place-items:center}.check[aria-checked=true] i{background:#fff}.check[aria-checked=true] i::after{content:'';width:6px;height:12px;border:solid #12276b;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.pick button{background:var(--well);border-radius:11px;padding:6px 14px;font-weight:500}.pick [aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:700}.clue{background:var(--deep);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35}.clue.got{background:var(--good);color:var(--tink)}.play.c .tray{width:min(100%,470px,max(270px,calc(100dvh - 400px)))}
+.check b{margin-left:auto;color:var(--good)}.check i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--ink);display:grid;place-items:center}.check[aria-checked=true] i{background:var(--ink)}.check[aria-checked=true] i::after{content:'';width:6px;height:12px;border:solid var(--deep);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 .extra{color:var(--good);font-weight:500}.def{min-height:3em}.wrap{display:flex;flex-wrap:wrap;gap:10px}.mid{align-items:center}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:680px){.home{grid-template-columns:1fr 1fr;flex:1}.res.w{grid-template-columns:1fr 1fr}}
@@ -105,9 +105,12 @@ const $=(s,r=app)=>r.querySelector(s),$$=(s,r=app)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rattle.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rattle.'+k,JSON.stringify(v))}catch{}}};
 const VAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
-const DICE={4:'aaeegn abbjoo achops affkps aoottw cimotu deilrx delrvy distty eeghnw eeinsu ehrtvw eiosst elrtty himnqu hlnnrz',
-5:'aaafrs aaeeee aafirs adennn aeeeem aeegmu aegmnn afirsy bjkqxz ccenst ceiilt ceilpt ceipst ddhnot dhhlor dhlnor dhlnor eiiitt emottt ensssu fiprsy gorrvw iprrry nootuw ooottu',
-6:'aaafrs aaeeee aaeeoo aafirs abdeio adennn aeeeem aeegmu aegmnn aeilmn aeinou afirsy aenqrt bbjkxz ccenst cddlnn ceiitt ceipst cfgnuy ddhnot dhhlor dhhnow dhlnor ehilrs eiilst eilpst aeiosu emttto ensssu gorrvw hirstv hoprst iprsyy jkqwxz nootuw ooottu'};
+/* Every board is a handful from one bag of 113 letters, sized by how often English uses them and tuned for how many words
+   the boards hold. A handful with too few or too many vowels goes back. */
+const BAG='e13 a9 i8 o7 s7 r7 t7 n6 l5 u4 d4 c4 m4 h4 p3 g3 b3 y3 f2 w2 k2 v2 j1 x1 z1 q1'.split(' ').flatMap(x=>Array(+x.slice(1)).fill(x[0]==='q'?'qu':x[0])),VOWELS={4:[5,7],5:[8,11],6:[11,16]};
+const letters=(n,r)=>{for(;;){const c=shuffle(BAG.slice(),r).slice(0,n*n),v=c.filter(x=>'aeiou'.includes(x)).length;if(v>=VOWELS[n][0]&&v<=VOWELS[n][1])return c}};
+/* the dailies of the day the bag came in, which people had already played */
+const FIXED={"daily-2026-12-28":{"cells":"i h p t t r o h k e i o a s x u","bon":",,,,,,,,,,2W,,2L,2L,,","secret":"poise"},"daily-L2026-12-28":{"cells":"n e e t i h m o f l e d o r p j","ladder":"dot lore model remote profile"}};
 const BON={4:['2L','2L','3L','2W'],5:['2L','2L','2L','3L','3L','2W','2W','3W'],6:['2L','2L','2L','2L','3L','3L','3L','2W','2W','2W','3W','3W']}; /* amounts from before the slider, for boards without c.tl */
 /* c.tl is the slider: 1 Normal is a fixed set per size, higher levels add tiles until that share of the board has one */
 const LEVELS=['','Normal','More','Lots','Tons','Extreme'],FILL=[0,0,.32,.48,.66,.85];
@@ -158,10 +161,11 @@ const repOn=c=>!!c.rep&&c.match?.[0]!=='b';
 /* a ladder ignores every other setting */
 const rules=c=>c.ladder?{...DEF,ladder:c.ladder,size:isRun(c)?0:c.size,match:c.match,secs:isSud(c)?SUD0:120,bonus:false,cancel:false,cancel3:false}:{...c,rep:repOn(c)};
 let LIST7=null,CW=null;
-function ladderBoard(seed,n){const r=rng('ladder,'+seed+','+n),one=a=>a[r()*a.length|0];
+function ladderBoard(seed,n){const fix=FIXED[seed];if(fix){const b={n,cells:fix.cells.split(' '),bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};b.ladder=fix.ladder.split(' ');for(const w of b.ladder)b.all.set(w,best(b,w));return b}
+ const r=rng('ladder,'+seed+','+n),one=a=>a[r()*a.length|0];
  LIST7??=Object.keys(CLUES).filter(w=>w.length===7&&!/q/.test(w)&&!RUDE.test(w));CW??=[...Object.keys(CLUE3),...Object.keys(CLUES).filter(w=>w.length<7&&w.length>3&&!RUDE.test(w))];
  for(;;){const big=one(LIST7),p=[r()*n*n|0];while(p.length<7){const o=NB[n][p.at(-1)].filter(j=>!p.includes(j));if(!o.length)break;p.push(one(o))}if(p.length<7)continue;
-  const cells=shuffle(DICE[n].split(' '),r).map(d=>{const f=d[r()*6|0];return f==='q'?'qu':f});p.forEach((i,k)=>cells[i]=big[k]);
+  const cells=letters(n,r);p.forEach((i,k)=>cells[i]=big[k]);
   const b={n,cells,bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};let m=0;for(const c of cells)m|=maskOf(c);
   const by={3:[],4:[],5:[],6:[]};for(const w of CW)if(!(maskOf(w)&~m)&&best(b,w))by[w.length].push(w);
   const L=[big];for(const k of[6,5,4,3]){const ok=by[k].filter(w=>!L.some(x=>x.includes(w)||x.slice(0,4)===w.slice(0,4)));if(!ok.length)break;L.unshift(one(ok))}
@@ -171,7 +175,7 @@ function legBoard(seed,n,top,used){const r=rng('run,'+seed+','+n),one=a=>a[r()*a
  const long={7:LIST7,8:bank(8),9:bank(9)},clash=(w,L)=>used.has(w)||L.some(x=>x.includes(w)||x.slice(0,4)===w.slice(0,4));
  const lay=(cells,w)=>{for(let t=0;t<60;t++){const p=[];for(let k=0;k<w.length;k++){const o=(k?NB[n][p.at(-1)]:[...cells.keys()]).filter(j=>!p.includes(j)&&(!cells[j]||cells[j]===w[k]));if(!o.length)break;p.push(one(o))}if(p.length===w.length){p.forEach((i,k)=>cells[i]=w[k]);return true}}return false};
  for(;;){const cells=Array(n*n).fill(''),L=[];for(let k=top;k>6;k--){const w=one(long[k]);if(clash(w,L)||!lay(cells,w))break;L.unshift(w)}if(L.length<top-6)continue;
-  const dice=shuffle(DICE[n].split(' '),r).map(d=>{const f=d[r()*6|0];return f==='q'?'qu':f});cells.forEach((c,i)=>{if(!c)cells[i]=dice[i]});
+  const fill=letters(n,r);cells.forEach((c,i)=>{if(!c)cells[i]=fill[i]});
   const b={n,cells,bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};let m=0;for(const c of cells)m|=maskOf(c);
   const by={3:[],4:[],5:[],6:[]};for(const w of CW)if(!(maskOf(w)&~m)&&best(b,w))by[w.length].push(w);
   for(const k of[6,5,4,3]){const ok=by[k].filter(w=>!clash(w,L));if(!ok.length)break;L.unshift(one(ok))}
@@ -195,8 +199,8 @@ const cache=new Map();
 const ENOUGH={4:90,5:220,6:380},SHARE={3:1,4:.75,5:.5};
 function board(seed,c){if(c.ladder&&!isSud(c)){const k=c.ladder+'ladder,'+seed+','+c.size;if(!cache.has(k))cache.set(k,isRun(c)?runBoard(seed):ladderBoard(seed,c.size));return cache.get(k)}
  const min=c.min||3,key=[seed,c.size,c.bonus,...(min>3?[min]:[]),...(c.secret?['secret']:[]),...(tilesOn(c)&&c.tl?['tl'+c.tl]:[])].join();if(cache.has(key))return cache.get(key);
- const r=rng(key),n=c.size,long=longOn(c),floor=Math.max(min,long?5:3);let keep=null,top=-1; /* long game: pick boards rich in words of 5+ letters */
- for(let k=0;k<30;k++){const cells=shuffle(DICE[n].split(' '),r).map(d=>{const f=d[r()*6|0];return f==='q'?'qu':f}),bon=Array(n*n).fill('');
+ const r=rng(key),n=c.size,long=longOn(c),floor=Math.max(min,long?5:3);let keep=null,top=-1;const fix=FIXED[seed];if(fix){keep={n,cells:fix.cells.split(' '),bon:fix.bon.split(','),long,min,secret:fix.secret};keep.all=solve(keep)} /* long game: pick boards rich in words of 5+ letters */
+ for(let k=0;!fix&&k<30;k++){const cells=letters(n,r),bon=Array(n*n).fill('');
   if(tilesOn(c)){const at=shuffle([...bon.keys()],r);bonusSet(n,c.tl).forEach((x,i)=>bon[at[i]]=x)}
   const b={n,cells,bon,long,min};b.all=solve(b);if(min>3)for(const w of b.all.keys())if(w.length<min)b.all.delete(w);if(c.secret){const all=[...b.all.keys()].filter(w=>w.length>3&&Object.hasOwn(CLUES,w)&&!RUDE.test(w)),five=all.filter(w=>w.length>4),of=five.length?five:all;if(of.length)b.secret=of[rng(key+k)()*of.length|0]}
   const q=c.secret&&!b.secret?0:floor>min?[...b.all.keys()].filter(w=>w.length>=floor).length:b.all.size;if(q>top){top=q;keep=b}if(q>=ENOUGH[n]*SHARE[floor])break}
@@ -246,7 +250,7 @@ function beep(f,d=.08,t='triangle',v=.12,at=0){if(muted||!ac||ac.state!=='runnin
 const snd={pick:n=>beep(300+n*45,.05),good:p=>[0,1,2,...(p>19?[3,4]:[])].forEach(i=>beep(440*2**([0,4,7,12,16][i]/12),.14,'triangle',.14,i*.06)),bad:()=>beep(130,.14,'square',.05),tick:()=>beep(880,.05,'square',.04),end:()=>[0,1,2].forEach(i=>beep(520-i*110,.22,'triangle',.15,i*.16))};
 
 /* ---------- drawing helpers ---------- */
-const tiles=b=>`<div class="tray"><div class="grid" style="--n:${b.n}">${b.cells.map((c,i)=>`<div class="t ${b.bon[i]?'b'+b.bon[i]:''}" data-i="${i}" style="animation-delay:${i*18}ms">${c==='qu'?'Qu':c.toUpperCase()}<i>${[...c].reduce((s,x)=>s+VAL[x],0)}</i>${b.bon[i]?`<em>${b.bon[i][0]==='2'?'2x':b.bon[i]}</em>`:''}</div>`).join('')}</div><svg viewBox="0 0 100 100" aria-hidden="true"><polyline/></svg></div>`;
+const tiles=b=>`<div class="tray"><div class="grid" style="--n:${b.n}">${b.cells.map((c,i)=>`<div class="t ${b.bon[i]?'b'+b.bon[i]:''}" data-i="${i}" style="animation-delay:${i*18}ms">${c==='qu'?'Qu':c.toUpperCase()}<i>${[...c].reduce((s,x)=>s+VAL[x],0)}</i>${b.bon[i]?`<em>${b.bon[i][0]}x</em>`:''}</div>`).join('')}</div><svg viewBox="0 0 100 100" aria-hidden="true"><polyline/></svg></div>`;
 function trace(tray,path){if(!tray)return;const r=tray.getBoundingClientRect(),g=$('.grid',tray).getBoundingClientRect(),el=$$('.t',tray),n=Math.sqrt(el.length),c=(1-.03*(n-1))/n,mid=k=>c*(k+.5)+.03*k;el.forEach((e,i)=>e.classList.toggle('on',path.includes(i)));
  $('polyline',tray).setAttribute('points',path.map(i=>((g.left-r.left+g.width*mid(i%n))/r.width*100)+','+((g.top-r.top+g.height*mid(i/n|0))/r.height*100)).join(' '))}
 const seg=(k,label,list,v)=>`<fieldset class="opt"><legend>${label}</legend><div class="seg">${list.map(([x,t])=>`<button data-set="${k}" data-v='${JSON.stringify(x)}' aria-pressed="${x===v}">${t}</button>`).join('')}</div></fieldset>`;
@@ -298,7 +302,7 @@ function home(){G=null;LV.leave();
  <button class="mode" id="dailyL"><b>Daily ladder</b><span id="daylL">${dayLine('L')}</span></button></div>
  <button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
  <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button></div>
- <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Turn on any mix of modes when you set up a game.</li><li>Bonus tiles: 2x with a teal rim doubles that letter, and 2x with an amber rim doubles the whole word. 3L triples the letter, and 3W triples the word. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Daily puzzle: one try at the same board as everyone else, new each day. Its secret word is worth ${DAILY.sp} points.</li><li>Daily ladder: one try at the same Secret word ladder as everyone else, new each day. The fastest to finish wins.</li><li>Secret word ladder: a separate game you pick in the settings. ${LADDER}</li><li>Ladder run: also under Game in the settings. ${RUN}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
+ <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Turn on any mix of modes when you set up a game.</li><li>Bonus tiles: a teal rim multiplies that letter, and an amber rim multiplies the whole word. The tag says by how much, 2x or 3x. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Daily puzzle: one try at the same board as everyone else, new each day. Its secret word is worth ${DAILY.sp} points.</li><li>Daily ladder: one try at the same Secret word ladder as everyone else, new each day. The fastest to finish wins.</li><li>Secret word ladder: a separate game you pick in the settings. ${LADDER}</li><li>Ladder run: also under Game in the settings. ${RUN}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
  trace($('.tray'),[5,2,7,11]);
  $('#live').onclick=()=>liveHome();if($('#duo'))$('#duo').onclick=()=>duoSetup();$('#board').onclick=()=>{LB.type=LB.size=null;boardPage()};$('#pass').onclick=passSetup;$('#solo').onclick=()=>soloSetup();
  for(const k of['','L'])$('#daily'+k).onclick=()=>{settle();dayDone(k)?results():dailyPage(k)}}
@@ -391,9 +395,10 @@ function duoSetup(msg=''){show('duo',top()+`<div class="col"><h2>Two phones</h2>
  $('#go').onclick=()=>named()&&go(mkCode(cfg),cfg);
  $('#bgo').onclick=()=>{if(!named())return;const c=readCode($('#bcode').value);if(!c)return $('#msg').textContent='That code isn’t right. Game codes are 6 letters.';const{seed,...o}=c;go(seed,o)}}
 function duoReady(){show('ready',top('Round '+G.round)+`<div class="col"><div><p class="soft">Game code</p><p class="code">${esc(G.code)}</p></div><p>${sq(G.cfg.size)} board, ${G.cfg.secs} seconds.${modeText(G.cfg)}${bonText(G.cfg)} </p>${G.cfg.match&&G.cfg.match!=='open'?`<p>${MATCH[G.cfg.match]}${G.round>(G.first||1)?' '+esc(standing(G.cfg.match,G.wins||{},G.base,played()-1,everyone())):''}</p>`:''}<p>When every phone shows this code and round ${G.round}, say “go” and tap Start together.</p><button class="btn hot" id="go">Start</button></div>`);wireTop(home);$('#go').onclick=playTurn}
-const duoText=()=>`Rattle ${G.code} round ${G.round} ${G.players[0].name}: ${G.players[0].words.join(' ')}`;
-const LIST=/Rattle ([A-Z]{5,7}) round (\d{1,3}) ([^:]{1,14}): ?([a-z ]*)/i;
+const duoText=()=>`Rattle2 ${G.code} round ${G.round} ${G.players[0].name}: ${G.players[0].words.join(' ')}`;
+const OLDLIST=/Rattle [A-Z]{5,7} round \d/i,LIST=/Rattle2 ([A-Z]{5,7}) round (\d{1,3}) ([^:]{1,14}): ?([a-z ]*)/i;
 function duoAdd(t){const m=t.replace(/\s+/g,' ').match(LIST);
+ if(!m&&OLDLIST.test(t))return'That message is from before Rattle’s letters changed. Reload Rattle on that phone, then play a new round.';
  if(!m)return'That doesn’t look like a word list. Copy the whole message.';
  if(m[1].toUpperCase()!==G.code||+m[2]!==G.round)return`That list is from game ${m[1].toUpperCase()}, round ${m[2]}. This is ${G.code}, round ${G.round}.`;
  const words=m[4].toLowerCase().split(' ').filter(Boolean),mine=G.players[0];let name=m[3].trim();
@@ -567,9 +572,9 @@ function boardPage(msg=''){const all=LB.rounds('any'),type=LB.type??all[0]?.[1].
  if($('#cplb'))$('#cplb').onclick=async e=>{try{await navigator.clipboard.writeText(LB.text());e.target.textContent='Copied'}catch{const i=$('#old');i.value=LB.text();i.focus();i.select();$('#msg').textContent='Copy the text in the box above.'}};
  $('#addold').onclick=()=>{const v=$('#old').value,e=importRounds(v),y=scrollY;boardPage(e.msg);if(!e.ok)$('#old').value=v;scrollTo(0,y)}}
 function importRounds(t){const z=t.match(/RATTLE1:([A-Za-z0-9+/=\s]+)/);if(z)try{const n=LB.merge(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(z[1].replace(/\s/g,'')),c=>c.charCodeAt(0)))));LB.type=LB.size='all';return{ok:true,msg:n?`Added ${n} round${n===1?'':'s'}.`:'Those rounds are already here.'}}catch{return{ok:0,msg:'That leaderboard copy is cut off. Copy it again.'}}
- const g=new Map();for(const part of t.replace(/\s+/g,' ').split(/(?=Rattle [A-Z]{5,7} round \d)/i)){const m=part.match(LIST);if(!m)continue;const c=readCode(m[1]);if(!c)continue;const k=c.seed+'-'+ +m[2],n=m[3].trim();if(!g.has(k))g.set(k,{c:{...c,...FAIR},ps:new Map()});g.get(k).ps.set(n.toLowerCase(),{id:n.toLowerCase(),name:n,words:m[4].toLowerCase().split(' ').filter(Boolean)})}
+ const g=new Map();for(const part of t.replace(/\s+/g,' ').split(/(?=Rattle2 [A-Z]{5,7} round \d)/i)){const m=part.match(LIST);if(!m)continue;const c=readCode(m[1]);if(!c)continue;const k=c.seed+'-'+ +m[2],n=m[3].trim();if(!g.has(k))g.set(k,{c:{...c,...FAIR},ps:new Map()});g.get(k).ps.set(n.toLowerCase(),{id:n.toLowerCase(),name:n,words:m[4].toLowerCase().split(' ').filter(Boolean)})}
  let ok=0,odd=0;for(const[k,{c,ps}]of g){if(ps.size<2){odd++;continue}LB.record(k,c,judge(board(k,c),[...ps.values()],c),true);LB.type=LB.size='all';ok++}
- return{ok,msg:ok?`Added ${ok} round${ok===1?'':'s'}.${odd?` ${odd} had only one player’s list, so ${odd===1?'it was':'they were'} skipped.`:''}`:odd?'That’s only one player’s list. Paste the other player’s message too.':'No Rattle messages found in that text.'}}
+ return{ok,msg:ok?`Added ${ok} round${ok===1?'':'s'}.${odd?` ${odd} had only one player’s list, so ${odd===1?'it was':'they were'} skipped.`:''}`:odd?'That’s only one player’s list. Paste the other player’s message too.':OLDLIST.test(t)?'Those messages are from before Rattle’s letters changed, so they can’t be scored any more. A copied leaderboard still works.':'No Rattle messages found in that text.'}}
 
 /* ---------- live party: everything travels as presence in a named room ----------
    Each player publishes {id,name,c:{s,n},w:{s,l}}. With half points for repeats, w and f also have r: a 1 for each of
@@ -600,13 +605,13 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
  /* website only: send each newcomer the rounds you two have both played, 40 to a message */
  swap(){for(const p of this.peers()){if(p.me||p.name==='Player'||this.met.has(p.peer))continue;this.met.add(p.peer);const mine=LB.shared(p.name);for(let i=0;i<mine.length;i+=40)this.R.send({lb:Object.fromEntries(mine.slice(i,i+40).map(([k,{u,...v}])=>[k,v]))})}},
  async open(code,make){const room=WEB?RattleNet:await Promise.race([window.claude?.use?window.claude.use('room'):null,new Promise(r=>setTimeout(r,12000,null))]);if(!room)throw{code:'off'};
-  this.leave();const R=await room.join('rattle-'+code.toLowerCase());this.R=R;this.code=code;this.since=Date.now();this.words=[];
+  this.leave();const R=await room.join('rattle2-'+code.toLowerCase());this.R=R;this.code=code;this.since=Date.now();this.words=[];
   await R.presence({id:myId,name:store.get('me','')||'Player'});
   if(WEB){R.onData(d=>{if(d&&d.lb)LB.merge(d.lb)});this.met=new Set();try{history.replaceState(null,'','#'+code)}catch{}}
   this.off=R.onPeers(()=>this.update(),()=>{if(this.R===R){this.R=null;liveHome('You were disconnected from the party.')}});
   if(make)this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});this.update()},
  update(){if(!this.R)return;if(WEB)this.swap();const hp=this.hostPeer();this.topped();
-  if(!hp){if(!this.h&&Date.now()-this.since<5000)return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host.')}return}
+  if(!hp){if(!this.h&&Date.now()-this.since<5000)return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host, or close and reopen Rattle on both phones.')}return}
   this.lost=0;const me=this.peers().find(p=>p.me);if(!hp.me&&me?.h)this.R.presence({h:null}).catch(()=>{});
   const h=hp.h;this.h=h;const now=Date.now();
   if(h.phase==='play'){if(this.seed!==h.seed){this.seed=h.seed;this.words=[];this.times=[];this.own={};this.half=this.repeats(h);this.sig='';this.end=now+h.left;const self=this,run=isRun(h.cfg),sud=isSud(h.cfg),own=run||sud,timed=h.cfg.steal||h.cfg.ladder,was=own&&store.get('liverun',null);if(was&&was.id===myId&&was.s===h.seed){this.words=was.w;this.times=was.t}
