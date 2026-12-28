@@ -308,9 +308,9 @@ function home(){G=null;LV.leave();
  ${WEB?'':'<button class="mode" id="live"><b>Live party</b><span>Scores sync by themselves, everyone signs in to Claude</span></button>'}
  <div class="two">${onToday().map(k=>`<button class="mode${k==='R'?' event':''}" id="daily${k}"><b>${DAILIES[k].name}</b><span id="dayl${k}">${dayLine(k)}</span></button>`).join('')}</div>
  <button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
- <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button></div>
+ <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button>${moveBtn()}</div>
  <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Turn on any mix of modes when you set up a game.</li><li>Bonus tiles: a teal rim multiplies that letter, and an amber rim multiplies the whole word. The tag says by how much, 2x or 3x. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Daily puzzle: one try at the same board as everyone else, new each day. Its secret word is worth ${DAILY.sp} points.</li><li>Daily ladder: one try at the same Secret word ladder as everyone else, new each day. The fastest to finish wins.</li><li>Saturday challenge: every Saturday the daily ladder is a full Ladder run, three ladders on bigger and bigger boards. Everyone gets the same one, and one try.</li>${KINDS.includes('S')?'<li>Daily survival: one try at the same Survival board as everyone else, new each day. Whoever lasts longest wins.</li>':''}<li>Secret word ladder: a separate game you pick in the settings. ${LADDER}</li><li>Ladder run: also under Game in the settings. ${RUN}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
- trace($('.tray'),[5,2,7,11]);
+ trace($('.tray'),[5,2,7,11]);wireMove();
  $('#live').onclick=()=>liveHome();if($('#duo'))$('#duo').onclick=()=>duoSetup();$('#board').onclick=()=>{LB.type=LB.size=null;boardPage()};$('#pass').onclick=passSetup;$('#solo').onclick=()=>soloSetup();
  for(const k of onToday())$('#daily'+k).onclick=()=>{settle();dayDone(k+today())?results():dailyPage(k+today())}}
 
@@ -635,12 +635,12 @@ function boardPage(msg=''){const all=LB.rounds('any'),type=LB.type??all[0]?.[1].
  :`<p>${all.length?'No rounds on this board yet.':'No rounds yet. '+(WEB?'Every round you play together counts, and so does Pass the phone when everyone has a name.':'A round counts once you compare words in Two phones, or finish one in Pass the phone or a Live party with everyone named.')}</p>`}
  ${each.length?`<h3>Rounds won on every board</h3><ul class="log">${each.map(([t,z,st])=>`<li><div><b>${typeName(t)}${z?', '+Z[z]:''}</b><span class="soft">${st.map(p=>esc(p.n)+' '+p.won).join(', ')}</span></div><button class="btn" data-go="${esc(t)}" data-z="${z}">See stats</button></li>`).join('')}</ul>`:''}
  ${all.length?`<div class="opt"><h3>Copy this leaderboard</h3><p class="soft">Copies every round, so you can paste it into Rattle ${WEB?'on another phone':'on another phone or on the website'}.</p><button class="btn" id="cplb">Copy leaderboard</button></div>`:''}
- <div class="opt"><label for="old"><h3>Add earlier rounds</h3></label><p class="soft">Paste a copied leaderboard, or everyone’s “Rattle…” messages from the same round, one after another. Adding a round twice counts it once.</p><textarea id="old" rows="4" placeholder="Paste here"></textarea><button class="btn" id="addold">Add</button><p class="err" id="msg" role="status">${esc(msg)}</p></div>
+ <div class="opt"><label for="old"><h3>Add earlier rounds</h3></label><p class="soft">Paste a copied leaderboard, or everyone’s “Rattle…” messages from the same round, one after another. Adding a round twice counts it once.</p><textarea id="old" rows="4" placeholder="Paste here"></textarea><button class="btn" id="addold">Add</button><p class="err" id="msg" role="status">${esc(msg)}</p></div>${WEB&&!OLDSITE?'<div class="opt"><h3>Scores from the old address</h3><button class="btn" id="move">Bring my scores here</button></div>':''}
  <p class="soft">Use the same name every time, or you’ll show up as two people. ${LB.col?'Your leaderboard is saved to your Claude account.':WEB?'It’s saved in this browser. Each time you play together, your phones also swap any rounds the other is missing.':'This leaderboard is saved in this browser only, so clearing its data erases it.'}</p></div>`);
  wireTop(home);if(WEB)for(const k of KINDS)$('#todaily'+k).onclick=()=>dailyPage(k+today());$$('[data-f]').forEach(b=>b.onclick=()=>{LB.type=type;LB.size=size;LB[b.dataset.k]=b.dataset.k==='size'&&b.dataset.f!=='all'?+b.dataset.f:b.dataset.f;boardPage()});
  $$('[data-go]').forEach(b=>b.onclick=()=>{LB.type=b.dataset.go;LB.size=+b.dataset.z;boardPage()});
  $$('[data-rm]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';return}LB.remove(b.dataset.rm);const y=scrollY;boardPage();scrollTo(0,y)});
- if($('#cplb'))$('#cplb').onclick=async e=>{try{await navigator.clipboard.writeText(LB.text());e.target.textContent='Copied'}catch{const i=$('#old');i.value=LB.text();i.focus();i.select();$('#msg').textContent='Copy the text in the box above.'}};
+ wireMove();if($('#cplb'))$('#cplb').onclick=async e=>{try{await navigator.clipboard.writeText(LB.text());e.target.textContent='Copied'}catch{const i=$('#old');i.value=LB.text();i.focus();i.select();$('#msg').textContent='Copy the text in the box above.'}};
  $('#addold').onclick=()=>{const v=$('#old').value,e=importRounds(v),y=scrollY;boardPage(e.msg);if(!e.ok)$('#old').value=v;scrollTo(0,y)}}
 function importRounds(t){const z=t.match(/RATTLE1:([A-Za-z0-9+/=\s]+)/);if(z)try{const n=LB.merge(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(z[1].replace(/\s/g,'')),c=>c.charCodeAt(0)))));LB.type=LB.size='all';return{ok:true,msg:n?`Added ${n} round${n===1?'':'s'}.`:'Those rounds are already here.'}}catch{return{ok:0,msg:'That leaderboard copy is cut off. Copy it again.'}}
  const g=new Map();for(const part of t.replace(/\s+/g,' ').split(/(?=Rattle2 [A-Z]{5,7} round \d)/i)){const m=part.match(LIST);if(!m)continue;const c=readCode(m[1]);if(!c)continue;const k=c.seed+'-'+ +m[2],n=m[3].trim();if(!g.has(k))g.set(k,{c:{...c,...FAIR},ps:new Map()});g.get(k).ps.set(n.toLowerCase(),{id:n.toLowerCase(),name:n,words:m[4].toLowerCase().split(' ').filter(Boolean)})}
@@ -760,11 +760,72 @@ function liveResults(){const h=LV.h,host=LV.host();if(LV.seed!==h.seed){LV.seed=
  $('.res').insertAdjacentHTML('beforeend','<div class="rdy" id="rdy" role="status" hidden></div>');$('#next').onclick=()=>LV.tap();
  if(host){$('#chg').onclick=()=>{LV.pub({...LV.h,phase:'lobby',cfg:{...cfg}});LV.update()}}else $('#take').onclick=()=>LV.take()}
 
+/* ---------- moving to the new address ----------
+   A browser keeps each address's saves apart, so the old address packs everything up as text, RATTLEMOVE1:<base64 of
+   deflated JSON>, and the new one takes it in, from the link (#move=...) or pasted. A home screen app on an iPhone has
+   its own storage, apart from Safari's, which is why the text is also copied. Taking the same text in twice changes nothing.
+   Anyone can write such a text, so it is checked piece by piece and nothing goes in without a tap. */
+const OLDHOST='gikk34.github.io',NEWSITE='https://rattlegame.com/',OLDSITE=WEB&&location.hostname===OLDHOST,MOVE='RATTLEMOVE1:';
+/* www would keep its own separate saves, so it always hands over to the main address */
+if(WEB&&location.hostname==='www.rattlegame.com')location.replace(NEWSITE+location.hash);
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),fin=Number.isFinite,DAYKEY=/^[LRS]?\d{4}-\d\d-\d\d$/,BEST=/^best[A-Za-z0-9]{0,24}$/;
+function packed(){settle();const o={v:1,pid,best:{},rounds:LB.all,days:DAY.all,mydays:store.get('mydays',{}),rivals:store.get('rivals',{}),me:store.get('me',''),names:store.get('names',null),cfg:store.get('cfg',null),mute:store.get('mute',false),off:!!store.get('tally',{}).off};
+ for(const k of KINDS){const d=store.get('daily'+k,null)?.day;if(d&&!o.mydays[d]){const m=myDay(d);if(m)o.mydays[d]=m}} /* results from before mydays */
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i).replace(/^rattle\./,'');if(BEST.test(k)&&localStorage.key(i)!==k){const v=store.get(k,0);if(fin(v)&&v>0)o.best[k]=v}}}catch{}
+ return o}
+const pump=async(bytes,s)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());
+async function packText(o){let b=new TextEncoder().encode(JSON.stringify(o)),z='0';if(window.CompressionStream)try{b=await pump(b,new CompressionStream('deflate-raw'));z='1'}catch{}
+ let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return MOVE+z+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpack(t){const m=String(t).replace(/\s+/g,'').match(/(?:RATTLEMOVE1:|#move=)([01])([\w-]+)/);if(!m)return null;
+ try{let b=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(m[1]==='1')b=await pump(b,new DecompressionStream('deflate-raw'));const o=JSON.parse(new TextDecoder().decode(b));return isObj(o)&&o.v===1?o:null}catch{return null}}
+function takeIn(o){const obj=x=>isObj(x)?x:{},days=obj(o.days),mine=store.get('mydays',{}),old=/^[0-9a-f]{12}$/.test(o.pid)?o.pid:'',num=(x,lo=0,hi=9e6)=>fin(x)&&x>=lo&&x<=hi,nm=x=>typeof x==='string'?x.trim().slice(0,14):'';
+ let n=LB.merge(obj(o.rounds)),b=0,d=0;
+ for(const[k,v]of Object.entries(obj(o.best)))if(BEST.test(k)&&num(v)&&v>store.get(k,0)){store.set(k,v);b++}
+ /* one try a day: when both addresses have a result for a day, the one finished first counts */
+ const when=(all,day,id)=>all[day]?.[id]?.t??Infinity,first=day=>when(days,day,old)<when(DAY.all,day,pid);
+ for(const[day,m]of Object.entries(obj(o.mydays)))if(DAYKEY.test(day)&&isObj(m)&&num(m.p)&&(!mine[day]||mine[day].late&&!m.late||!m.late&&first(day))){const w=Array.isArray(m.w)&&m.w.length<500&&m.w.every(x=>/^[a-z]{1,40}$/.test(x))?m.w:null;
+   mine[day]={...(w?{w,t:Array.isArray(m.t)&&m.t.length<=w.length&&m.t.every(x=>num(x))?m.t:[]}:{}),p:m.p,...(num(m.m,1)?{m:m.m}:{}),...(m.late?{late:1}:{})};d++}
+ /* stay the same player on the daily leaderboard, unless this address already has results of its own under another id */
+ const used=Object.values(DAY.all).some(x=>x[pid]);if(old&&!used)store.set('pid',pid=old);
+ for(const[day,of]of Object.entries(days)){if(!DAYKEY.test(day))continue;for(let[id,e]of Object.entries(obj(of)).slice(0,300)){if(!/^[0-9a-f]{12}$/.test(id)||!isObj(e)||!nm(e.n)||!num(e.t,1,1e14)||!num(e.p)||!num(e.c))continue;if(id===old)id=pid;
+   if(typeof e.l==='string'&&DAY.add(day,id,e))continue;const to=DAY.all[day]??={};if(to[id]&&to[id].t<=e.t||!to[id]&&Object.keys(to).length>=300)continue;
+   to[id]={n:RUDE.test(nm(e.n).toLowerCase())?'Player':nm(e.n),t:e.t,p:e.p,c:e.c,s:!!e.s,...(num(e.m,1)?{m:e.m}:{})}}}
+ DAY.keep();store.set('mydays',mine);
+ const rv=store.get('rivals',{});for(const[k,v]of Object.entries(obj(o.rivals)))if(/^[A-Za-z0-9-]{5,24}$/.test(k)&&isObj(v)&&[v.p,v.n,v.m].every(x=>num(x))&&num(v.at,1,1e14)&&!(rv[k]?.at>=v.at)){const f=[v.first,rv[k]?.first].find(x=>isObj(x)&&num(x.p)&&num(x.m));rv[k]={p:v.p,n:v.n,m:v.m,at:v.at,...(v.adj?{adj:1}:{}),...(f?{first:{p:f.p,m:f.m}}:{})}}
+ store.set('rivals',Object.fromEntries(Object.entries(rv).sort((a,b)=>b[1].at-a[1].at).slice(0,40)));
+ if(!store.get('me','')&&nm(o.me))store.set('me',nm(o.me));
+ if(Array.isArray(o.names)&&!store.get('names',[]).some(Boolean)&&o.names.length>1&&o.names.length<9&&o.names.every(x=>typeof x==='string'))store.set('names',o.names.map(x=>x.slice(0,14)));
+ if(isObj(o.cfg)&&!store.get('cfg',null)){const c={};for(const k in DEF)if(['string','number','boolean'].includes(typeof o.cfg[k])&&/^\w{1,8}$/.test(o.cfg[k]))c[k]=o.cfg[k];store.set('cfg',c)}
+ if(o.mute===true)store.set('mute',true);if(o.off===true)store.set('tally',{...store.get('tally',{}),off:true});
+ return{n,b,d,saved:store.get('pid','')===pid}}
+const howMany=(n,w)=>`${n} ${w}${n===1?'':'s'}`,inIt=o=>{const r=Object.values(isObj(o.rounds)?o.rounds:{}).filter(v=>v&&!v.gone).length,b=Object.keys(isObj(o.best)?o.best:{}).length,d=Object.keys(isObj(o.mydays)?o.mydays:{}).length;return`${howMany(r,'leaderboard round')}, ${howMany(b,'solo best')} and ${howMany(d,'daily result')}`};
+/* old address: everything is packed before the tap, because Safari only lets a tap copy if it copies at once */
+async function moveOut(){settle();show('move',top()+'<div class="col"><h2>Move my scores</h2><p>Getting your scores ready…</p></div>');wireTop(home);
+ if([...KINDS.map(k=>store.get('dayrun'+k,null)),...Object.values(store.get('late',{}))].some(Boolean)){$('.col p').textContent='You have a daily game with its clock still running. Finish it first, then come back here, so its score moves too.';return}
+ const o=packed(),t=await packText(o),url=NEWSITE+'#move='+t.slice(MOVE.length);if(screen!=='move')return;
+ $('.col').innerHTML=`<h2>Move my scores</h2><p>Rattle has a new address, <b>rattlegame.com</b>. This takes ${inIt(o)} there, with your name and settings.</p><p>Your scores stay here too, so nothing is lost if something goes wrong.</p><button class="btn hot" id="go">Move my scores</button><p class="soft" id="msg" role="status">This copies your scores and opens the new address.</p><textarea id="mv" rows="3" readonly hidden aria-label="Your scores as text"></textarea>`;
+ $('#go').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}
+  if(url.length<60000){location.href=url;if(ok)return}
+  if(ok)$('#msg').textContent='Copied. Open rattlegame.com, tap Bring my scores here, and paste.';else{const a=$('#mv');a.hidden=false;a.value=t;a.focus();a.select();$('#msg').textContent='Copy the text below, open rattlegame.com, tap Bring my scores here, and paste.'}}}
+/* new address: o is what came with the link, if anything */
+const APP=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+function moveIn(o=null,msg=''){show('move',top()+(o?`<div class="col"><h2>Bring in these scores?</h2><p>${inIt(o)}${typeof o.me==='string'&&o.me.trim()?`, from <b>${esc(o.me.trim().slice(0,14))}</b>`:''}.</p><p class="soft">They’re added to what’s already here. Only do this with your own scores.</p><button class="btn hot" id="go">Bring them in</button><button class="btn" id="no">No thanks</button></div>`
+ :`<div class="col"><h2>Bring my scores here</h2><p>On the old Rattle, tap <b>Move my scores</b>. Then come back here and tap Paste my scores.</p><button class="btn hot" id="go">Paste my scores</button><p class="err" id="msg" role="status">${esc(msg)}</p><textarea id="mv" rows="3" aria-label="Your scores as text" placeholder="Or paste here"></textarea></div>`));wireTop(home);
+ const add=o=>{const r=takeIn(o);show('move',top()+(r.saved?`<div class="col"><h2>Your scores are here</h2><p>Added ${howMany(r.n,'leaderboard round')}, ${howMany(r.b,'solo best')} and ${howMany(r.d,'daily result')}.${r.n+r.b+r.d?'':' Everything was already here.'}</p>${APP()?'':'<p><b>Want Rattle on your home screen?</b> Add it from this page, open it from the new icon, then tap Bring my scores here and paste once more. The home screen app keeps its own scores.</p>'}<button class="btn hot" id="ok">Play</button></div>`:'<div class="col"><h2>Your scores couldn’t be saved</h2><p>This browser isn’t letting Rattle save anything. If you’re in a private tab, open rattlegame.com in a normal one. Your scores are still safe at the old address.</p><button class="btn hot" id="ok">OK</button></div>'));
+  $('#back').onclick=$('#ok').onclick=()=>location.reload()}; /* a fresh start reads everything that was brought in */
+ if(o){$('#go').onclick=()=>add(o);$('#no').onclick=home;return}
+ const from=async t=>{const o=await unpack(t);if(screen!=='move')return;if(o)add(o);else $('#msg').textContent=/RATTLEMOVE/.test(t)?'Part of that text is missing. Tap Move my scores on the old Rattle again.':'Those aren’t Rattle scores. Tap Move my scores on the old Rattle first, then paste here.'};
+ $('#go').onclick=async()=>{const v=$('#mv').value.trim();if(v)return from(v);let t;try{t=await navigator.clipboard.readText()}catch{$('#msg').textContent='Press and hold in the box below, tap Paste, then tap Paste my scores.';return $('#mv').focus()}from(t)}}
+async function openMove(){if(!WEB||OLDSITE||!/^#move=/.test(location.hash))return;const o=await unpack(location.hash);history.replaceState(null,'',location.pathname);if(screen==='play'||LV.R)return;moveIn(o,o?'':'That link was cut off. Paste your scores instead.')}
+addEventListener('hashchange',()=>{if(WORDS.length)openMove()});
+const moveBtn=()=>!WEB?'':OLDSITE?'<button class="mode" id="move"><b>Move my scores</b><span>Rattle has a new address: rattlegame.com</span></button>':!Object.keys(LB.all).length&&!Object.keys(store.get('mydays',{})).length?'<button class="mode" id="move"><b>Bring my scores here</b><span>From the old Rattle address</span></button>':'';
+const wireMove=()=>{const e=$('#move');if(e)e.onclick=()=>OLDSITE?moveOut():moveIn()};
+
 /* ---------- start ---------- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>G&&['play','hand','results','ready'].includes(screen)?{G,screen,left:P?P.end-Date.now():0}:{});
 async function start(d){try{await loadWords()}catch(e){console.warn(e);app.innerHTML='<h1>Rattle</h1><p>The dictionary didn’t load. Check your connection.</p><button class="btn hot" id="again">Try again</button>';$('#again').onclick=()=>start(d);return}
- const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);settle();LB.connect();DAY.open();home();if(openLink())return;if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
+ const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);settle();LB.connect();DAY.open();home();if(openLink())return;openMove();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>
