@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rattle</title>
+<meta name="description" content="A party word game: find words in a tray of letter tiles, scored by letter value. Play together on your own phones.">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f4fd8,#10266b);--deep:light-dark(#163aa6,#0a1a4d);--well:light-dark(#0f2c85,#07123a);--ink:#fff;--soft:light-dark(#dbe5ff,#b9c8f5);--line:#ffffff38;
+--wood:#f8dfae;--woodlo:#d9ae66;--tink:#2a1a0c;--hot:#ff6a45;--hotink:#2a0d04;--good:#ffe27a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{min-height:100%;max-width:1000px;margin:auto;padding:12px 16px 28px;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3,p,ul{margin:0;padding:0}h1{font-size:clamp(36px,9vw,52px);line-height:1.05;font-weight:800}h2{font-size:clamp(28px,7vw,38px);line-height:1.08;font-weight:800}h3{font-size:18px;font-weight:700}
+.soft{color:var(--soft)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--good);outline-offset:2px}
+.btn{background:var(--deep);border-radius:14px;padding:10px 18px;font-weight:700;text-align:center}
+.btn.hot{background:var(--hot);color:var(--hotink);box-shadow:0 4px 0 #b83c1d}
+.btn.hot:active{transform:translateY(3px);box-shadow:0 1px 0 #b83c1d}
+.btn:disabled{opacity:.5;cursor:default}
+.link{text-decoration:underline;text-underline-offset:3px;padding:0 4px;color:var(--soft)}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}.top .sp{flex:1}
+.home{display:grid;gap:22px;align-items:center}
+.home .side{display:grid;gap:12px}
+.modes{display:grid;gap:10px}
+.mode{display:grid;text-align:left;background:var(--deep);border-radius:16px;padding:12px 16px;width:100%}
+.mode b{font-size:19px}.mode span{color:var(--soft);font-size:15px}
+.mode.hot{background:var(--hot);color:var(--hotink);box-shadow:0 4px 0 #b83c1d}.mode.hot span{color:var(--hotink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tray{position:relative;background:var(--well);border-radius:9%/9%;padding:3.6%;box-shadow:inset 0 5px 0 #0004,0 7px 0 var(--deep);width:min(100%,470px);margin-inline:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grid{display:grid;gap:3%;grid-template-columns:repeat(var(--n),minmax(0,1fr));container-type:inline-size;aspect-ratio:1}
+.t{position:relative;border-radius:16%;background:linear-gradient(var(--wood),#f0cd8e);color:var(--tink);box-shadow:0 .9cqw 0 var(--woodlo);display:grid;place-items:center;font-weight:800;font-size:calc(52cqw/var(--n));line-height:1;min-height:0;padding:0;animation:drop .4s backwards}
+.t i{position:absolute;right:9%;bottom:7%;font:700 max(11px,calc(17cqw/var(--n)))/1 Rubik,sans-serif}
+.t em{position:absolute;left:0;top:0;font:700 max(11px,calc(15cqw/var(--n)))/1 Rubik,sans-serif;padding:7% 9%;border-radius:40% 0 40% 0;color:#fff}
+.b2L{background:#bfe4f7}.b2L em{background:#17688f}.b3L{background:#9dbcf7}.b3L em{background:#1c3fa8}.b2W{background:#ffc4d3}.b2W em{background:#a92550}.b3W{background:#ff9d8a}.b3W em{background:#a3200c}
+.b2L,.b3L,.b2W,.b3W{box-shadow:0 .9cqw 0 #0005}
+.t.on{background:var(--good);transform:scale(.94)}
+.tray svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tray polyline{fill:none;stroke:var(--hot);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+@keyframes drop{from{transform:translateY(-30%) rotate(14deg);opacity:0}}
+.play{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.play .tray{width:min(100%,470px,max(270px,calc(100dvh - 330px)))}
+.hud{display:flex;align-items:end;justify-content:space-between;gap:10px}
+.hud b{font-size:34px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.hud div{display:grid;gap:2px;font-size:14px}.hud div:last-child{text-align:right}
+.bar{height:10px;border-radius:9px;background:var(--well);overflow:hidden}.bar i{display:block;height:100%;background:var(--good);border-radius:9px}.low .bar i{background:var(--hot)}
+.cur{min-height:44px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:26px;font-weight:800;text-align:center}
+.m2L,.m2W{padding:0 .18em;margin:0 .06em;border-radius:.22em;color:var(--tink)}.m2L{background:#bfe4f7}.m2W{background:#ffc4d3}.cur small{font-size:16px;font-weight:500}.cur.ok{color:var(--good)}
+.acts{display:flex;justify-content:center;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.chip{background:var(--deep);border-radius:9px;padding:4px 10px;font-weight:500;min-height:0;display:inline-flex;gap:7px;align-items:center}
+.chip b{color:var(--good)}button.chip{min-height:36px}.chip.dup{opacity:.75;text-decoration:line-through}.chip.sel{background:var(--good);color:var(--tink)}.chip.sel b{color:inherit}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;background:var(--well);border-radius:inherit}
+.opts{display:grid;gap:14px}
+.opt{display:grid;gap:6px;border:0;padding:0;margin:0}.opt legend{padding:0;margin-bottom:6px;font-weight:700}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--well);border-radius:13px;padding:4px;gap:4px}
+.seg button{border-radius:10px;font-weight:500;padding:4px 6px;font-size:15px;line-height:1.2}.seg [aria-pressed=true]{background:#fff;color:#12276b;font-weight:700}
+input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--well);padding:8px 14px;font-size:17px}
+textarea{font:inherit;color:inherit;width:100%;border-radius:12px;border:2px solid var(--line);background:var(--well);padding:10px 14px;resize:vertical}textarea::placeholder,input::placeholder{color:var(--soft);opacity:.8}
+.row{display:flex;gap:10px;align-items:center}.row .btn{flex:none}
+.code{font-size:clamp(44px,14vw,72px);font-weight:800;line-height:1;letter-spacing:.08em}
+.names{display:grid;gap:8px}
+.col{width:min(100%,560px);margin-inline:auto;display:grid;gap:18px}
+.res{display:grid;gap:22px;align-items:start}.res>*{display:grid;gap:14px;align-content:start}
+.rank{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:12px}.rank .hd{display:flex;gap:10px;align-items:baseline;font-size:19px;font-weight:700}.rank .hd span:first-child{flex:1;overflow-wrap:anywhere}.rank .hd b{font-size:26px;font-weight:800}
+.big{font-size:72px;line-height:1;font-weight:800}
+details{background:var(--deep);border-radius:16px;padding:4px 16px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details ul{padding:0 0 14px 20px;display:grid;gap:6px}
+.err{color:var(--good);font-weight:500}
+.podium{display:flex;flex-wrap:wrap;gap:10px}.podium div{flex:1 1 90px;background:var(--deep);border-radius:16px;padding:14px 16px;display:grid}.podium b{font-size:52px;line-height:1;font-weight:800}.podium span{font-weight:700;overflow-wrap:anywhere}.podium div:first-child{background:var(--wood);color:var(--tink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 14px;border-top:1px solid var(--line);font-weight:500}thead th{border:0;font-weight:700}tr>th:first-child{text-align:left;padding-left:0;font-weight:400;color:var(--soft)}td.hi{color:var(--good);font-weight:700}
+.log{list-style:none;display:grid;gap:10px}.log li{display:flex;gap:10px;align-items:center;justify-content:space-between}.log div{display:grid}.log span{font-size:15px}
+.wrap{display:flex;flex-wrap:wrap;gap:10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:680px){.home{grid-template-columns:1fr 1fr;flex:1}.res.w{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><h1>Rattle</h1><p class="soft">Loading the dictionary…</p></main>
+<div id="say" class="vh" aria-live="polite"></div>
+<script src="mqtt.min.js"></script>
+<script src="net.js"></script>
+<script>
+{
+/* This one file is both versions. The website loads net.js first, which sets RattleNet; inside Claude it is absent. */
+const WEB=!!window.RattleNet;
+/* ---------- basics ---------- */
+const app=document.getElementById('app'),say=document.getElementById('say');
+const $=(s,r=app)=>r.querySelector(s),$$=(s,r=app)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('rattle.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rattle.'+k,JSON.stringify(v))}catch{}}};
+const VAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
+const DICE={4:'aaeegn abbjoo achops affkps aoottw cimotu deilrx delrvy distty eeghnw eeinsu ehrtvw eiosst elrtty himnqu hlnnrz',
+5:'aaafrs aaeeee aafirs adennn aeeeem aeegmu aegmnn afirsy bjkqxz ccenst ceiilt ceilpt ceipst ddhnot dhhlor dhlnor dhlnor eiiitt emottt ensssu fiprsy gorrvw iprrry nootuw ooottu'};
+const BON={4:['2L','2L','3L','2W'],5:['2L','2L','2L','3L','3L','2W','2W','3W']};
+const TIMES=[60,90,120,150,180];
+const DEF={size:4,secs:120,bonus:true,cancel:true,match:'open'};
+let cfg={...DEF,...store.get('cfg',{})},muted=store.get('mute',false);
+const RUDE=/fuck|shit|cunt|nigg|fag|kike|spic|wetback|rape|rapist|slut|whore|twat|jism|gook|dyke|dago|wog|coon|darky|honky|bitch|retard|piss|cock|tit(s|ty|ties)$|^(cum|tit|fart|turd|arse|ass|asses|jew|jews|jewed|jewing|abo|abos|pom|homo|homos|lesbo|lezzy|spaz|prick|pricks|boche|goy|goyim|shiksa|shikse|hebe|wop|wops|yid|yids|chink|chinks)$/;
+
+/* ---------- dictionary, boards, scoring ---------- */
+let WORDS=[],MASK,SET;
+const maskOf=w=>{let m=0;for(let i=0;i<w.length;i++)m|=1<<(w.charCodeAt(i)-97);return m};
+async function loadWords(){const r=await fetch('words.txt');if(!r.ok)throw Error('words '+r.status);WORDS=(await r.text()).trim().split(/\s+/);MASK=Int32Array.from(WORDS,maskOf);SET=new Set(WORDS)}
+function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const NB={};for(const n of[4,5])NB[n]=[...Array(n*n)].map((_,i)=>[...Array(n*n).keys()].filter(j=>j!==i&&Math.abs((i/n|0)-(j/n|0))<2&&Math.abs(i%n-j%n)<2));
+function pathPts(b,path){let s=0,m=1,len=0;for(const i of path){const l=b.cells[i],x=b.bon[i];let v=0;for(const c of l)v+=VAL[c]*(b.long&&++len===5?2:1);if(x==='2L')v*=2;if(x==='3L')v*=3;if(x==='2W')m*=2;if(x==='3W')m*=3;s+=v}if(b.long&&len>=6)m*=2;return s*m}
+function best(b,w){let top=null;const go=(i,k,p)=>{const l=b.cells[i];if(!w.startsWith(l,k))return;p.push(i);k+=l.length;if(k===w.length){const pts=pathPts(b,p);if(!top||pts>top.pts)top={pts,path:p.slice()}}else for(const j of NB[b.n][i])if(!p.includes(j))go(j,k,p);p.pop()};for(let i=0;i<b.cells.length;i++)go(i,0,[]);return top}
+function solve(b){let m=0;for(const c of b.cells)m|=maskOf(c);const out=new Map();for(let i=0;i<WORDS.length;i++)if(!(MASK[i]&~m)){const r=best(b,WORDS[i]);if(r)out.set(WORDS[i],r)}return out}
+const cache=new Map();
+function board(seed,c){const key=[seed,c.size,c.bonus].join();if(cache.has(key))return cache.get(key);
+ const r=rng(key),n=c.size,long=c.bonus==='long';let keep=null,top=-1; /* long game: pick boards rich in words of 5+ letters */
+ for(let k=0;k<30;k++){const cells=shuffle(DICE[n].split(' '),r).map(d=>{const f=d[r()*6|0];return f==='q'?'qu':f}),bon=Array(n*n).fill('');
+  if(c.bonus===true){const at=shuffle([...bon.keys()],r);BON[n].forEach((x,i)=>bon[at[i]]=x)}
+  const b={n,cells,bon,long};b.all=solve(b);const q=long?[...b.all.keys()].filter(w=>w.length>4).length:b.all.size;if(q>top){top=q;keep=b}if(q>=(n===4?90:220)/(long?2:1))break}
+ cache.set(key,keep);return keep}
+const ABC='BCDFGHJKMNPQRSTVWXZ',rand4=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(x=>ABC[x%19]).join('');
+/* 5 letters: the 1st holds board size and game type (index mod 6), the 2nd holds the timer (index mod 5),
+   the 3rd holds the Two phones match length (index mod 5). The match never changes the board itself. */
+const TYPES=[true,false,'long'],MATCHES=['open','b3','b5','t3','t5'];
+const mkCode=c=>{const r=[...crypto.getRandomValues(new Uint8Array(3))].map(x=>x%3);return ABC[r[0]*6+(c.size-4)*3+TYPES.indexOf(c.bonus)]+ABC[r[1]*5+Math.max(0,TIMES.indexOf(c.secs))]+ABC[r[2]*5+Math.max(0,MATCHES.indexOf(c.match))]+rand4().slice(2)};
+const readCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');const i=ABC.indexOf(s[0]),t=ABC.indexOf(s[1]),m=ABC.indexOf(s[2]);return s.length===5&&i>=0&&i<18&&t>=0&&t<15?{seed:s,size:i%6<3?4:5,secs:TIMES[t%5],bonus:TYPES[i%3],match:m>=0&&m<15?MATCHES[m%5]:'open'}:null};
+const LONG='The 5th letter of every word counts double. Words of 6 letters or more score double for the whole word.';
+/* players:[{id,name,words}] -> rows sorted by round points; words found by two or more score nothing when cancel is on */
+function judge(b,players,cancel){const n={};const clean=players.map(p=>({...p,words:[...new Set(p.words)].filter(w=>b.all.has(w))}));clean.forEach(p=>p.words.forEach(w=>n[w]=(n[w]||0)+1));
+ return clean.map(p=>{const ws=p.words.map(w=>({w,pts:b.all.get(w).pts,dup:cancel&&n[w]>1})).sort((x,y)=>x.dup-y.dup||y.pts-x.pts);return{id:p.id,name:p.name,ws,pts:ws.reduce((s,x)=>s+(x.dup?0:x.pts),0)}}).sort((x,y)=>y.pts-x.pts)}
+
+/* ---------- sound ---------- */
+let ac;const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}};
+addEventListener('pointerdown',wake);
+function beep(f,d=.08,t='triangle',v=.12,at=0){if(muted||!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+const snd={pick:n=>beep(300+n*45,.05),good:p=>[0,1,2,...(p>19?[3,4]:[])].forEach(i=>beep(440*2**([0,4,7,12,16][i]/12),.14,'triangle',.14,i*.06)),bad:()=>beep(130,.14,'square',.05),tick:()=>beep(880,.05,'square',.04),end:()=>[0,1,2].forEach(i=>beep(520-i*110,.22,'triangle',.15,i*.16))};
+
+/* ---------- drawing helpers ---------- */
+const tiles=b=>`<div class="tray"><div class="grid" style="--n:${b.n}">${b.cells.map((c,i)=>`<div class="t ${b.bon[i]?'b'+b.bon[i]:''}" data-i="${i}" style="animation-delay:${i*18}ms">${c==='qu'?'Qu':c.toUpperCase()}<i>${[...c].reduce((s,x)=>s+VAL[x],0)}</i>${b.bon[i]?`<em>${b.bon[i]}</em>`:''}</div>`).join('')}</div><svg viewBox="0 0 100 100" aria-hidden="true"><polyline/></svg></div>`;
+function trace(tray,path){if(!tray)return;const r=tray.getBoundingClientRect(),g=$('.grid',tray).getBoundingClientRect(),el=$$('.t',tray),n=Math.sqrt(el.length),c=(1-.03*(n-1))/n,mid=k=>c*(k+.5)+.03*k;el.forEach((e,i)=>e.classList.toggle('on',path.includes(i)));
+ $('polyline',tray).setAttribute('points',path.map(i=>((g.left-r.left+g.width*mid(i%n))/r.width*100)+','+((g.top-r.top+g.height*mid(i/n|0))/r.height*100)).join(' '))}
+const seg=(k,label,list,v)=>`<fieldset class="opt"><legend>${label}</legend><div class="seg">${list.map(([x,t])=>`<button data-set="${k}" data-v='${JSON.stringify(x)}' aria-pressed="${x===v}">${t}</button>`).join('')}</div></fieldset>`;
+const MATCH={open:'No set end. Play as many rounds as you like, with a running total.',b3:'Best of 3: the first to win 2 rounds takes the match. Tied rounds don’t count.',b5:'Best of 5: the first to win 3 rounds takes the match. Tied rounds don’t count.',t3:'Total score: most points after 3 rounds wins. A tie goes to an extra round.',t5:'Total score: most points after 5 rounds wins. A tie goes to an extra round.'};
+/* wins and tot are {playerId:number} for this match, names is {playerId:name}, n is how many rounds it has had */
+const score=(o,names)=>Object.keys(names).map(id=>[names[id],o[id]||0]).sort((a,b)=>b[1]-a[1]).map(x=>x.join(' ')).join(', ');
+function standing(m,wins,tot,n,names){if(!m||m==='open')return'';const left=m[1]-n;return m[0]==='b'?`Match so far: ${score(wins,names)}.`:`Total so far: ${score(tot,names)}. ${left>0?`${left} round${left===1?'':'s'} to go.`:'Tied, so play an extra round.'}`}
+function matchWinner(m,wins,tot,n){if(!m||m==='open')return null;if(m[0]==='b')return Object.keys(wins).find(k=>wins[k]>m[1]/2)||null;
+ if(n<+m[1])return null;const e=Object.entries(tot).sort((a,b)=>b[1]-a[1]);return e.length<2||e[0][1]===e[1][1]?null:e[0][0]}
+const final=(m,wins,tot,names)=>m[0]==='b'?`Rounds won: ${score(wins,names)}.`:`Final total: ${score(tot,names)}.`;
+const addWin=(wins,rows)=>{const o={...wins},hi=Math.max(...rows.map(r=>r.pts)),w=rows.filter(r=>r.pts===hi);if(rows.length>1&&w.length===1)o[w[0].id]=(o[w[0].id]||0)+1;return o};
+const matchSeg=c=>seg('match','Match length',[['open','No limit'],['b3','Best of 3'],['b5','Best of 5'],['t3','Total of 3'],['t5','Total of 5']],c.match)+`<p class="soft">${MATCH[c.match]||MATCH.open}</p>`;
+const options=(c,multi)=>`<div class="opts">${seg('size','Board',[[4,'4 × 4'],[5,'5 × 5']],c.size)}${seg('secs','Seconds per round',TIMES.map(t=>[t,t]),c.secs)}${seg('bonus','Game type',[[true,'Bonus tiles'],['long','Long game'],[false,'Plain']],c.bonus)}<p class="soft">${c.bonus==='long'?LONG:c.bonus?'Some tiles double or triple a letter or a whole word.':'Letter values only.'}</p>${multi?seg('cancel','Words two players both find',[[true,'Cancel out'],[false,'Both score']],c.cancel)+matchSeg(c):''}</div>`;
+function wireOpts(redraw){$$('[data-set]').forEach(b=>b.onclick=()=>{cfg={...cfg,[b.dataset.set]:JSON.parse(b.dataset.v)};store.set('cfg',cfg);redraw()})}
+const top=(t='')=>`<div class="top"><button class="btn" id="back">Leave</button><span class="sp"></span><span class="soft">${t}</span><button class="btn" id="mute" aria-pressed="${muted}">Sound ${muted?'off':'on'}</button></div>`;
+function wireTop(back){$('#back').onclick=back;$('#mute').onclick=e=>{muted=!muted;store.set('mute',muted);e.target.textContent='Sound '+(muted?'off':'on');e.target.setAttribute('aria-pressed',muted)}}
+let screen='';
+function show(name,html){screen=name;app.innerHTML=html;scrollTo(0,0)}
+const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+
+/* ---------- home ---------- */
+const HOME={n:4,cells:[...'rkattlizofwesnhd'],bon:['','','2L','','','','','3L','2W','','','','','','','']};
+let G=null; /* current local game */
+function home(){G=null;LV.leave();
+ const d=store.get('daily',null),done=d&&d.day===today();
+ show('home',`<div class="top"><span class="sp"></span><claude-people></claude-people><claude-share></claude-share></div>
+ <div class="home"><div id="art">${tiles(HOME)}</div><div class="side"><h1>Rattle</h1><p>Swipe tiles to spell words. Every word scores its letter values, so a Z beats a long string of vowels.</p>
+ <div class="modes">${WEB?'<button class="mode hot" id="live"><b>Play together</b><span>Each on your own phone, no sign-in</span></button>':'<button class="mode hot" id="duo"><b>Two phones</b><span>Same board on each phone, no sign-in</span></button>'}
+ <button class="mode" id="pass"><b>Pass the phone</b><span>One phone, 2 to 8 players, same board each</span></button>
+ ${WEB?'':'<button class="mode" id="live"><b>Live party</b><span>Scores sync by themselves, everyone signs in to Claude</span></button>'}
+ <div class="two"><button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
+ <button class="mode" id="daily"><b>Daily board</b><span>${done?'You scored '+d.pts:'New every day'}</span></button></div>
+ <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button></div>
+ <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word, 3 letters or more.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Pick a game type when you set up a game. Bonus tiles is the usual one: 2L and 3L multiply that letter. 2W and 3W multiply the whole word.</li><li>Long game has no bonus tiles. ${LONG}</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word found by two or more people cancels out, unless you turn that off.</li></ul></details></div></div>`);
+ trace($('.tray'),[5,2,7,11]);
+ $('#live').onclick=()=>liveHome();if($('#duo'))$('#duo').onclick=()=>duoSetup();$('#board').onclick=()=>{LB.type=LB.size=null;boardPage()};$('#pass').onclick=passSetup;$('#solo').onclick=()=>soloSetup();
+ $('#daily').onclick=()=>{if(done){G={mode:'daily',cfg:d.cfg,seed:'day'+d.day,players:[{id:'me',name:'You',words:d.words,tot:0}],round:1};results()}else begin({mode:'daily',cfg:{...DEF},seed:'day'+today(),players:[{id:'me',name:'You',tot:0}]})}}
+
+/* ---------- solo and pass-the-phone set-up ---------- */
+function soloSetup(){show('solo',top()+`<div class="col"><h2>Solo game</h2>${options(cfg)}<button class="btn hot" id="go">Start</button></div>`);
+ wireTop(home);wireOpts(soloSetup);
+ $('#go').onclick=()=>begin({mode:'solo',cfg:{...cfg},seed:mkCode(cfg),players:[{id:'me',name:'You',tot:0}]});}
+let names=store.get('names',['','']);
+function passSetup(){show('pass',top()+`<div class="col"><h2>Who’s playing?</h2><div class="names">${names.map((n,i)=>`<div class="row"><input id="n${i}" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" maxlength="14" autocomplete="off" value="${esc(n)}">${names.length>2?`<button class="btn" data-x="${i}" aria-label="Remove player ${i+1}">Remove</button>`:''}</div>`).join('')}</div>
+ ${names.length<8?'<button class="btn" id="add">Add a player</button>':''}${options(cfg,true)}<button class="btn hot" id="go">Start</button></div>`);
+ wireTop(home);wireOpts(passSetup);$$('.names input').forEach((e,i)=>e.oninput=()=>{names[i]=e.value;store.set('names',names)});
+ $$('[data-x]').forEach(b=>b.onclick=()=>{names.splice(+b.dataset.x,1);store.set('names',names);passSetup()});
+ if($('#add'))$('#add').onclick=()=>{names.push('');passSetup();$('#n'+(names.length-1)).focus()};
+ $('#go').onclick=()=>begin({mode:'pass',cfg:{...cfg},seed:mkCode(cfg),players:names.map((n,i)=>({id:'p'+i,name:n.trim()||'Player '+(i+1),tot:0}))})}
+
+/* ---------- two phones, no connection between them ----------
+   The code fixes the board, timer and bonus tiles; each round's board is code-round, so both phones
+   agree without talking. Afterwards players send each other their word list as a text message. */
+const me=()=>store.get('me','')||'Player';
+function duoSetup(msg=''){show('duo',top()+`<div class="col"><h2>Two phones</h2><p>One of you starts a game and reads out the code. The other opens this page and types it in.</p>
+ <div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"></div>
+ <div class="opt"><h3>Join with a code</h3><div class="row"><input id="bcode" aria-label="Game code" placeholder="5 letters" maxlength="5" autocapitalize="characters" autocomplete="off"><button class="btn" id="bgo">Join</button></div><p class="err" id="msg" role="status">${esc(msg)}</p></div>
+ <h3>Or start a new game</h3>${options(cfg)}${matchSeg(cfg)}<button class="btn hot" id="go">Get a code</button></div>`);
+ wireTop(home);wireOpts(()=>duoSetup());$('#me').oninput=e=>store.set('me',e.target.value.replace(/[:\n]/g,'').trim());
+ const go=(code,c)=>{G={mode:'duo',code,round:1,turn:0,cfg:{...c,cancel:true},seed:code+'-1',base:{},players:[{id:'me',name:me(),words:[],tot:0}]};duoReady()};
+ const named=()=>store.get('me','')||($('#msg').textContent='Add your name first, so the leaderboard knows who you are.',$('#me').focus(),scrollTo(0,0),false);
+ $('#go').onclick=()=>named()&&go(mkCode(cfg),cfg);
+ $('#bgo').onclick=()=>{if(!named())return;const c=readCode($('#bcode').value);if(!c)return $('#msg').textContent='That code isn’t right. Game codes are 5 letters.';const{seed,...o}=c;go(seed,o)}}
+function duoReady(){show('ready',top('Round '+G.round)+`<div class="col"><div><p class="soft">Game code</p><p class="code">${esc(G.code)}</p></div><p>${G.cfg.size===5?'5 × 5':'4 × 4'} board, ${G.cfg.secs} seconds.${G.cfg.bonus==='long'?' Long game: '+LONG:''} </p>${G.cfg.match&&G.cfg.match!=='open'?`<p>${MATCH[G.cfg.match]}${G.round>(G.first||1)?' '+esc(standing(G.cfg.match,G.wins||{},G.base,played()-1,everyone())):''}</p>`:''}<p>When every phone shows this code and round ${G.round}, say “go” and tap Start together.</p><button class="btn hot" id="go">Start</button></div>`);wireTop(home);$('#go').onclick=playTurn}
+const duoText=()=>`Rattle ${G.code} round ${G.round} ${G.players[0].name}: ${G.players[0].words.join(' ')}`;
+const LIST=/Rattle ([A-Z]{5}) round (\d{1,3}) ([^:]{1,14}): ?([a-z ]*)/i;
+function duoAdd(t){const m=t.replace(/\s+/g,' ').match(LIST);
+ if(!m)return'That doesn’t look like a word list. Copy the whole message.';
+ if(m[1].toUpperCase()!==G.code||+m[2]!==G.round)return`That list is from game ${m[1].toUpperCase()}, round ${m[2]}. This is ${G.code}, round ${G.round}.`;
+ const words=m[4].toLowerCase().split(' ').filter(Boolean),mine=G.players[0];let name=m[3].trim();
+ if(name===mine.name&&words.join()===mine.words.join())return'That’s your own list. Paste the other player’s.';
+ if(name===mine.name)name=name.slice(0,12)+' 2';
+ const id='x'+name.toLowerCase(),old=G.players.find(p=>p.id===id);if(old)old.words=words;else G.players.push({id,name,words,tot:0});LB.record(G.seed,G.cfg,judge(board(G.seed,G.cfg),G.players,true),true);return''}
+function duoTotals(){const o={...G.base};judge(board(G.seed,G.cfg),G.players,true).forEach(r=>o[r.id]=(o[r.id]||0)+r.pts);return o}
+/* match state: G.first is the round this match began on, G.wins and G.base hold wins and points from its finished rounds */
+const duoWins=()=>addWin(G.wins,judge(board(G.seed,G.cfg),G.players,true));
+const nameOf=id=>id==='me'?G.players[0].name:G.players.find(p=>p.id===id)?.name||G.known?.[id]||id.slice(1);
+const everyone=()=>Object.fromEntries(['me',...Object.keys(G.known||{}),...G.players.map(p=>p.id)].map(id=>[id,nameOf(id)]));
+const played=()=>G.round-(G.first||1)+1;
+function duoResults(msg='',draft=''){const b=board(G.seed,G.cfg),rows=judge(b,G.players,true),tot=duoTotals(),multi=G.players.length>1,hi=Math.max(...rows.map(r=>r.pts)),w=rows.filter(r=>r.pts===hi).map(r=>r.name),match=G.cfg.match&&G.cfg.match!=='open',wins=duoWins(),champ=multi?matchWinner(G.cfg.match,wins,tot,played()):null;
+ drawResults({b,rows,tot,multi,title:!multi?null:champ?`${nameOf(champ)} wins the match`:w.length>1?`Round ${G.round} is a tie`:`${w[0]} takes round ${G.round}`,note:`Game ${G.code}, round ${G.round}.${champ?' '+final(G.cfg.match,wins,tot,everyone()):match&&multi?' '+standing(G.cfg.match,wins,tot,played(),everyone()):''}${multi&&LB.line()?' All time: '+LB.line()+'.':''}`,actions:match&&!multi?'<p class="soft">Compare words to go on, so this round counts in the match.</p>':`<button class="btn hot" id="next">${champ?'Play another match':'Next round'}</button>`,back:home});
+ $('.res>div').insertAdjacentHTML('afterbegin',`<div class="opt duo"><h3>${multi?'Add another list':'Compare words'}</h3><p class="soft">Text your words to each other, then paste the message you get. Words you both found cancel out.</p><button class="btn" id="copy">Copy my words</button><input id="mine" readonly hidden aria-label="My words"><div class="row"><input id="theirs" aria-label="Their message" placeholder="Paste their message" autocomplete="off"><button class="btn" id="cmp">Compare</button></div><p class="err" id="msg" role="status">${esc(msg)}</p></div>`);
+ if(multi)$('.res>div').append($('.duo'));
+ $('#theirs').value=draft;
+ $('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(duoText());e.target.textContent='Copied. Now text it to them'}catch{const i=$('#mine');i.hidden=false;i.value=duoText();i.focus();i.select();$('#msg').textContent='Copy the text above.'}};
+ $('#cmp').onclick=()=>{const v=$('#theirs').value,e=duoAdd(v);duoResults(e,e?v:'')};
+ if($('#next'))$('#next').onclick=()=>{G.known={...G.known,...Object.fromEntries(G.players.slice(1).map(p=>[p.id,p.name]))};G.base=duoTotals();G.wins=duoWins();G.round++;if(champ){G.base={};G.wins={};G.first=G.round}G.seed=G.code+'-'+G.round;G.players=[{id:'me',name:G.players[0].name,words:[],tot:0}];duoReady()}}
+
+/* ---------- local game flow ---------- */
+function begin(g){G={round:1,turn:0,...g};G.players.forEach(p=>p.words=[]);G.mode==='pass'?handoff():playTurn()}
+function handoff(){const p=G.players[G.turn];show('hand',top('Round '+G.round)+`<div class="col"><p class="soft">Hand the phone to</p><h2>${esc(p.name)}</h2><p>Everyone gets the same board, so keep your words to yourself until the end.</p><button class="btn hot" id="go">I’m ${esc(p.name)}, start</button></div>`);wireTop(home);$('#go').onclick=playTurn}
+function playTurn(){const p=G.players[G.turn];play({b:board(G.seed,G.cfg),secs:G.cfg.secs,end:Date.now()+3000+G.cfg.secs*1000,words:p.words,label:G.mode==='pass'?p.name:G.mode==='daily'?'Daily board':G.mode==='duo'?`${G.code} · round ${G.round}`:'Solo',pausable:G.mode==='solo'||G.mode==='daily',leave:home,done(){if(G.mode==='pass'&&G.turn<G.players.length-1){G.turn++;handoff()}else{finishLocal();results()}}})}
+function finishLocal(){const rows=judge(board(G.seed,G.cfg),G.players,G.mode==='pass'&&G.cfg.cancel);if(G.mode!=='duo')rows.forEach(r=>G.players.find(p=>p.id===r.id).tot+=r.pts);
+ if(G.mode==='pass')G.wins=addWin(G.wins,rows);
+ if(G.mode==='pass'&&rows.every(r=>!/^Player \d$/.test(r.name)))LB.record(G.seed,G.cfg,rows,true);
+ if(G.mode==='solo'){const k=G.cfg.bonus==='long'?'bestLong2':'best2';G.newBest=rows[0].pts>store.get(k,0);if(G.newBest)store.set(k,rows[0].pts)}
+ if(G.mode==='daily')store.set('daily',{day:G.seed.slice(3),cfg:G.cfg,words:G.players[0].words,pts:rows[0].pts})}
+function results(){if(G.mode==='duo')return duoResults();const pass=G.mode==='pass',b=board(G.seed,G.cfg),rows=judge(b,G.players,pass&&G.cfg.cancel);
+ const tot=Object.fromEntries(G.players.map(p=>[p.id,p.tot])),who=Object.fromEntries(G.players.map(p=>[p.id,p.name])),m=G.cfg.match,champ=pass?matchWinner(m,G.wins||{},tot,G.round):null,last=!!champ;
+ drawResults({b,rows,tot,multi:pass,title:!pass?null:champ?who[champ]+' wins the match':'Round '+G.round,note:pass?(champ?final(m,G.wins,tot,who):standing(m,G.wins||{},tot,G.round,who)):G.mode==='solo'?(G.newBest?(G.cfg.bonus==='long'?'New Long game best.':'New personal best.'):''):G.mode==='daily'?'Come back tomorrow for a new board.':'',
+ actions:pass?`<button class="btn hot" id="next">${last?'Play again':'Next round'}</button>`:G.mode==='solo'?'<button class="btn hot" id="next">New board</button>':'<button class="btn hot" id="next">Play solo</button>',back:home});
+ $('#next').onclick=()=>{if(G.mode==='daily')return soloSetup();if(pass&&!last){G.round++;G.turn=0;G.seed=mkCode(G.cfg);G.players.forEach(p=>p.words=[]);return handoff()}begin({mode:G.mode,cfg:G.cfg,seed:mkCode(G.cfg),players:G.players.map(p=>({id:p.id,name:p.name,tot:0}))})}}
+function drawResults({b,rows,tot,multi,title,note,actions,back}){
+ const found=new Set(rows.flatMap(r=>r.ws.map(x=>x.w))),miss=[...b.all].filter(([w])=>!found.has(w)&&!RUDE.test(w)).sort((x,y)=>y[1].pts-x[1].pts).slice(0,12);
+ const chip=x=>`<li><button class="chip${x.dup?' dup':''}" data-w="${x.w}"${x.dup?' aria-label="'+x.w+', cancelled"':''}>${x.w}<b>${x.dup?0:x.pts}</b></button></li>`;
+ const list=multi?[...rows].sort((x,y)=>(tot[y.id]||0)-(tot[x.id]||0)):rows;
+ show('results',top()+`<div class="res w"><div>${multi?`<h2>${esc(title)}</h2>`:`<div><p class="big">${rows[0].pts}</p><p>points from ${rows[0].ws.length} word${rows[0].ws.length===1?'':'s'}. This board had ${b.all.size}.</p></div>`}${note?`<p class="soft">${esc(note)}</p>`:''}
+ ${list.map(r=>`<div class="${multi?'rank':''}">${multi?`<div class="hd"><span>${esc(r.name)}</span><span class="soft">+${r.pts}</span><b>${tot[r.id]||0}</b></div>`:''}${r.ws.length?`<ul class="chips">${r.ws.map(chip).join('')}</ul>`:'<p class="soft">No words this round.</p>'}</div>`).join('')}
+ <div class="wrap">${actions}</div></div>
+ <div>${tiles(b)}<p class="soft">Tap any word to see it on the board.</p><h3>Best words nobody found</h3><ul class="chips">${miss.map(([w,v])=>chip({w,pts:v.pts})).join('')}</ul></div></div>`);
+ wireTop(back);$$('[data-w]').forEach(c=>c.onclick=()=>{$$('.chip.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');trace($('.tray'),b.all.get(c.dataset.w).path);if(innerWidth<680)$('.tray').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
+
+/* ---------- the round itself ---------- */
+let P=null,lock=null;
+function play(o){P={...o,path:[],pts:o.words.reduce((s,w)=>s+(o.b.all.get(w)?.pts||0),0),over:false,lastTick:0};
+ show('play',top(esc(o.label))+`<div class="play"><div class="hud"><div><span>Time</span><b id="time"></b></div><div><span id="wc"></span><b id="pts"></b></div></div><div class="bar"><i></i></div><div class="cur" id="cur"></div>${tiles(o.b)}<div class="acts"><button class="btn" id="clr">Clear</button><button class="btn hot" id="ok">Enter word</button></div><ul class="chips" id="others"></ul><ul class="chips" id="found"></ul></div>`);
+ wireTop(()=>{P=null;o.leave()});$('#ok').onclick=submit;$('#clr').onclick=()=>setPath([]);
+ const tray=$('.tray');tray.insertAdjacentHTML('beforeend','<div class="count">3</div>');if(WEB)navigator.wakeLock?.request('screen').then(l=>{lock?.release();lock=l}).catch(()=>{});wireSwipe(tray);paint();hint();tick()}
+const wordOf=p=>p.map(i=>P.b.cells[i]).join('');
+const spell=w=>P.b.long?[...w.toUpperCase()].map((c,i)=>i===4||i===5?`<span class="${i===4?'m2L':'m2W'}">${esc(c)}</span>`:esc(c)).join(''):esc(w.toUpperCase());
+const hint=()=>{const c=$('#cur');if(c){c.className='cur';c.innerHTML='<small class="soft">'+(P.b.long?'Long game: 5th letter ×2, 6 letters doubles the word':'Swipe, tap or type a word')+'</small>'}};
+function paint(){$('#pts').textContent=P.pts;$('#wc').textContent=P.words.length+(P.words.length===1?' word':' words');$('#found').innerHTML=[...P.words].reverse().map(w=>`<li class="chip">${w}<b>${P.b.all.get(w).pts}</b></li>`).join('');P.onCount?.(P.words.length)}
+function setPath(p){P.path=p;P.typed='';trace($('.tray'),p);if(p.length){const c=$('#cur');c.className='cur';c.innerHTML=`<span>${spell(wordOf(p))}</span>`;snd.pick(p.length)}else hint()}
+function submit(){if(!P||P.over||Date.now()<P.end-P.secs*1000)return;const w=P.typed||wordOf(P.path);if(!w)return;const c=$('#cur'),hit=P.b.all.get(w);let m;
+ if(w.length<3)m='needs 3 letters';else if(P.words.includes(w))m='already found';else if(!hit)m=SET.has(w)?'not on this board':'not in the dictionary';
+ P.path=[];P.typed='';trace($('.tray'),[]);
+ if(m){snd.bad();c.className='cur';c.innerHTML=`${esc(w.toUpperCase())} <small>${m}</small>`;say.textContent=w+' '+m;return}
+ P.words.push(w);P.pts+=hit.pts;snd.good(hit.pts);c.className='cur ok';c.innerHTML=`<span>${spell(w)}</span> +${hit.pts}`;say.textContent=`${w}, ${hit.pts} points`;paint()}
+function wireSwipe(tray){let down=false,moved=false,last=null,el=$$('.t',tray),pre=null;
+ const at=(x,y,first)=>{for(let i=0;i<el.length;i++){const r=el[i].getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(first?(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom):d<r.width*.42)return i}return-1};
+ const live=()=>P&&!P.over&&Date.now()>=P.end-P.secs*1000;
+ const step=i=>{const p=P.path;if(i<0||i===p.at(-1))return;if(i===p.at(-2)){moved=true;return setPath(p.slice(0,-1))}if(p.includes(i)||(p.length&&!NB[P.b.n][p.at(-1)].includes(i)))return;moved=true;setPath([...p,i])};
+ tray.onpointerdown=e=>{if(!live()||down)return;e.preventDefault();const i=at(e.clientX,e.clientY,true);if(i<0)return;try{tray.setPointerCapture(e.pointerId)}catch{}down=true;moved=false;last=[e.clientX,e.clientY];
+  const p=P.path;pre=null;
+  if(p.length&&i===p.at(-1))pre='submit';
+  else if(p.length&&!p.includes(i)&&NB[P.b.n][p.at(-1)].includes(i))setPath([...p,i]);
+  else if(p.length&&p.includes(i))setPath(p.slice(0,p.indexOf(i)+1));
+  else setPath([i])};
+ tray.onpointermove=e=>{if(!down||!live())return;const[x0,y0]=last,x=e.clientX,y=e.clientY,n=Math.max(1,Math.ceil(Math.hypot(x-x0,y-y0)/6));for(let k=1;k<=n;k++)step(at(x0+(x-x0)*k/n,y0+(y-y0)*k/n));last=[x,y]};
+ const up=e=>{if(!down)return;down=false;if(live()&&e.type==='pointerup'&&(moved||pre))submit()};tray.onpointerup=up;tray.onpointercancel=up}
+addEventListener('keydown',e=>{if(screen!=='play'||!P||P.over||e.ctrlKey||e.metaKey||e.altKey||Date.now()<P.end-P.secs*1000)return;const k=e.key.toLowerCase();
+ if(k==='enter'){if(e.target.closest?.('button')&&!P.typed)return;e.preventDefault();return submit()}if(k==='escape')return setPath([]);
+ let t=P.typed||wordOf(P.path);if(k==='backspace'){e.preventDefault();t=t.slice(0,-1)}else if(/^[a-z]$/.test(k)&&t.length<16)t+=k;else return;
+ const hit=best(P.b,t);trace($('.tray'),hit?hit.path:[]);P.path=[];P.typed=t;if(t){const c=$('#cur');c.className='cur';c.innerHTML=`<span>${spell(t)}</span>`}else hint()});
+function tick(){if(!P||screen!=='play')return;const now=Date.now(),left=P.end-now,pre=left-P.secs*1000,cnt=$('.count');
+ if(cnt){if(pre>0){const s=Math.ceil(pre/1000);if(cnt.textContent!=s){cnt.textContent=s;snd.tick()}}else cnt.remove()}
+ const s=Math.max(0,Math.min(P.secs,Math.ceil(left/1000)));$('#time').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');$('.bar i').style.width=Math.max(0,Math.min(100,left/P.secs/10))+'%';$('.play').classList.toggle('low',s<=10);
+ if(s<=5&&s>0&&s!==P.lastTick){P.lastTick=s;snd.tick()}
+ if(left<=0&&!P.over){P.over=true;snd.end();lock?.release().catch(()=>{});lock=null;const d=P.done;P=null;d()}}
+setInterval(tick,100);
+document.addEventListener('visibilitychange',()=>{if(!P?.pausable)return;if(document.hidden)P.held=P.end-Date.now();else if(P.held){P.end=Date.now()+P.held;P.held=0}});
+
+/* ---------- all-time leaderboard ----------
+   One record per round: {at,type,secs,size,res:[{n,p,c,x,w,wp,l}]} = name, points, words, cancelled words,
+   best word and its points, longest word. Kept in this browser, and for people signed in to Claude also in
+   their private part of the page's database, which outlives the browser's storage. {gone:1} marks a removed round.
+   u:1 means not yet saved to the database. */
+const LB={all:store.get('rounds',{}),col:null,busy:false,type:null,size:null, /* null until chosen: opens on the board last played */
+ keep(){store.set('rounds',this.all)},
+ record(key,c,rows,force){const old=this.all[key];if(old&&!force&&(old.gone||old.res.length>=rows.length))return;
+  const res=rows.map(r=>{const ok=r.ws.filter(x=>!x.dup),l=r.ws.map(x=>x.w).sort((a,b)=>b.length-a.length)[0]||'';return{n:r.name,p:r.pts,c:r.ws.length,x:r.ws.length-ok.length,w:ok[0]?.w||'',wp:ok[0]?.pts||0,l}});
+  const v={at:old?.at||Date.now(),type:c.bonus==='long'?'long':c.bonus?'tiles':'plain',secs:c.secs,size:c.size,res,t:Date.now()};
+  if(old&&JSON.stringify({...old,u:0,t:0})===JSON.stringify({...v,u:0,t:0}))return;this.all[key]={...v,u:1};this.keep();this.push()},
+ remove(key){this.all[key]={gone:1,at:this.all[key].at,t:Date.now(),u:1};this.keep();this.push()},
+ /* take rounds from another copy of the leaderboard: for each round the latest change wins */
+ merge(o){let n=0;for(const[k,v]of Object.entries(o||{})){if(!/^[A-Z0-9-]{5,24}$/.test(k)||!v||!+v.at||(!v.gone&&!(Array.isArray(v.res)&&v.res.length>1&&v.res.length<13&&v.res.every(x=>x&&typeof x.n==='string'&&x.n.length<15&&[x.p,x.c,x.x,x.wp].every(Number.isFinite)&&/^[a-z]*$/.test(x.w+x.l)))))continue;
+   const old=this.all[k];if(old&&(old.t||old.at)>=(v.t||v.at))continue;const{u,...d}=v;if(!v.gone)n++;this.all[k]={...d,u:1}}if(n||o)this.keep();this.push();return n},
+ text(){return'RATTLE1:'+btoa([...new TextEncoder().encode(JSON.stringify(this.all))].map(x=>String.fromCharCode(x)).join(''))},
+ shared(name){const has=v=>v.res.some(x=>x.n.trim().toLowerCase()===name.trim().toLowerCase());return Object.entries(this.all).filter(([,v])=>v.gone||has(v))},
+ async push(){if(!this.col||this.busy)return;this.busy=true;try{for(let k;k=Object.keys(this.all).find(k=>this.all[k].u);){const v=this.all[k],{u,...d}=v;await this.col.doc(k).set(d);if(this.all[k]===v){this.all[k]=d;this.keep()}}}catch(e){console.warn('leaderboard save',e?.code||e)}
+  this.busy=false;if(this.col&&Object.values(this.all).some(v=>v.u))setTimeout(()=>this.push(),20000)},
+ async connect(){try{const[db,user]=await Promise.all(['db','user'].map(n=>window.claude?.use?.(n)));const id=db&&user?await user.id():null;if(!id)return;this.col=db.collection('data/users/'+id);
+   this.col.onSnapshot(q=>{let ch=false;for(const d of q.docs){const v=d.data();if(!v||(!v.gone&&!Array.isArray(v.res))||this.all[d.id]?.u||JSON.stringify(this.all[d.id])===JSON.stringify(v))continue;this.all[d.id]={...v};ch=true}
+    if(ch){this.keep();if(screen==='board'&&!$('#old').value)boardPage();const l=$('#lead');if(l&&this.line())l.textContent=this.line()}},e=>{console.warn('leaderboard',e.code);this.col=null});this.push()}catch(e){console.warn('leaderboard',e?.code||e)}},
+ rounds(type='all',size='all'){return Object.entries(this.all).filter(([,v])=>!v.gone&&(type==='all'||v.type===type)&&(size==='all'||v.size===size)).sort((a,b)=>b[1].at-a[1].at||b[0].localeCompare(a[0],undefined,{numeric:true}))},
+ stats(type,size){const m=new Map();for(const[,v]of this.rounds(type,size)){const hi=Math.max(...v.res.map(x=>x.p)),tie=v.res.filter(x=>x.p===hi).length>1;
+   for(const x of v.res){const k=String(x.n).trim().toLowerCase();if(!m.has(k))m.set(k,{n:String(x.n),played:0,won:0,tied:0,pts:0,best:0,words:0,x:0,w:'',wp:0,l:'',streak:0,on:true});const t=m.get(k),win=x.p===hi&&!tie;
+    t.played++;t.won+=win;t.tied+=x.p===hi&&tie;t.pts+=+x.p;t.best=Math.max(t.best,+x.p);t.words+=+x.c;t.x+=+x.x;if(x.wp>t.wp){t.wp=+x.wp;t.w=String(x.w)}if(String(x.l).length>t.l.length)t.l=String(x.l);if(t.on&&win)t.streak++;else t.on=false}}
+  return[...m.values()].sort((a,b)=>b.won-a.won||b.pts-a.pts)},
+ line(){const s=this.stats();return s.length<2?'':s.slice(0,3).map(p=>`${p.n} ${p.won}`).join(', ')+' rounds won'}};
+const STATS=[['Win rate',p=>p.won/p.played,p=>Math.round(p.won/p.played*100)+'%'],['Winning streak',p=>p.streak],['Average round',p=>p.pts/p.played,p=>(p.pts/p.played).toFixed(1)],['Best round',p=>p.best],['Total points',p=>p.pts,p=>p.pts.toLocaleString()],['Best word',p=>p.wp,p=>p.w?`${p.w} ${p.wp}`:'None'],['Longest word',p=>p.l.length,p=>p.l||'None'],['Words per round',p=>p.words/p.played,p=>(p.words/p.played).toFixed(1)],['Words canceled',null,p=>p.x],['Rounds tied',null,p=>p.tied],['Rounds played',null,p=>p.played]];
+function boardPage(msg=''){const all=LB.rounds(),type=LB.type??all[0]?.[1].type??'all',size=LB.size??all[0]?.[1].size??'all',rs=LB.rounds(type,size),top5=LB.stats(type,size).slice(0,6);
+ const T={tiles:'Bonus tiles',long:'Long game',plain:'Plain'},Z={4:'4 × 4',5:'5 × 5'},pick=(k,v,list)=>`<div class="seg">${list.map(([x,t])=>`<button data-k="${k}" data-f="${x}" aria-pressed="${x===String(v)}">${t}</button>`).join('')}</div>`;
+ const each=Object.keys(T).flatMap(t=>[4,5].map(z=>[t,z,LB.stats(t,z)])).filter(x=>x[2].length);
+ show('board',top()+`<div class="col"><h2>Leaderboard</h2>${all.length?`<div class="names">${pick('type',type,[['all','All types'],...Object.entries(T)])}${pick('size',size,[['all','All sizes'],...Object.entries(Z)])}</div>`:''}
+ ${top5.length?`<div class="podium">${top5.map(p=>`<div><b>${p.won}</b><span>${esc(p.n)}</span></div>`).join('')}</div><p class="soft">Rounds won, out of ${rs.length} played: ${type==='all'?'all game types':T[type]}, ${size==='all'?'all board sizes':Z[size]}.</p>
+ <div class="scroll"><table><thead><tr><th><span class="vh">Stat</span></th>${top5.map(p=>`<th>${esc(p.n)}</th>`).join('')}</tr></thead><tbody>${STATS.map(([t,v,f])=>{const hi=v?Math.max(...top5.map(v)):0;return`<tr><th>${t}</th>${top5.map(p=>`<td${v&&hi>0&&v(p)===hi&&top5.length>1?' class="hi"':''}>${esc((f||v)(p))}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+ <h3>Recent rounds</h3><ul class="log">${rs.slice(0,15).map(([k,v])=>`<li><div><b>${[...v.res].sort((a,b)=>b.p-a.p).map(x=>esc(x.n)+' '+esc(x.p)).join(', ')}</b><span class="soft">${esc(new Date(+v.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}, ${T[v.type]||''}, ${Z[v.size]||''}, ${esc(v.secs)} seconds</span></div><button class="btn" data-rm="${esc(k)}">Remove</button></li>`).join('')}</ul>`
+ :`<p>${all.length?'No rounds on this board yet.':'No rounds yet. '+(WEB?'Every round you play together counts, and so does Pass the phone when everyone has a name.':'A round counts once you compare words in Two phones, or finish one in Pass the phone or a Live party with everyone named.')}</p>`}
+ ${each.length?`<h3>Rounds won on every board</h3><ul class="log">${each.map(([t,z,st])=>`<li><div><b>${T[t]}, ${Z[z]}</b><span class="soft">${st.map(p=>esc(p.n)+' '+p.won).join(', ')}</span></div><button class="btn" data-go="${t}" data-z="${z}">See stats</button></li>`).join('')}</ul>`:''}
+ ${all.length?`<div class="opt"><h3>Copy this leaderboard</h3><p class="soft">Copies every round, so you can paste it into Rattle ${WEB?'on another phone':'on another phone or on the website'}.</p><button class="btn" id="cplb">Copy leaderboard</button></div>`:''}
+ <div class="opt"><label for="old"><h3>Add earlier rounds</h3></label><p class="soft">Paste a copied leaderboard, or everyone’s “Rattle…” messages from the same round, one after another. Adding a round twice counts it once.</p><textarea id="old" rows="4" placeholder="Paste here"></textarea><button class="btn" id="addold">Add</button><p class="err" id="msg" role="status">${esc(msg)}</p></div>
+ <p class="soft">Use the same name every time, or you’ll show up as two people. ${LB.col?'Your leaderboard is saved to your Claude account.':WEB?'It’s saved in this browser. Each time you play together, your phones also swap any rounds the other is missing.':'This leaderboard is saved in this browser only, so clearing its data erases it.'}</p></div>`);
+ wireTop(home);$$('[data-f]').forEach(b=>b.onclick=()=>{LB.type=type;LB.size=size;LB[b.dataset.k]=b.dataset.k==='size'&&b.dataset.f!=='all'?+b.dataset.f:b.dataset.f;boardPage()});
+ $$('[data-go]').forEach(b=>b.onclick=()=>{LB.type=b.dataset.go;LB.size=+b.dataset.z;boardPage()});
+ $$('[data-rm]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';return}LB.remove(b.dataset.rm);const y=scrollY;boardPage();scrollTo(0,y)});
+ if($('#cplb'))$('#cplb').onclick=async e=>{try{await navigator.clipboard.writeText(LB.text());e.target.textContent='Copied'}catch{const i=$('#old');i.value=LB.text();i.focus();i.select();$('#msg').textContent='Copy the text in the box above.'}};
+ $('#addold').onclick=()=>{const v=$('#old').value,e=importRounds(v),y=scrollY;boardPage(e.msg);if(!e.ok)$('#old').value=v;scrollTo(0,y)}}
+function importRounds(t){const z=t.match(/RATTLE1:([A-Za-z0-9+/=\s]+)/);if(z)try{const n=LB.merge(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(z[1].replace(/\s/g,'')),c=>c.charCodeAt(0)))));LB.type=LB.size='all';return{ok:true,msg:n?`Added ${n} round${n===1?'':'s'}.`:'Those rounds are already here.'}}catch{return{ok:0,msg:'That leaderboard copy is cut off. Copy it again.'}}
+ const g=new Map();for(const part of t.replace(/\s+/g,' ').split(/(?=Rattle [A-Z]{5} round \d)/i)){const m=part.match(LIST);if(!m)continue;const c=readCode(m[1]);if(!c)continue;const k=c.seed+'-'+ +m[2],n=m[3].trim();if(!g.has(k))g.set(k,{c:{...c,cancel:true},ps:new Map()});g.get(k).ps.set(n.toLowerCase(),{id:n.toLowerCase(),name:n,words:m[4].toLowerCase().split(' ').filter(Boolean)})}
+ let ok=0,odd=0;for(const[k,{c,ps}]of g){if(ps.size<2){odd++;continue}LB.record(k,c,judge(board(k,c),[...ps.values()],true),true);LB.type=LB.size='all';ok++}
+ return{ok,msg:ok?`Added ${ok} round${ok===1?'':'s'}.${odd?` ${odd} had only one player’s list, so ${odd===1?'it was':'they were'} skipped.`:''}`:odd?'That’s only one player’s list. Paste the other player’s message too.':'No Rattle messages found in that text.'}}
+
+/* ---------- live party: everything travels as presence in a named room ----------
+   Each player publishes {id,name,c:{s,n},w:{s,l}}. The host also publishes h, the round in play.
+   The h with the highest v wins, so another player can take over from a host who has gone. */
+let myId;try{myId=sessionStorage.getItem('rattle.id')||'';if(!myId)sessionStorage.setItem('rattle.id',myId=crypto.randomUUID().slice(0,8))}catch{}myId||=String(Math.random()).slice(2,10);
+const LV={R:null,off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig:'',words:[],since:0,
+ peers(){const seen=new Set(),o=[];for(const p of this.R?.peers()||[]){const q=p.presence;if(p.kind!=='viewer'||typeof q.id!=='string'||typeof q.name!=='string'||seen.has(q.id))continue;seen.add(q.id);o.push({peer:p.peer,me:p.sameTab,id:q.id.slice(0,12),name:q.name.slice(0,14)||'Player',c:q.c,w:q.w,h:q.h})}return o.slice(0,12)},
+ hostPeer(){return this.peers().filter(p=>p.h&&typeof p.h==='object'&&p.h.cfg).sort((a,b)=>b.h.v-a.h.v||(a.peer<b.peer?-1:1))[0]},
+ host(){return!!this.hostPeer()?.me},
+ pub(h){this.h=h;this.sent=Date.now();this.R?.presence({h}).catch(()=>{})},
+ leave(){if(!this.R)return;const r=this.R;this.off?.();this.R=null;this.h=null;this.seed='';this.sig='';this.lost=0;r.leave().catch(()=>{});if(WEB)try{history.replaceState(null,'',location.pathname)}catch{}},
+ /* website only: send each newcomer the rounds you two have both played, 40 to a message */
+ swap(){for(const p of this.peers()){if(p.me||p.name==='Player'||this.met.has(p.peer))continue;this.met.add(p.peer);const mine=LB.shared(p.name);for(let i=0;i<mine.length;i+=40)this.R.send({lb:Object.fromEntries(mine.slice(i,i+40).map(([k,{u,...v}])=>[k,v]))})}},
+ async open(code,make){const room=WEB?RattleNet:await Promise.race([window.claude?.use?window.claude.use('room'):null,new Promise(r=>setTimeout(r,12000,null))]);if(!room)throw{code:'off'};
+  this.leave();const R=await room.join('rattle-'+code.toLowerCase());this.R=R;this.code=code;this.since=Date.now();this.words=[];
+  await R.presence({id:myId,name:store.get('me','')||'Player'});
+  if(WEB){R.onData(d=>{if(d&&d.lb)LB.merge(d.lb)});this.met=new Set();try{history.replaceState(null,'','#'+code)}catch{}}
+  this.off=R.onPeers(()=>this.update(),()=>{if(this.R===R){this.R=null;liveHome('You were disconnected from the party.')}});
+  if(make)this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});this.update()},
+ update(){if(!this.R)return;if(WEB)this.swap();const hp=this.hostPeer();
+  if(!hp){if(!this.h&&Date.now()-this.since<5000)return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host.')}return}
+  this.lost=0;const me=this.peers().find(p=>p.me);if(!hp.me&&me?.h)this.R.presence({h:null}).catch(()=>{});
+  const h=hp.h;this.h=h;const now=Date.now();
+  if(h.phase==='play'){if(this.seed!==h.seed){this.seed=h.seed;this.words=[];this.sig='';this.end=now+h.left;const self=this;
+    play({b:board(h.seed,h.cfg),secs:h.cfg.secs,end:this.end,words:this.words,label:'Round '+h.round,leave:home,onCount(n){self.R?.presence({c:{s:h.seed,n}}).catch(()=>{})},
+     done(){const l=[...self.words];while(l.join(' ').length>2200)l.sort((x,y)=>board(h.seed,h.cfg).all.get(y).pts-board(h.seed,h.cfg).all.get(x).pts).pop();self.R?.presence({w:{s:h.seed,l:l.join(' ')}}).catch(()=>{});draw('Time! Collecting everyone’s words…')}})}
+   else if(!hp.me&&now+h.left<this.end){this.end=now+h.left;if(P)P.end=this.end}
+   this.strip()}
+  else if(h.phase==='lobby')lobby();else if(h.phase==='results')liveResults()},
+ strip(){const e=$('#others');if(e&&screen==='play')e.innerHTML=this.peers().filter(p=>!p.me).map(p=>`<li class="chip">${esc(p.name)}<b>${p.c?.s===this.seed?+p.c.n||0:0}</b></li>`).join('')},
+ start(){const h=this.h,again=h.phase==='lobby'||!!h.champ;const c=again?{...cfg}:h.cfg;
+  const seed=mkCode(c);board(seed,c);this.pub({v:h.v,phase:'play',cfg:c,round:again?1:h.round+1,seed,tot:again?{}:h.tot,wins:again?{}:h.wins||{},champ:null,left:3000+c.secs*1000});this.update()},
+ players(h){return this.peers().map(p=>({id:p.id,name:p.name,words:p.w?.s===h.seed&&typeof p.w.l==='string'?p.w.l.split(' ').filter(Boolean):null}))},
+ tickHost(){if(!this.R)return;const now=Date.now(),hp=this.hostPeer();
+  if(!hp){if(!this.h){this.update();return}this.lost||=now;if(now-this.lost>5000){const c=this.peers().sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me)this.take()}return}
+  const h=hp.h;
+  if(!hp.me){if(h.phase==='play'&&this.end&&now>this.end+10000){const c=this.peers().filter(p=>p.id!==hp.id&&p.w?.s===h.seed).sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me)this.take()}return}
+  if(h.phase!=='play'||this.seed!==h.seed)return;const left=this.end-now;
+  if(left>0){if(now-this.sent>3000)this.pub({...h,left})}
+  else{const ps=this.players(h),wait=this.peers().some((p,i)=>p.c?.s===h.seed&&!ps[i].words);if(!wait&&left<-700||left<-6000){const rows=judge(board(h.seed,h.cfg),ps.map(p=>({...p,words:p.words||[]})),h.cfg.cancel),tot={...h.tot},rn={...(h.round>1?h.rn:{})},wins=addWin(h.wins,rows);rows.forEach(r=>{tot[r.id]=(tot[r.id]||0)+r.pts;rn[r.id]=r.name});const res={...h,phase:'results',tot,rn,wins,champ:matchWinner(h.cfg.match,wins,tot,h.round)};delete res.left;this.pub(res);this.update()}}},
+ take(){const h=this.h;this.lost=0;const n={...h,v:h.v+1};if(h.phase==='play')n.left=Math.max(0,this.end-Date.now());this.pub(n);this.sig='';this.update()}};
+setInterval(()=>LV.tickHost(),500);
+function draw(t){if(LV.sig===t)return;LV.sig=t;show('wait',top()+`<div class="col"><h2>${esc(t)}</h2></div>`);wireTop(home)}
+function liveHome(msg='',code=''){show('live',top()+`<div class="col"><h2>${WEB?'Play together':'Live party'}</h2><div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"></div>
+ <button class="btn hot" id="make">${WEB?'Start a game':'Start a party'}</button><div class="opt"><h3>${WEB?'Join with a code':'Join a party'}</h3><div class="row"><input id="rcode" aria-label="Party code" placeholder="4 letters" maxlength="4" autocapitalize="characters" autocomplete="off"><button class="btn" id="join">Join</button></div></div>
+ <p class="err" id="msg" role="status">${esc(msg)}</p><p class="soft">${WEB?'No sign-in. Start a game, then text the invite link to whoever’s playing. Scores and canceled words show up on every phone when time runs out.':'Everyone opens this page, signed in to Claude, after you’ve invited them with Share. No accounts? Use Two phones instead.'}</p></div>`);
+ wireTop(home);$('#me').oninput=e=>store.set('me',e.target.value.trim());
+ const go=async(code,make)=>{if(!store.get('me','')){$('#msg').textContent='Add your name first, so the leaderboard knows who you are.';$('#me').focus();return}$('#make').disabled=$('#join').disabled=true;$('#msg').textContent='Connecting…';try{await LV.open(code,make)}catch(e){console.warn('party',e?.code||e);if(screen==='live'){$('#make').disabled=$('#join').disabled=false;$('#msg').textContent=e?.code==='off'||e?.code==='not_granted'||e?.code==='not_permitted'?'Live parties aren’t available here. Sign in to Claude and open the page from the invite, or use Pass the phone.':'Couldn’t connect. Try again in a moment.'}}};
+ $('#make').onclick=()=>go(rand4(),true);$('#join').onclick=()=>{const c=$('#rcode').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?go(c,false):$('#msg').textContent='Party codes are 4 letters.'};
+ if(code){$('#rcode').value=code;if(store.get('me',''))go(code,false);else $('#msg').textContent='Add your name, then tap Join.'}}
+const takeBtn='<button class="link" id="take">Host gone? Take over</button>';
+function lobby(){const h=LV.h,host=LV.host(),ps=LV.peers(),sig='L'+host+JSON.stringify([h.cfg,ps.map(p=>[p.id,p.name])]);if(LV.sig===sig)return;LV.sig=sig;
+ show('lobby',top()+`<div class="col"><div><p class="soft">Party code</p><p class="code">${esc(LV.code)}</p></div>${WEB?'<button class="btn" id="inv">Text the invite link</button>':''}<div><h3>${ps.length} here</h3><ul class="chips">${ps.map(p=>`<li class="chip">${esc(p.name)}${p.me?' (you)':''}</li>`).join('')}</ul></div>
+ ${host?`<button class="btn hot" id="go">Start round 1</button>${options(h.cfg,true)}`:`<p>Waiting for the host to start. ${h.cfg.size===5?'5 × 5':'4 × 4'} board, ${+h.cfg.secs} seconds a round. ${MATCH[h.cfg.match]||''}${h.cfg.bonus==='long'?' Long game: '+LONG:''}</p>${takeBtn}`}</div>`);
+ wireTop(home);if(WEB)$('#inv').onclick=async e=>{const url=location.origin+location.pathname+'#'+LV.code;try{if(navigator.share)await navigator.share({text:'Play Rattle with me',url});else{await navigator.clipboard.writeText(url);e.target.textContent='Link copied'}}catch(x){if(x?.name!=='AbortError')e.target.textContent=url}};
+ if(host){$('#go').onclick=()=>LV.start();wireOpts(()=>{LV.pub({...LV.h,cfg:{...cfg}});LV.update()})}else $('#take').onclick=()=>LV.take()}
+function liveResults(){const h=LV.h,host=LV.host();if(LV.seed!==h.seed){LV.seed=h.seed;LV.words=[]}
+ const ps=LV.players(h).filter(p=>p.words||h.rn?.[p.id]).map(p=>({...p,words:p.words||[]}));const sig='R'+host+JSON.stringify([h.seed,h.tot,ps]);if(LV.sig===sig)return;LV.sig=sig;
+ const b=board(h.seed,h.cfg),rows=judge(b,ps,h.cfg.cancel),m=h.cfg.match,who=h.rn||{};if(rows.length>1&&rows.every(r=>r.name!=='Player'))LB.record(h.seed,h.cfg,rows,false);if(!rows.length)return draw('Waiting for the next round…');
+ drawResults({b,rows,tot:h.tot,multi:true,title:h.champ?(h.champ===myId?'You win the match':(who[h.champ]||'Someone who left')+' wins the match'):'Round '+h.round,
+  note:[h.champ?final(m,h.wins||{},h.tot,who):standing(m,h.wins||{},h.tot,h.round,who),LB.line()?'All time: '+LB.line()+'.':'',host?'':`The host starts the next ${h.champ?'match':'round'}.`].filter(Boolean).join(' '),
+  actions:host?`<button class="btn hot" id="next">${h.champ?'Play another match':'Next round'}</button><button class="btn" id="chg">Change game</button>`:takeBtn,back:home});
+ if(host){$('#next').onclick=()=>LV.start();$('#chg').onclick=()=>{LV.pub({...LV.h,phase:'lobby',cfg:{...cfg}});LV.update()}}else $('#take').onclick=()=>LV.take()}
+
+/* ---------- start ---------- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>G&&['play','hand','results','ready'].includes(screen)?{G,screen,left:P?P.end-Date.now():0}:{});
+async function start(d){try{await loadWords()}catch(e){console.warn(e);app.innerHTML='<h1>Rattle</h1><p>The dictionary didn’t load. Check your connection.</p><button class="btn hot" id="again">Try again</button>';$('#again').onclick=()=>start(d);return}
+ const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);LB.connect();home();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
