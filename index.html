@@ -621,7 +621,8 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
    this.strip()}
   else if(h.phase==='lobby')lobby();else if(h.phase==='results'){liveResults();this.ready()}},
  /* run: is anyone still going? Someone who vanished mid-climb gets 15 seconds to come back, as after a reload */
- climbing(seed,now,others){if(this.up?.seed!==seed)this.up={seed,at:new Map()};const at=this.up.at;for(const p of this.peers())if(p.w?.s===seed)at.delete(p.id);else if(p.c?.s===seed)at.set(p.id,now);return[...at].some(([id,t])=>now-t<15000&&!(others&&id===myId))},
+ climbing(seed,now,others){if(now-this.since<8000)return true; /* just joined or reloaded: not everyone may have been heard from yet */
+  if(this.up?.seed!==seed)this.up={seed,at:new Map()};const at=this.up.at;for(const p of this.peers())if(p.w?.s===seed)at.delete(p.id);else if(p.c?.s===seed)at.set(p.id,now);return[...at].some(([id,t])=>now-t<15000&&!(others&&id===myId))},
  /* sudden: once everyone else is out and this player has had more time than any of them, they've won */
  last(){const h=this.h;if(!P?.sudden||!isSud(h?.cfg)||h.phase!=='play'||h.seed!==this.seed)return;const b=board(h.seed,h.cfg),out=this.peers().filter(p=>!p.me&&p.w?.s===h.seed);if(out.length&&!this.climbing(h.seed,Date.now(),true)&&out.every(p=>this.time(b,p)<P.secs))P.stop=Math.min(P.stop||1/0,Date.now()+300)},
  time(b,p){const l=this.list(p,this.seed);return lasted(b,l.words,l.t).secs},
