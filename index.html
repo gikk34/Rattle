@@ -38,6 +38,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 .t{position:relative;border-radius:16%;background:linear-gradient(var(--wood),#f0cd8e);color:var(--tink);box-shadow:0 .9cqw 0 var(--woodlo);display:grid;place-items:center;font-weight:800;font-size:calc(52cqw/var(--n));line-height:1;min-height:0;padding:0;animation:drop .4s backwards}
 .t i{position:absolute;right:9%;bottom:7%;font:700 max(11px,calc(17cqw/var(--n)))/1 Rubik,sans-serif}
 .t em{position:absolute;left:0;top:0;font:700 max(11px,calc(15cqw/var(--n)))/1 Rubik,sans-serif;padding:7% 9%;border-radius:40% 0 40% 0;color:#fff}
+.grid[style="--n:6"] .t em{font-size:10px;padding:2px 3px 2px 4px;border-radius:7px 0 6px 0}.grid[style="--n:6"] .t[class*=b]{padding:14% 0 0 8%}.grid[style="--n:6"] .t{font-size:calc(47cqw/6)}
 .b2L{background:#bfe4f7}.b2L em{background:#17688f}.b3L{background:#9dbcf7}.b3L em{background:#1c3fa8}.b2W{background:#ffc4d3}.b2W em{background:#a92550}.b3W{background:#ff9d8a}.b3W em{background:#a3200c}
 .b2L,.b3L,.b2W,.b3W{box-shadow:0 .9cqw 0 #0005}
 .t.on{background:var(--good);transform:scale(.94)}
@@ -74,7 +75,8 @@ details{background:var(--deep);border-radius:16px;padding:4px 16px}summary{min-h
 .podium{display:flex;flex-wrap:wrap;gap:10px}.podium div{flex:1 1 90px;background:var(--deep);border-radius:16px;padding:14px 16px;display:grid}.podium b{font-size:52px;line-height:1;font-weight:800}.podium span{font-weight:700;overflow-wrap:anywhere}.podium div:first-child{background:var(--wood);color:var(--tink)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 14px;border-top:1px solid var(--line);font-weight:500}thead th{border:0;font-weight:700}tr>th:first-child{text-align:left;padding-left:0;font-weight:400;color:var(--soft)}td.hi{color:var(--good);font-weight:700}
 .log{list-style:none;display:grid;gap:10px}.log li{display:flex;gap:10px;align-items:center;justify-content:space-between}.log div{display:grid}.log span{font-size:15px}
-.wrap{display:flex;flex-wrap:wrap;gap:10px}
+.check{display:flex;align-items:center;gap:12px;background:var(--well);border-radius:13px;padding:6px 14px;text-align:left;font-weight:500;width:100%}.check b{margin-left:auto;color:var(--good)}.check i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #fff;display:grid;place-items:center}.check[aria-checked=true] i{background:#fff}.check[aria-checked=true] i::after{content:'';width:6px;height:12px;border:solid #12276b;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.extra{color:var(--good);font-weight:500}.def{min-height:3em}.wrap{display:flex;flex-wrap:wrap;gap:10px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:680px){.home{grid-template-columns:1fr 1fr;flex:1}.res.w{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -96,10 +98,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rattle.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rattle.'+k,JSON.stringify(v))}catch{}}};
 const VAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
 const DICE={4:'aaeegn abbjoo achops affkps aoottw cimotu deilrx delrvy distty eeghnw eeinsu ehrtvw eiosst elrtty himnqu hlnnrz',
-5:'aaafrs aaeeee aafirs adennn aeeeem aeegmu aegmnn afirsy bjkqxz ccenst ceiilt ceilpt ceipst ddhnot dhhlor dhlnor dhlnor eiiitt emottt ensssu fiprsy gorrvw iprrry nootuw ooottu'};
-const BON={4:['2L','2L','3L','2W'],5:['2L','2L','2L','3L','3L','2W','2W','3W']};
+5:'aaafrs aaeeee aafirs adennn aeeeem aeegmu aegmnn afirsy bjkqxz ccenst ceiilt ceilpt ceipst ddhnot dhhlor dhlnor dhlnor eiiitt emottt ensssu fiprsy gorrvw iprrry nootuw ooottu',
+6:'aaafrs aaeeee aaeeoo aafirs abdeio adennn aeeeem aeegmu aegmnn aeilmn aeinou afirsy aenqrt bbjkxz ccenst cddlnn ceiitt ceipst cfgnuy ddhnot dhhlor dhhnow dhlnor ehilrs eiilst eilpst aeiosu emttto ensssu gorrvw hirstv hoprst iprsyy jkqwxz nootuw ooottu'};
+const BON={4:['2L','2L','3L','2W'],5:['2L','2L','2L','3L','3L','2W','2W','3W'],6:['2L','2L','2L','2L','3L','3L','3L','2W','2W','2W','3W','3W']};
 const TIMES=[60,90,120,150,180];
-const DEF={size:4,secs:120,bonus:true,cancel:true,match:'open'};
+const DEF={size:4,secs:120,bonus:true,cancel:true,match:'open',bl:false,bm:false,min:3};
 let cfg={...DEF,...store.get('cfg',{})},muted=store.get('mute',false);
 const RUDE=/fuck|shit|cunt|nigg|fag|kike|spic|wetback|rape|rapist|slut|whore|twat|jism|gook|dyke|dago|wog|coon|darky|honky|bitch|retard|piss|cock|tit(s|ty|ties)$|^(cum|tit|fart|turd|arse|ass|asses|jew|jews|jewed|jewing|abo|abos|pom|homo|homos|lesbo|lezzy|spaz|prick|pricks|boche|goy|goyim|shiksa|shikse|hebe|wop|wops|yid|yids|chink|chinks)$/;
 
@@ -109,27 +112,37 @@ const maskOf=w=>{let m=0;for(let i=0;i<w.length;i++)m|=1<<(w.charCodeAt(i)-97);r
 async function loadWords(){const r=await fetch('words.txt');if(!r.ok)throw Error('words '+r.status);WORDS=(await r.text()).trim().split(/\s+/);MASK=Int32Array.from(WORDS,maskOf);SET=new Set(WORDS)}
 function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const NB={};for(const n of[4,5])NB[n]=[...Array(n*n)].map((_,i)=>[...Array(n*n).keys()].filter(j=>j!==i&&Math.abs((i/n|0)-(j/n|0))<2&&Math.abs(i%n-j%n)<2));
+const NB={};for(const n of[4,5,6])NB[n]=[...Array(n*n)].map((_,i)=>[...Array(n*n).keys()].filter(j=>j!==i&&Math.abs((i/n|0)-(j/n|0))<2&&Math.abs(i%n-j%n)<2));
 function pathPts(b,path){let s=0,m=1,len=0;for(const i of path){const l=b.cells[i],x=b.bon[i];let v=0;for(const c of l)v+=VAL[c]*(b.long&&++len===5?2:1);if(x==='2L')v*=2;if(x==='3L')v*=3;if(x==='2W')m*=2;if(x==='3W')m*=3;s+=v}if(b.long&&len>=6)m*=2;return s*m}
 function best(b,w){let top=null;const go=(i,k,p)=>{const l=b.cells[i];if(!w.startsWith(l,k))return;p.push(i);k+=l.length;if(k===w.length){const pts=pathPts(b,p);if(!top||pts>top.pts)top={pts,path:p.slice()}}else for(const j of NB[b.n][i])if(!p.includes(j))go(j,k,p);p.pop()};for(let i=0;i<b.cells.length;i++)go(i,0,[]);return top}
 function solve(b){let m=0;for(const c of b.cells)m|=maskOf(c);const out=new Map();for(let i=0;i<WORDS.length;i++)if(!(MASK[i]&~m)){const r=best(b,WORDS[i]);if(r)out.set(WORDS[i],r)}return out}
 const cache=new Map();
-function board(seed,c){const key=[seed,c.size,c.bonus].join();if(cache.has(key))return cache.get(key);
- const r=rng(key),n=c.size,long=c.bonus==='long';let keep=null,top=-1; /* long game: pick boards rich in words of 5+ letters */
+/* words a good board should have, by size, and the share of them expected when only longer words count */
+const ENOUGH={4:90,5:220,6:380},SHARE={3:1,4:.75,5:.5};
+function board(seed,c){const min=c.min||3,key=[seed,c.size,c.bonus,...(min>3?[min]:[])].join();if(cache.has(key))return cache.get(key);
+ const r=rng(key),n=c.size,long=c.bonus==='long',floor=Math.max(min,long?5:3);let keep=null,top=-1; /* long game: pick boards rich in words of 5+ letters */
  for(let k=0;k<30;k++){const cells=shuffle(DICE[n].split(' '),r).map(d=>{const f=d[r()*6|0];return f==='q'?'qu':f}),bon=Array(n*n).fill('');
   if(c.bonus===true){const at=shuffle([...bon.keys()],r);BON[n].forEach((x,i)=>bon[at[i]]=x)}
-  const b={n,cells,bon,long};b.all=solve(b);const q=long?[...b.all.keys()].filter(w=>w.length>4).length:b.all.size;if(q>top){top=q;keep=b}if(q>=(n===4?90:220)/(long?2:1))break}
+  const b={n,cells,bon,long,min};b.all=solve(b);if(min>3)for(const w of b.all.keys())if(w.length<min)b.all.delete(w);const q=floor>min?[...b.all.keys()].filter(w=>w.length>=floor).length:b.all.size;if(q>top){top=q;keep=b}if(q>=ENOUGH[n]*SHARE[floor])break}
  cache.set(key,keep);return keep}
 const ABC='BCDFGHJKMNPQRSTVWXZ',rand4=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(x=>ABC[x%19]).join('');
 /* 5 letters: the 1st holds board size and game type (index mod 6), the 2nd holds the timer (index mod 5),
-   the 3rd holds the Two phones match length (index mod 5). The match never changes the board itself. */
+   the 3rd holds the Two phones match length (index mod 5). The match never changes the board itself.
+   A 6th letter (A-X) appears only when something newer is on: its index is
+   longest-word bonus + 2 x most-words bonus + 4 x (minimum length - 3) + 12 if the board is 6 x 6. */
 const TYPES=[true,false,'long'],MATCHES=['open','b3','b5','t3','t5'];
-const mkCode=c=>{const r=[...crypto.getRandomValues(new Uint8Array(3))].map(x=>x%3);return ABC[r[0]*6+(c.size-4)*3+TYPES.indexOf(c.bonus)]+ABC[r[1]*5+Math.max(0,TIMES.indexOf(c.secs))]+ABC[r[2]*5+Math.max(0,MATCHES.indexOf(c.match))]+rand4().slice(2)};
-const readCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');const i=ABC.indexOf(s[0]),t=ABC.indexOf(s[1]),m=ABC.indexOf(s[2]);return s.length===5&&i>=0&&i<18&&t>=0&&t<15?{seed:s,size:i%6<3?4:5,secs:TIMES[t%5],bonus:TYPES[i%3],match:m>=0&&m<15?MATCHES[m%5]:'open'}:null};
+const mkCode=c=>{const x=(c.bl?1:0)+(c.bm?2:0)+4*((c.min||3)-3)+(c.size===6?12:0);const r=[...crypto.getRandomValues(new Uint8Array(3))].map(x=>x%3);return ABC[r[0]*6+(c.size===5?3:0)+TYPES.indexOf(c.bonus)]+ABC[r[1]*5+Math.max(0,TIMES.indexOf(c.secs))]+ABC[r[2]*5+Math.max(0,MATCHES.indexOf(c.match))]+rand4().slice(2)+(x?String.fromCharCode(65+x):'')};
+const readCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');const i=ABC.indexOf(s[0]),t=ABC.indexOf(s[1]),m=ABC.indexOf(s[2]);const x=s.length===6?s.charCodeAt(5)-65:0;return(s.length===5||s.length===6&&x>0&&x<24)&&i>=0&&i<18&&t>=0&&t<15?{seed:s,size:x>11?6:i%6<3?4:5,min:3+(x>>2)%3,secs:TIMES[t%5],bonus:TYPES[i%3],match:m>=0&&m<15?MATCHES[m%5]:'open',bl:!!(x&1),bm:!!(x&2)}:null};
 const LONG='The 5th letter of every word counts double. Words of 6 letters or more score double for the whole word.';
-/* players:[{id,name,words}] -> rows sorted by round points; words found by two or more score nothing when cancel is on */
-function judge(b,players,cancel){const n={};const clean=players.map(p=>({...p,words:[...new Set(p.words)].filter(w=>b.all.has(w))}));clean.forEach(p=>p.words.forEach(w=>n[w]=(n[w]||0)+1));
- return clean.map(p=>{const ws=p.words.map(w=>({w,pts:b.all.get(w).pts,dup:cancel&&n[w]>1})).sort((x,y)=>x.dup-y.dup||y.pts-x.pts);return{id:p.id,name:p.name,ws,pts:ws.reduce((s,x)=>s+(x.dup?0:x.pts),0)}}).sort((x,y)=>y.pts-x.pts)}
+/* players:[{id,name,words}] -> rows sorted by round points; c is the game's settings.
+   c.cancel: words found by two or more score nothing. c.bl and c.bm: 5 points each for the longest word and the most
+   words, counting only words that weren't canceled. A tie for either bonus means nobody gets it. */
+const BONUS=5;
+function judge(b,players,c){const n={};const clean=players.map(p=>({...p,words:[...new Set(p.words)].filter(w=>b.all.has(w))}));clean.forEach(p=>p.words.forEach(w=>n[w]=(n[w]||0)+1));
+ const rows=clean.map(p=>{const ws=p.words.map(w=>({w,pts:b.all.get(w).pts,dup:!!c.cancel&&n[w]>1})).sort((x,y)=>x.dup-y.dup||y.pts-x.pts);return{id:p.id,name:p.name,ws,extra:[],pts:ws.reduce((s,x)=>s+(x.dup?0:x.pts),0)}});
+ const give=(size,label)=>{const v=rows.map(r=>size(r.ws.filter(x=>!x.dup).map(x=>x.w))),hi=Math.max(...v);if(hi>0&&v.filter(x=>x===hi).length===1){const r=rows[v.indexOf(hi)];r.pts+=BONUS;r.extra.push(label(hi))}};
+ if(rows.length>1){if(c.bl)give(l=>Math.max(0,...l.map(w=>w.length)),k=>`Longest word, ${k} letters`);if(c.bm)give(l=>l.length,k=>`Most words, ${k}`)}
+ return rows.sort((x,y)=>y.pts-x.pts)}
 
 /* ---------- sound ---------- */
 let ac;const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}};
@@ -150,9 +163,11 @@ function matchWinner(m,wins,tot,n){if(!m||m==='open')return null;if(m[0]==='b')r
  if(n<+m[1])return null;const e=Object.entries(tot).sort((a,b)=>b[1]-a[1]);return e.length<2||e[0][1]===e[1][1]?null:e[0][0]}
 const final=(m,wins,tot,names)=>m[0]==='b'?`Rounds won: ${score(wins,names)}.`:`Final total: ${score(tot,names)}.`;
 const addWin=(wins,rows)=>{const o={...wins},hi=Math.max(...rows.map(r=>r.pts)),w=rows.filter(r=>r.pts===hi);if(rows.length>1&&w.length===1)o[w[0].id]=(o[w[0].id]||0)+1;return o};
-const matchSeg=c=>seg('match','Match length',[['open','No limit'],['b3','Best of 3'],['b5','Best of 5'],['t3','Total of 3'],['t5','Total of 5']],c.match)+`<p class="soft">${MATCH[c.match]||MATCH.open}</p>`;
-const options=(c,multi)=>`<div class="opts">${seg('size','Board',[[4,'4 × 4'],[5,'5 × 5']],c.size)}${seg('secs','Seconds per round',TIMES.map(t=>[t,t]),c.secs)}${seg('bonus','Game type',[[true,'Bonus tiles'],['long','Long game'],[false,'Plain']],c.bonus)}<p class="soft">${c.bonus==='long'?LONG:c.bonus?'Some tiles double or triple a letter or a whole word.':'Letter values only.'}</p>${multi?seg('cancel','Words two players both find',[[true,'Cancel out'],[false,'Both score']],c.cancel)+matchSeg(c):''}</div>`;
-function wireOpts(redraw){$$('[data-set]').forEach(b=>b.onclick=()=>{cfg={...cfg,[b.dataset.set]:JSON.parse(b.dataset.v)};store.set('cfg',cfg);redraw()})}
+const sq=n=>`${n} × ${n}`;
+const matchSeg=c=>seg('match','Match length',[['open','No limit'],['b3','Best of 3'],['b5','Best of 5'],['t3','Total of 3'],['t5','Total of 5']],c.match)+`<p class="soft">${MATCH[c.match]||MATCH.open}</p><fieldset class="opt"><legend>Round bonuses</legend>${[['bl','Longest word'],['bm','Most words']].map(([k,t])=>`<button class="check" role="checkbox" data-set="${k}" data-v="${!c[k]}" aria-checked="${!!c[k]}"><i></i>${t}<b>+${BONUS}</b></button>`).join('')}<p class="soft">Canceled words don’t count, and a tie means nobody gets the bonus.</p></fieldset>`;
+const bonText=c=>{const l=[c.bl&&'longest word',c.bm&&'most words'].filter(Boolean);return((c.min||3)>3?` Words need at least ${+c.min} letters.`:'')+(l.length?` Round bonuses: ${BONUS} points for ${l.join(`, ${BONUS} for `)}.`:'')};
+const options=(c,multi)=>`<div class="opts">${seg('size','Board',[4,5,6].map(n=>[n,sq(n)]),c.size)}${seg('secs','Seconds per round',TIMES.map(t=>[t,t]),c.secs)}${seg('bonus','Game type',[[true,'Bonus tiles'],['long','Long game'],[false,'Plain']],c.bonus)}<p class="soft">${c.bonus==='long'?LONG:c.bonus?'Some tiles double or triple a letter or a whole word.':'Letter values only.'}</p>${seg('min','Shortest word allowed',[3,4,5].map(n=>[n,n+' letters']),c.min||3)}${multi?seg('cancel','Words two players both find',[[true,'Cancel out'],[false,'Both score']],c.cancel)+matchSeg(c):''}</div>`;
+function wireOpts(redraw){$$('[data-set]').forEach(b=>b.onclick=()=>{cfg={...cfg,[b.dataset.set]:JSON.parse(b.dataset.v)};store.set('cfg',cfg);const y=scrollY;redraw();scrollTo(0,y)})}
 const top=(t='')=>`<div class="top"><button class="btn" id="back">Leave</button><span class="sp"></span><span class="soft">${t}</span><button class="btn" id="mute" aria-pressed="${muted}">Sound ${muted?'off':'on'}</button></div>`;
 function wireTop(back){$('#back').onclick=back;$('#mute').onclick=e=>{muted=!muted;store.set('mute',muted);e.target.textContent='Sound '+(muted?'off':'on');e.target.setAttribute('aria-pressed',muted)}}
 let screen='';
@@ -172,7 +187,7 @@ function home(){G=null;LV.leave();
  <div class="two"><button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
  <button class="mode" id="daily"><b>Daily board</b><span>${done?'You scored '+d.pts:'New every day'}</span></button></div>
  <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button></div>
- <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word, 3 letters or more.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Pick a game type when you set up a game. Bonus tiles is the usual one: 2L and 3L multiply that letter. 2W and 3W multiply the whole word.</li><li>Long game has no bonus tiles. ${LONG}</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word found by two or more people cancels out, unless you turn that off.</li></ul></details></div></div>`);
+ <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Pick a game type when you set up a game. Bonus tiles is the usual one: 2L and 3L multiply that letter. 2W and 3W multiply the whole word.</li><li>Long game has no bonus tiles. ${LONG}</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word found by two or more people cancels out, unless you turn that off.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details></div></div>`);
  trace($('.tray'),[5,2,7,11]);
  $('#live').onclick=()=>liveHome();if($('#duo'))$('#duo').onclick=()=>duoSetup();$('#board').onclick=()=>{LB.type=LB.size=null;boardPage()};$('#pass').onclick=passSetup;$('#solo').onclick=()=>soloSetup();
  $('#daily').onclick=()=>{if(done){G={mode:'daily',cfg:d.cfg,seed:'day'+d.day,players:[{id:'me',name:'You',words:d.words,tot:0}],round:1};results()}else begin({mode:'daily',cfg:{...DEF},seed:'day'+today(),players:[{id:'me',name:'You',tot:0}]})}}
@@ -195,30 +210,30 @@ function passSetup(){show('pass',top()+`<div class="col"><h2>Who’s playing?</h
 const me=()=>store.get('me','')||'Player';
 function duoSetup(msg=''){show('duo',top()+`<div class="col"><h2>Two phones</h2><p>One of you starts a game and reads out the code. The other opens this page and types it in.</p>
  <div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"></div>
- <div class="opt"><h3>Join with a code</h3><div class="row"><input id="bcode" aria-label="Game code" placeholder="5 letters" maxlength="5" autocapitalize="characters" autocomplete="off"><button class="btn" id="bgo">Join</button></div><p class="err" id="msg" role="status">${esc(msg)}</p></div>
+ <div class="opt"><h3>Join with a code</h3><div class="row"><input id="bcode" aria-label="Game code" placeholder="5 or 6 letters" maxlength="6" autocapitalize="characters" autocomplete="off"><button class="btn" id="bgo">Join</button></div><p class="err" id="msg" role="status">${esc(msg)}</p></div>
  <h3>Or start a new game</h3>${options(cfg)}${matchSeg(cfg)}<button class="btn hot" id="go">Get a code</button></div>`);
  wireTop(home);wireOpts(()=>duoSetup());$('#me').oninput=e=>store.set('me',e.target.value.replace(/[:\n]/g,'').trim());
  const go=(code,c)=>{G={mode:'duo',code,round:1,turn:0,cfg:{...c,cancel:true},seed:code+'-1',base:{},players:[{id:'me',name:me(),words:[],tot:0}]};duoReady()};
  const named=()=>store.get('me','')||($('#msg').textContent='Add your name first, so the leaderboard knows who you are.',$('#me').focus(),scrollTo(0,0),false);
  $('#go').onclick=()=>named()&&go(mkCode(cfg),cfg);
- $('#bgo').onclick=()=>{if(!named())return;const c=readCode($('#bcode').value);if(!c)return $('#msg').textContent='That code isn’t right. Game codes are 5 letters.';const{seed,...o}=c;go(seed,o)}}
-function duoReady(){show('ready',top('Round '+G.round)+`<div class="col"><div><p class="soft">Game code</p><p class="code">${esc(G.code)}</p></div><p>${G.cfg.size===5?'5 × 5':'4 × 4'} board, ${G.cfg.secs} seconds.${G.cfg.bonus==='long'?' Long game: '+LONG:''} </p>${G.cfg.match&&G.cfg.match!=='open'?`<p>${MATCH[G.cfg.match]}${G.round>(G.first||1)?' '+esc(standing(G.cfg.match,G.wins||{},G.base,played()-1,everyone())):''}</p>`:''}<p>When every phone shows this code and round ${G.round}, say “go” and tap Start together.</p><button class="btn hot" id="go">Start</button></div>`);wireTop(home);$('#go').onclick=playTurn}
+ $('#bgo').onclick=()=>{if(!named())return;const c=readCode($('#bcode').value);if(!c)return $('#msg').textContent='That code isn’t right. Game codes are 5 or 6 letters.';const{seed,...o}=c;go(seed,o)}}
+function duoReady(){show('ready',top('Round '+G.round)+`<div class="col"><div><p class="soft">Game code</p><p class="code">${esc(G.code)}</p></div><p>${sq(G.cfg.size)} board, ${G.cfg.secs} seconds.${G.cfg.bonus==='long'?' Long game: '+LONG:''}${bonText(G.cfg)} </p>${G.cfg.match&&G.cfg.match!=='open'?`<p>${MATCH[G.cfg.match]}${G.round>(G.first||1)?' '+esc(standing(G.cfg.match,G.wins||{},G.base,played()-1,everyone())):''}</p>`:''}<p>When every phone shows this code and round ${G.round}, say “go” and tap Start together.</p><button class="btn hot" id="go">Start</button></div>`);wireTop(home);$('#go').onclick=playTurn}
 const duoText=()=>`Rattle ${G.code} round ${G.round} ${G.players[0].name}: ${G.players[0].words.join(' ')}`;
-const LIST=/Rattle ([A-Z]{5}) round (\d{1,3}) ([^:]{1,14}): ?([a-z ]*)/i;
+const LIST=/Rattle ([A-Z]{5,6}) round (\d{1,3}) ([^:]{1,14}): ?([a-z ]*)/i;
 function duoAdd(t){const m=t.replace(/\s+/g,' ').match(LIST);
  if(!m)return'That doesn’t look like a word list. Copy the whole message.';
  if(m[1].toUpperCase()!==G.code||+m[2]!==G.round)return`That list is from game ${m[1].toUpperCase()}, round ${m[2]}. This is ${G.code}, round ${G.round}.`;
  const words=m[4].toLowerCase().split(' ').filter(Boolean),mine=G.players[0];let name=m[3].trim();
  if(name===mine.name&&words.join()===mine.words.join())return'That’s your own list. Paste the other player’s.';
  if(name===mine.name)name=name.slice(0,12)+' 2';
- const id='x'+name.toLowerCase(),old=G.players.find(p=>p.id===id);if(old)old.words=words;else G.players.push({id,name,words,tot:0});LB.record(G.seed,G.cfg,judge(board(G.seed,G.cfg),G.players,true),true);return''}
-function duoTotals(){const o={...G.base};judge(board(G.seed,G.cfg),G.players,true).forEach(r=>o[r.id]=(o[r.id]||0)+r.pts);return o}
+ const id='x'+name.toLowerCase(),old=G.players.find(p=>p.id===id);if(old)old.words=words;else G.players.push({id,name,words,tot:0});LB.record(G.seed,G.cfg,judge(board(G.seed,G.cfg),G.players,{...G.cfg,cancel:true}),true);return''}
+function duoTotals(){const o={...G.base};judge(board(G.seed,G.cfg),G.players,{...G.cfg,cancel:true}).forEach(r=>o[r.id]=(o[r.id]||0)+r.pts);return o}
 /* match state: G.first is the round this match began on, G.wins and G.base hold wins and points from its finished rounds */
-const duoWins=()=>addWin(G.wins,judge(board(G.seed,G.cfg),G.players,true));
+const duoWins=()=>addWin(G.wins,judge(board(G.seed,G.cfg),G.players,{...G.cfg,cancel:true}));
 const nameOf=id=>id==='me'?G.players[0].name:G.players.find(p=>p.id===id)?.name||G.known?.[id]||id.slice(1);
 const everyone=()=>Object.fromEntries(['me',...Object.keys(G.known||{}),...G.players.map(p=>p.id)].map(id=>[id,nameOf(id)]));
 const played=()=>G.round-(G.first||1)+1;
-function duoResults(msg='',draft=''){const b=board(G.seed,G.cfg),rows=judge(b,G.players,true),tot=duoTotals(),multi=G.players.length>1,hi=Math.max(...rows.map(r=>r.pts)),w=rows.filter(r=>r.pts===hi).map(r=>r.name),match=G.cfg.match&&G.cfg.match!=='open',wins=duoWins(),champ=multi?matchWinner(G.cfg.match,wins,tot,played()):null;
+function duoResults(msg='',draft=''){const b=board(G.seed,G.cfg),rows=judge(b,G.players,{...G.cfg,cancel:true}),tot=duoTotals(),multi=G.players.length>1,hi=Math.max(...rows.map(r=>r.pts)),w=rows.filter(r=>r.pts===hi).map(r=>r.name),match=G.cfg.match&&G.cfg.match!=='open',wins=duoWins(),champ=multi?matchWinner(G.cfg.match,wins,tot,played()):null;
  drawResults({b,rows,tot,multi,title:!multi?null:champ?`${nameOf(champ)} wins the match`:w.length>1?`Round ${G.round} is a tie`:`${w[0]} takes round ${G.round}`,note:`Game ${G.code}, round ${G.round}.${champ?' '+final(G.cfg.match,wins,tot,everyone()):match&&multi?' '+standing(G.cfg.match,wins,tot,played(),everyone()):''}${multi&&LB.line()?' All time: '+LB.line()+'.':''}`,actions:match&&!multi?'<p class="soft">Compare words to go on, so this round counts in the match.</p>':`<button class="btn hot" id="next">${champ?'Play another match':'Next round'}</button>`,back:home});
  $('.res>div').insertAdjacentHTML('afterbegin',`<div class="opt duo"><h3>${multi?'Add another list':'Compare words'}</h3><p class="soft">Text your words to each other, then paste the message you get. Words you both found cancel out.</p><button class="btn" id="copy">Copy my words</button><input id="mine" readonly hidden aria-label="My words"><div class="row"><input id="theirs" aria-label="Their message" placeholder="Paste their message" autocomplete="off"><button class="btn" id="cmp">Compare</button></div><p class="err" id="msg" role="status">${esc(msg)}</p></div>`);
  if(multi)$('.res>div').append($('.duo'));
@@ -231,25 +246,30 @@ function duoResults(msg='',draft=''){const b=board(G.seed,G.cfg),rows=judge(b,G.
 function begin(g){G={round:1,turn:0,...g};G.players.forEach(p=>p.words=[]);G.mode==='pass'?handoff():playTurn()}
 function handoff(){const p=G.players[G.turn];show('hand',top('Round '+G.round)+`<div class="col"><p class="soft">Hand the phone to</p><h2>${esc(p.name)}</h2><p>Everyone gets the same board, so keep your words to yourself until the end.</p><button class="btn hot" id="go">I’m ${esc(p.name)}, start</button></div>`);wireTop(home);$('#go').onclick=playTurn}
 function playTurn(){const p=G.players[G.turn];play({b:board(G.seed,G.cfg),secs:G.cfg.secs,end:Date.now()+3000+G.cfg.secs*1000,words:p.words,label:G.mode==='pass'?p.name:G.mode==='daily'?'Daily board':G.mode==='duo'?`${G.code} · round ${G.round}`:'Solo',pausable:G.mode==='solo'||G.mode==='daily',leave:home,done(){if(G.mode==='pass'&&G.turn<G.players.length-1){G.turn++;handoff()}else{finishLocal();results()}}})}
-function finishLocal(){const rows=judge(board(G.seed,G.cfg),G.players,G.mode==='pass'&&G.cfg.cancel);if(G.mode!=='duo')rows.forEach(r=>G.players.find(p=>p.id===r.id).tot+=r.pts);
+function finishLocal(){const rows=judge(board(G.seed,G.cfg),G.players,G.mode==='pass'?G.cfg:{});if(G.mode!=='duo')rows.forEach(r=>G.players.find(p=>p.id===r.id).tot+=r.pts);
  if(G.mode==='pass')G.wins=addWin(G.wins,rows);
  if(G.mode==='pass'&&rows.every(r=>!/^Player \d$/.test(r.name)))LB.record(G.seed,G.cfg,rows,true);
- if(G.mode==='solo'){const k=G.cfg.bonus==='long'?'bestLong2':'best2';G.newBest=rows[0].pts>store.get(k,0);if(G.newBest)store.set(k,rows[0].pts)}
+ if(G.mode==='solo'){const k=(G.cfg.bonus==='long'?'bestLong2':'best2')+(G.cfg.size===6?'x6':'')+(G.cfg.min>3?'m'+G.cfg.min:'');G.newBest=rows[0].pts>store.get(k,0);if(G.newBest)store.set(k,rows[0].pts)}
  if(G.mode==='daily')store.set('daily',{day:G.seed.slice(3),cfg:G.cfg,words:G.players[0].words,pts:rows[0].pts})}
-function results(){if(G.mode==='duo')return duoResults();const pass=G.mode==='pass',b=board(G.seed,G.cfg),rows=judge(b,G.players,pass&&G.cfg.cancel);
+function results(){if(G.mode==='duo')return duoResults();const pass=G.mode==='pass',b=board(G.seed,G.cfg),rows=judge(b,G.players,pass?G.cfg:{});
  const tot=Object.fromEntries(G.players.map(p=>[p.id,p.tot])),who=Object.fromEntries(G.players.map(p=>[p.id,p.name])),m=G.cfg.match,champ=pass?matchWinner(m,G.wins||{},tot,G.round):null,last=!!champ;
  drawResults({b,rows,tot,multi:pass,title:!pass?null:champ?who[champ]+' wins the match':'Round '+G.round,note:pass?(champ?final(m,G.wins,tot,who):standing(m,G.wins||{},tot,G.round,who)):G.mode==='solo'?(G.newBest?(G.cfg.bonus==='long'?'New Long game best.':'New personal best.'):''):G.mode==='daily'?'Come back tomorrow for a new board.':'',
  actions:pass?`<button class="btn hot" id="next">${last?'Play again':'Next round'}</button>`:G.mode==='solo'?'<button class="btn hot" id="next">New board</button>':'<button class="btn hot" id="next">Play solo</button>',back:home});
  $('#next').onclick=()=>{if(G.mode==='daily')return soloSetup();if(pass&&!last){G.round++;G.turn=0;G.seed=mkCode(G.cfg);G.players.forEach(p=>p.words=[]);return handoff()}begin({mode:G.mode,cfg:G.cfg,seed:mkCode(G.cfg),players:G.players.map(p=>({id:p.id,name:p.name,tot:0}))})}}
+/* short definitions, one file per first letter, fetched the first time one is needed. "=run" means a form of "run". */
+const DEFS={};
+const defFile=l=>DEFS[l]??=fetch(`defs/${l}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete DEFS[l];throw e});
+async function define(w){const el=$('#def');el.dataset.w=w;const put=(t,of)=>{if(el.dataset.w!==w)return;el.textContent='';const b=document.createElement('b');b.textContent=w;el.append(b,of?` (from ${of}): `:': ',t)};
+ put('looking it up…');try{let d=(await defFile(w[0]))[w],of='';if(d?.[0]==='='){of=d.slice(1);d=(await defFile(of[0]))[of]}put(d||'no short definition for this one.',d?of:'')}catch{put('couldn’t load the definition. Tap the word to try again.')}}
 function drawResults({b,rows,tot,multi,title,note,actions,back}){
  const found=new Set(rows.flatMap(r=>r.ws.map(x=>x.w))),miss=[...b.all].filter(([w])=>!found.has(w)&&!RUDE.test(w)).sort((x,y)=>y[1].pts-x[1].pts).slice(0,12);
  const chip=x=>`<li><button class="chip${x.dup?' dup':''}" data-w="${x.w}"${x.dup?' aria-label="'+x.w+', cancelled"':''}>${x.w}<b>${x.dup?0:x.pts}</b></button></li>`;
  const list=multi?[...rows].sort((x,y)=>(tot[y.id]||0)-(tot[x.id]||0)):rows;
  show('results',top()+`<div class="res w"><div>${multi?`<h2>${esc(title)}</h2>`:`<div><p class="big">${rows[0].pts}</p><p>points from ${rows[0].ws.length} word${rows[0].ws.length===1?'':'s'}. This board had ${b.all.size}.</p></div>`}${note?`<p class="soft">${esc(note)}</p>`:''}
- ${list.map(r=>`<div class="${multi?'rank':''}">${multi?`<div class="hd"><span>${esc(r.name)}</span><span class="soft">+${r.pts}</span><b>${tot[r.id]||0}</b></div>`:''}${r.ws.length?`<ul class="chips">${r.ws.map(chip).join('')}</ul>`:'<p class="soft">No words this round.</p>'}</div>`).join('')}
+ ${list.map(r=>`<div class="${multi?'rank':''}">${multi?`<div class="hd"><span>${esc(r.name)}</span><span class="soft">+${r.pts}</span><b>${tot[r.id]||0}</b></div>`:''}${r.ws.length?`<ul class="chips">${r.ws.map(chip).join('')}</ul>`:'<p class="soft">No words this round.</p>'}${r.extra.map(x=>`<p class="extra">${x}: +${BONUS}</p>`).join('')}</div>`).join('')}
  <div class="wrap">${actions}</div></div>
- <div>${tiles(b)}<p class="soft">Tap any word to see it on the board.</p><h3>Best words nobody found</h3><ul class="chips">${miss.map(([w,v])=>chip({w,pts:v.pts})).join('')}</ul></div></div>`);
- wireTop(back);$$('[data-w]').forEach(c=>c.onclick=()=>{$$('.chip.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');trace($('.tray'),b.all.get(c.dataset.w).path);if(innerWidth<680)$('.tray').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
+ <div>${tiles(b)}<p class="def" id="def" aria-live="polite"><span class="soft">Tap any word to see it on the board and what it means.</span></p><h3>Best words nobody found</h3><ul class="chips">${miss.map(([w,v])=>chip({w,pts:v.pts})).join('')}</ul></div></div>`);
+ wireTop(back);$$('[data-w]').forEach(c=>c.onclick=()=>{$$('.chip.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');define(c.dataset.w);trace($('.tray'),b.all.get(c.dataset.w).path);if(innerWidth<680)$('.tray').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
 
 /* ---------- the round itself ---------- */
 let P=null,lock=null;
@@ -259,11 +279,11 @@ function play(o){P={...o,path:[],pts:o.words.reduce((s,w)=>s+(o.b.all.get(w)?.pt
  const tray=$('.tray');tray.insertAdjacentHTML('beforeend','<div class="count">3</div>');if(WEB)navigator.wakeLock?.request('screen').then(l=>{lock?.release();lock=l}).catch(()=>{});wireSwipe(tray);paint();hint();tick()}
 const wordOf=p=>p.map(i=>P.b.cells[i]).join('');
 const spell=w=>P.b.long?[...w.toUpperCase()].map((c,i)=>i===4||i===5?`<span class="${i===4?'m2L':'m2W'}">${esc(c)}</span>`:esc(c)).join(''):esc(w.toUpperCase());
-const hint=()=>{const c=$('#cur');if(c){c.className='cur';c.innerHTML='<small class="soft">'+(P.b.long?'Long game: 5th letter ×2, 6 letters doubles the word':'Swipe, tap or type a word')+'</small>'}};
+const hint=()=>{const c=$('#cur');if(c){c.className='cur';c.innerHTML='<small class="soft">'+(P.b.long?'Long game: 5th letter ×2, 6 letters doubles the word':P.b.min>3?`Find words of ${P.b.min} letters or more`:'Swipe, tap or type a word')+'</small>'}};
 function paint(){$('#pts').textContent=P.pts;$('#wc').textContent=P.words.length+(P.words.length===1?' word':' words');$('#found').innerHTML=[...P.words].reverse().map(w=>`<li class="chip">${w}<b>${P.b.all.get(w).pts}</b></li>`).join('');P.onCount?.(P.words.length)}
 function setPath(p){P.path=p;P.typed='';trace($('.tray'),p);if(p.length){const c=$('#cur');c.className='cur';c.innerHTML=`<span>${spell(wordOf(p))}</span>`;snd.pick(p.length)}else hint()}
 function submit(){if(!P||P.over||Date.now()<P.end-P.secs*1000)return;const w=P.typed||wordOf(P.path);if(!w)return;const c=$('#cur'),hit=P.b.all.get(w);let m;
- if(w.length<3)m='needs 3 letters';else if(P.words.includes(w))m='already found';else if(!hit)m=SET.has(w)?'not on this board':'not in the dictionary';
+ if(w.length<P.b.min)m=`needs ${P.b.min} letters`;else if(P.words.includes(w))m='already found';else if(!hit)m=SET.has(w)?'not on this board':'not in the dictionary';
  P.path=[];P.typed='';trace($('.tray'),[]);
  if(m){snd.bad();c.className='cur';c.innerHTML=`${esc(w.toUpperCase())} <small>${m}</small>`;say.textContent=w+' '+m;return}
  P.words.push(w);P.pts+=hit.pts;snd.good(hit.pts);c.className='cur ok';c.innerHTML=`<span>${spell(w)}</span> +${hit.pts}`;say.textContent=`${w}, ${hit.pts} points`;paint()}
@@ -300,7 +320,7 @@ const LB={all:store.get('rounds',{}),col:null,busy:false,type:null,size:null, /*
  keep(){store.set('rounds',this.all)},
  record(key,c,rows,force){const old=this.all[key];if(old&&!force&&(old.gone||old.res.length>=rows.length))return;
   const res=rows.map(r=>{const ok=r.ws.filter(x=>!x.dup),l=r.ws.map(x=>x.w).sort((a,b)=>b.length-a.length)[0]||'';return{n:r.name,p:r.pts,c:r.ws.length,x:r.ws.length-ok.length,w:ok[0]?.w||'',wp:ok[0]?.pts||0,l}});
-  const v={at:old?.at||Date.now(),type:c.bonus==='long'?'long':c.bonus?'tiles':'plain',secs:c.secs,size:c.size,res,t:Date.now()};
+  const v={at:old?.at||Date.now(),type:c.bonus==='long'?'long':c.bonus?'tiles':'plain',secs:c.secs,size:c.size,...(c.min>3?{min:c.min}:{}),res,t:Date.now()};
   if(old&&JSON.stringify({...old,u:0,t:0})===JSON.stringify({...v,u:0,t:0}))return;this.all[key]={...v,u:1};this.keep();this.push()},
  remove(key){this.all[key]={gone:1,at:this.all[key].at,t:Date.now(),u:1};this.keep();this.push()},
  /* take rounds from another copy of the leaderboard: for each round the latest change wins */
@@ -321,12 +341,12 @@ const LB={all:store.get('rounds',{}),col:null,busy:false,type:null,size:null, /*
  line(){const s=this.stats();return s.length<2?'':s.slice(0,3).map(p=>`${p.n} ${p.won}`).join(', ')+' rounds won'}};
 const STATS=[['Win rate',p=>p.won/p.played,p=>Math.round(p.won/p.played*100)+'%'],['Winning streak',p=>p.streak],['Average round',p=>p.pts/p.played,p=>(p.pts/p.played).toFixed(1)],['Best round',p=>p.best],['Total points',p=>p.pts,p=>p.pts.toLocaleString()],['Best word',p=>p.wp,p=>p.w?`${p.w} ${p.wp}`:'None'],['Longest word',p=>p.l.length,p=>p.l||'None'],['Words per round',p=>p.words/p.played,p=>(p.words/p.played).toFixed(1)],['Words canceled',null,p=>p.x],['Rounds tied',null,p=>p.tied],['Rounds played',null,p=>p.played]];
 function boardPage(msg=''){const all=LB.rounds(),type=LB.type??all[0]?.[1].type??'all',size=LB.size??all[0]?.[1].size??'all',rs=LB.rounds(type,size),top5=LB.stats(type,size).slice(0,6);
- const T={tiles:'Bonus tiles',long:'Long game',plain:'Plain'},Z={4:'4 × 4',5:'5 × 5'},pick=(k,v,list)=>`<div class="seg">${list.map(([x,t])=>`<button data-k="${k}" data-f="${x}" aria-pressed="${x===String(v)}">${t}</button>`).join('')}</div>`;
- const each=Object.keys(T).flatMap(t=>[4,5].map(z=>[t,z,LB.stats(t,z)])).filter(x=>x[2].length);
+ const T={tiles:'Bonus tiles',long:'Long game',plain:'Plain'},Z={4:sq(4),5:sq(5),6:sq(6)},pick=(k,v,list)=>`<div class="seg">${list.map(([x,t])=>`<button data-k="${k}" data-f="${x}" aria-pressed="${x===String(v)}">${t}</button>`).join('')}</div>`;
+ const each=Object.keys(T).flatMap(t=>[4,5,6].map(z=>[t,z,LB.stats(t,z)])).filter(x=>x[2].length);
  show('board',top()+`<div class="col"><h2>Leaderboard</h2>${all.length?`<div class="names">${pick('type',type,[['all','All types'],...Object.entries(T)])}${pick('size',size,[['all','All sizes'],...Object.entries(Z)])}</div>`:''}
  ${top5.length?`<div class="podium">${top5.map(p=>`<div><b>${p.won}</b><span>${esc(p.n)}</span></div>`).join('')}</div><p class="soft">Rounds won, out of ${rs.length} played: ${type==='all'?'all game types':T[type]}, ${size==='all'?'all board sizes':Z[size]}.</p>
  <div class="scroll"><table><thead><tr><th><span class="vh">Stat</span></th>${top5.map(p=>`<th>${esc(p.n)}</th>`).join('')}</tr></thead><tbody>${STATS.map(([t,v,f])=>{const hi=v?Math.max(...top5.map(v)):0;return`<tr><th>${t}</th>${top5.map(p=>`<td${v&&hi>0&&v(p)===hi&&top5.length>1?' class="hi"':''}>${esc((f||v)(p))}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
- <h3>Recent rounds</h3><ul class="log">${rs.slice(0,15).map(([k,v])=>`<li><div><b>${[...v.res].sort((a,b)=>b.p-a.p).map(x=>esc(x.n)+' '+esc(x.p)).join(', ')}</b><span class="soft">${esc(new Date(+v.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}, ${T[v.type]||''}, ${Z[v.size]||''}, ${esc(v.secs)} seconds</span></div><button class="btn" data-rm="${esc(k)}">Remove</button></li>`).join('')}</ul>`
+ <h3>Recent rounds</h3><ul class="log">${rs.slice(0,15).map(([k,v])=>`<li><div><b>${[...v.res].sort((a,b)=>b.p-a.p).map(x=>esc(x.n)+' '+esc(x.p)).join(', ')}</b><span class="soft">${esc(new Date(+v.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}, ${T[v.type]||''}, ${Z[v.size]||''}, ${esc(v.secs)} seconds${v.min>3?`, ${+v.min}+ letters`:''}</span></div><button class="btn" data-rm="${esc(k)}">Remove</button></li>`).join('')}</ul>`
  :`<p>${all.length?'No rounds on this board yet.':'No rounds yet. '+(WEB?'Every round you play together counts, and so does Pass the phone when everyone has a name.':'A round counts once you compare words in Two phones, or finish one in Pass the phone or a Live party with everyone named.')}</p>`}
  ${each.length?`<h3>Rounds won on every board</h3><ul class="log">${each.map(([t,z,st])=>`<li><div><b>${T[t]}, ${Z[z]}</b><span class="soft">${st.map(p=>esc(p.n)+' '+p.won).join(', ')}</span></div><button class="btn" data-go="${t}" data-z="${z}">See stats</button></li>`).join('')}</ul>`:''}
  ${all.length?`<div class="opt"><h3>Copy this leaderboard</h3><p class="soft">Copies every round, so you can paste it into Rattle ${WEB?'on another phone':'on another phone or on the website'}.</p><button class="btn" id="cplb">Copy leaderboard</button></div>`:''}
@@ -338,8 +358,8 @@ function boardPage(msg=''){const all=LB.rounds(),type=LB.type??all[0]?.[1].type?
  if($('#cplb'))$('#cplb').onclick=async e=>{try{await navigator.clipboard.writeText(LB.text());e.target.textContent='Copied'}catch{const i=$('#old');i.value=LB.text();i.focus();i.select();$('#msg').textContent='Copy the text in the box above.'}};
  $('#addold').onclick=()=>{const v=$('#old').value,e=importRounds(v),y=scrollY;boardPage(e.msg);if(!e.ok)$('#old').value=v;scrollTo(0,y)}}
 function importRounds(t){const z=t.match(/RATTLE1:([A-Za-z0-9+/=\s]+)/);if(z)try{const n=LB.merge(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(z[1].replace(/\s/g,'')),c=>c.charCodeAt(0)))));LB.type=LB.size='all';return{ok:true,msg:n?`Added ${n} round${n===1?'':'s'}.`:'Those rounds are already here.'}}catch{return{ok:0,msg:'That leaderboard copy is cut off. Copy it again.'}}
- const g=new Map();for(const part of t.replace(/\s+/g,' ').split(/(?=Rattle [A-Z]{5} round \d)/i)){const m=part.match(LIST);if(!m)continue;const c=readCode(m[1]);if(!c)continue;const k=c.seed+'-'+ +m[2],n=m[3].trim();if(!g.has(k))g.set(k,{c:{...c,cancel:true},ps:new Map()});g.get(k).ps.set(n.toLowerCase(),{id:n.toLowerCase(),name:n,words:m[4].toLowerCase().split(' ').filter(Boolean)})}
- let ok=0,odd=0;for(const[k,{c,ps}]of g){if(ps.size<2){odd++;continue}LB.record(k,c,judge(board(k,c),[...ps.values()],true),true);LB.type=LB.size='all';ok++}
+ const g=new Map();for(const part of t.replace(/\s+/g,' ').split(/(?=Rattle [A-Z]{5,6} round \d)/i)){const m=part.match(LIST);if(!m)continue;const c=readCode(m[1]);if(!c)continue;const k=c.seed+'-'+ +m[2],n=m[3].trim();if(!g.has(k))g.set(k,{c:{...c,cancel:true},ps:new Map()});g.get(k).ps.set(n.toLowerCase(),{id:n.toLowerCase(),name:n,words:m[4].toLowerCase().split(' ').filter(Boolean)})}
+ let ok=0,odd=0;for(const[k,{c,ps}]of g){if(ps.size<2){odd++;continue}LB.record(k,c,judge(board(k,c),[...ps.values()],c),true);LB.type=LB.size='all';ok++}
  return{ok,msg:ok?`Added ${ok} round${ok===1?'':'s'}.${odd?` ${odd} had only one player’s list, so ${odd===1?'it was':'they were'} skipped.`:''}`:odd?'That’s only one player’s list. Paste the other player’s message too.':'No Rattle messages found in that text.'}}
 
 /* ---------- live party: everything travels as presence in a named room ----------
@@ -380,7 +400,7 @@ const LV={R:null,off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig:'',word
   if(!hp.me){if(h.phase==='play'&&this.end&&now>this.end+10000){const c=this.peers().filter(p=>p.id!==hp.id&&p.w?.s===h.seed).sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me)this.take()}return}
   if(h.phase!=='play'||this.seed!==h.seed)return;const left=this.end-now;
   if(left>0){if(now-this.sent>3000)this.pub({...h,left})}
-  else{const ps=this.players(h),wait=this.peers().some((p,i)=>p.c?.s===h.seed&&!ps[i].words);if(!wait&&left<-700||left<-6000){const rows=judge(board(h.seed,h.cfg),ps.map(p=>({...p,words:p.words||[]})),h.cfg.cancel),tot={...h.tot},rn={...(h.round>1?h.rn:{})},wins=addWin(h.wins,rows);rows.forEach(r=>{tot[r.id]=(tot[r.id]||0)+r.pts;rn[r.id]=r.name});const res={...h,phase:'results',tot,rn,wins,champ:matchWinner(h.cfg.match,wins,tot,h.round)};delete res.left;this.pub(res);this.update()}}},
+  else{const ps=this.players(h),wait=this.peers().some((p,i)=>p.c?.s===h.seed&&!ps[i].words);if(!wait&&left<-700||left<-6000){const rows=judge(board(h.seed,h.cfg),ps.map(p=>({...p,words:p.words||[]})),h.cfg),tot={...h.tot},rn={...(h.round>1?h.rn:{})},wins=addWin(h.wins,rows);rows.forEach(r=>{tot[r.id]=(tot[r.id]||0)+r.pts;rn[r.id]=r.name});const res={...h,phase:'results',tot,rn,wins,champ:matchWinner(h.cfg.match,wins,tot,h.round)};delete res.left;this.pub(res);this.update()}}},
  take(){const h=this.h;this.lost=0;const n={...h,v:h.v+1};if(h.phase==='play')n.left=Math.max(0,this.end-Date.now());this.pub(n);this.sig='';this.update()}};
 setInterval(()=>LV.tickHost(),500);
 function draw(t){if(LV.sig===t)return;LV.sig=t;show('wait',top()+`<div class="col"><h2>${esc(t)}</h2></div>`);wireTop(home)}
@@ -394,12 +414,12 @@ function liveHome(msg='',code=''){show('live',top()+`<div class="col"><h2>${WEB?
 const takeBtn='<button class="link" id="take">Host gone? Take over</button>';
 function lobby(){const h=LV.h,host=LV.host(),ps=LV.peers(),sig='L'+host+JSON.stringify([h.cfg,ps.map(p=>[p.id,p.name])]);if(LV.sig===sig)return;LV.sig=sig;
  show('lobby',top()+`<div class="col"><div><p class="soft">Party code</p><p class="code">${esc(LV.code)}</p></div>${WEB?'<button class="btn" id="inv">Text the invite link</button>':''}<div><h3>${ps.length} here</h3><ul class="chips">${ps.map(p=>`<li class="chip">${esc(p.name)}${p.me?' (you)':''}</li>`).join('')}</ul></div>
- ${host?`<button class="btn hot" id="go">Start round 1</button>${options(h.cfg,true)}`:`<p>Waiting for the host to start. ${h.cfg.size===5?'5 × 5':'4 × 4'} board, ${+h.cfg.secs} seconds a round. ${MATCH[h.cfg.match]||''}${h.cfg.bonus==='long'?' Long game: '+LONG:''}</p>${takeBtn}`}</div>`);
+ ${host?`<button class="btn hot" id="go">Start round 1</button>${options(h.cfg,true)}`:`<p>Waiting for the host to start. ${sq(+h.cfg.size)} board, ${+h.cfg.secs} seconds a round. ${MATCH[h.cfg.match]||''}${h.cfg.bonus==='long'?' Long game: '+LONG:''}${bonText(h.cfg)}</p>${takeBtn}`}</div>`);
  wireTop(home);if(WEB)$('#inv').onclick=async e=>{const url=location.origin+location.pathname+'#'+LV.code;try{if(navigator.share)await navigator.share({text:'Play Rattle with me',url});else{await navigator.clipboard.writeText(url);e.target.textContent='Link copied'}}catch(x){if(x?.name!=='AbortError')e.target.textContent=url}};
  if(host){$('#go').onclick=()=>LV.start();wireOpts(()=>{LV.pub({...LV.h,cfg:{...cfg}});LV.update()})}else $('#take').onclick=()=>LV.take()}
 function liveResults(){const h=LV.h,host=LV.host();if(LV.seed!==h.seed){LV.seed=h.seed;LV.words=[]}
  const ps=LV.players(h).filter(p=>p.words||h.rn?.[p.id]).map(p=>({...p,words:p.words||[]}));const sig='R'+host+JSON.stringify([h.seed,h.tot,ps]);if(LV.sig===sig)return;LV.sig=sig;
- const b=board(h.seed,h.cfg),rows=judge(b,ps,h.cfg.cancel),m=h.cfg.match,who=h.rn||{};if(rows.length>1&&rows.every(r=>r.name!=='Player'))LB.record(h.seed,h.cfg,rows,false);if(!rows.length)return draw('Waiting for the next round…');
+ const b=board(h.seed,h.cfg),rows=judge(b,ps,h.cfg),m=h.cfg.match,who=h.rn||{};if(rows.length>1&&rows.every(r=>r.name!=='Player'))LB.record(h.seed,h.cfg,rows,false);if(!rows.length)return draw('Waiting for the next round…');
  drawResults({b,rows,tot:h.tot,multi:true,title:h.champ?(h.champ===myId?'You win the match':(who[h.champ]||'Someone who left')+' wins the match'):'Round '+h.round,
   note:[h.champ?final(m,h.wins||{},h.tot,who):standing(m,h.wins||{},h.tot,h.round,who),LB.line()?'All time: '+LB.line()+'.':'',host?'':`The host starts the next ${h.champ?'match':'round'}.`].filter(Boolean).join(' '),
   actions:host?`<button class="btn hot" id="next">${h.champ?'Play another match':'Next round'}</button><button class="btn" id="chg">Change game</button>`:takeBtn,back:home});
