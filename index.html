@@ -336,6 +336,7 @@ const dayBack=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);ret
  week=()=>KINDS.flatMap(k=>[...new Set([...[0,1,2,3,4,5,6].map(dayBack),...(k==='R'?[0,1,2].map(eventBack):[])])].map(d=>k+d));
 let pid=store.get('pid','');if(!/^[0-9a-f]{12}$/.test(pid))store.set('pid',pid=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join(''));
 const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+const SPLIT='2026-12-31'; /* the first day that goes by hidden id. Don't change it once live */
 const DAY={all:store.get('days',{}),net:null,state:'wait',view:'today',opened:0,
  keep(){const w=week();for(const d in this.all)if(!w.includes(d))for(const e of Object.values(this.all[d]))delete e.l,delete e.x;store.set('days',this.all)},
  /* returns true if the entry is new; for one player the earliest finish counts */
@@ -352,10 +353,23 @@ const DAY={all:store.get('days',{}),net:null,state:'wait',view:'today',opened:0,
     ()=>week().flatMap(d=>Object.entries(this.all[d]||{}).filter(([,e])=>typeof e.l==='string').map(([id,e])=>[d,id,this.wire(e)])));this.state='on'}catch(e){console.warn('daily',e?.code||e);this.state='off'}
   this.busy=false;drawDays()},
  close(){this.net?.close();this.net=null},
- /* one line per name, best first; the same name twice in a day counts the first finish */
- table(day){const m=new Map();for(const[id,e]of Object.entries(this.all[day]||{}).sort((a,b)=>a[1].t-b[1].t||(a[0]<b[0]?-1:1))){const k=e.n.toLowerCase();if(!m.has(k))m.set(k,{...e,id})}
-  const mine=(this.all[day]?.[pid]?.n||'').toLowerCase(),l=[...m].map(([k,e])=>({...e,me:k===mine})).sort((a,b)=>this.v(b)-this.v(a)||a.t-b.t);l.forEach(e=>e.at=1+l.filter(x=>this.v(x)>this.v(e)).length);return l},
- totals(k){const m=new Map(),now=k+today();for(const d in this.all)if(kindOf(d)===k)for(const e of this.table(d)){const k=e.n.toLowerCase(),x=m.get(k)||{n:e.n,won:0,played:0,pts:0,best:0,s:0,fast:0};if(e.m&&e.p===DAILIES[kindOf(d)].of)x.fast=Math.min(x.fast||1e9,e.m);x.won+=e.at===1&&d!==now;x.played++;x.pts+=e.p;x.best=Math.max(x.best,e.p);x.s+=e.s;x.me||=e.me;m.set(k,x)}return[...m.values()].sort((a,b)=>b.won-a.won||b.pts-a.pts)}};
+ /* Who is who. From SPLIT on, a player is their hidden id, so two Sams are Sam and Sam 2, numbered by who played first, and a
+    player who changes their name keeps their scores. Before SPLIT a player was a name, and those days stay as they were. A phone
+    carries on the line of the last name it had back then. If several phones shared that line, that lasts only while they keep the name.
+    as: a name this phone might play under next */
+ who(as){const low=e=>e.n.toLowerCase(),all=Object.entries(this.all).flatMap(([d,of])=>Object.entries(of).map(([id,e])=>[d,id,e])).sort((a,b)=>a[2].t-b[2].t||(a[1]<b[1]?-1:a[1]>b[1]?1:a[0]<b[0]?-1:1)),
+   old=d=>dateOf(d)<SPLIT,last={},ids={},lines=new Map();
+  for(const[d,id,e]of all)if(old(d)&&low(e)!=='player'){last[id]=low(e);(ids[low(e)]??=new Set()).add(id)}
+  const key=(d,id,e)=>{const k=last[id];return old(d)?'n:'+low(e):k&&(ids[k].size<2||k===low(e))?'n:'+k:id};
+  for(const[d,id,e]of all){const k=key(d,id,e),x=lines.get(k);if(!x)lines.set(k,{n:e.n});else if(!old(d))x.n=e.n}
+  let mine;if(as){mine=key(SPLIT,pid,{n:as});const x=lines.get(mine);if(x)x.n=as;else lines.set(mine,{n:as})}
+  const typed=new Set([...lines.values()].map(low)),used=new Set();
+  for(const x of lines.values()){let l=x.n;for(let i=2;used.has(l.toLowerCase())||i>2&&typed.has(l.toLowerCase());i++)l=x.n+' '+i;used.add(l.toLowerCase());x.label=l}
+  return{key,of:k=>lines.get(k),mine:lines.get(mine)}},
+ /* one line per player, best first; a second finish on one line in a day doesn't count */
+ table(day,w=this.who()){const m=new Map(),own=this.all[day]?.[pid],mine=own&&w.key(day,pid,own);for(const[id,e]of Object.entries(this.all[day]||{}).sort((a,b)=>a[1].t-b[1].t||(a[0]<b[0]?-1:1))){const k=w.key(day,id,e),x=w.of(k);if(!m.has(k))m.set(k,{...e,id,k,n:x.label,dup:x.label!==x.n&&x.n,me:k===mine})}
+  const l=[...m.values()].sort((a,b)=>this.v(b)-this.v(a)||a.t-b.t);l.forEach(e=>e.at=1+l.filter(x=>this.v(x)>this.v(e)).length);return l},
+ totals(k){const m=new Map(),now=k+today(),w=this.who();for(const d in this.all)if(kindOf(d)===k)for(const e of this.table(d,w)){const x=m.get(e.k)||{n:e.n,dup:e.dup,won:0,played:0,pts:0,best:0,s:0,fast:0};if(e.m&&e.p===DAILIES[kindOf(d)].of)x.fast=Math.min(x.fast||1e9,e.m);x.won+=e.at===1&&d!==now;x.played++;x.pts+=e.p;x.best=Math.max(x.best,e.p);x.s+=e.s;x.me||=e.me;m.set(e.k,x)}return[...m.values()].sort((a,b)=>b.won-a.won||b.pts-a.pts)}};
 setInterval(()=>{if(DAY.net&&Date.now()-DAY.opened>15000&&!$('#days'))DAY.close();else if(!DAY.net&&!DAY.busy&&DAY.state==='off'&&$('#days')&&Date.now()-DAY.opened>8000)DAY.open()},3000);
 /* A day's key is its kind and date. This phone's own results are in 'mydays': {key:{w: words, t: find times, p: points, m, late}}.
    The last LATE days stay open for anyone who missed them. A late result is this phone's own: it isn't sent to the daily leaderboard. */
@@ -386,12 +400,14 @@ const DAYTEXT={'':()=>`One try, ${DAILY.secs} seconds, and the same board for ev
  S:()=>`One try, and the same board for everyone today. ${SUDDEN.replace('The last one still going wins.','Whoever lasts longest wins.')}`};
 function dailyPage(day){settle();const k=kindOf(day),run=runOf(day),done=dayDone(day),late=!done&&dateOf(day)!==today()&&(!run||run.late),off=k==='R'&&!run&&!done&&!isEvent(dateOf(day)),named=WEB&&!run&&!off&&!done&&!late,rv=rival(daySeed(day));G=null;
  show('daily',top()+`<div class="col"><h2>${DAILIES[k].name}</h2>${rv&&!done?`<p class="clue"><b>To beat:</b> ${toBeat(rv,DAILIES[k].cfg)}.</p>`:''}${done?'':off?`<p>Every Saturday the daily ladder becomes a full Ladder run: three boards, from 3 letters up to 9, with one try each. The next one is ${niceDay(eventBack(-1))}.</p>`:`<p>${late?`<b>${niceDay(dateOf(day))}.</b> `:''}${late?DAYTEXT[k]().replace('for everyone today','everyone had that day').replace(/ On Saturdays .*/,''):DAYTEXT[k]()}</p>${late?'<p class="soft">Your score is kept on this phone and you can share it, but it stays off the daily leaderboard.</p>':''}${run?'<p>Your clock is still running.</p>':''}
- ${named?`<div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"><p class="soft">Your name, words and score are shared with everyone who plays the daily.</p><p class="err" id="msg" role="status"></p></div>`:''}`}
+ ${named?`<div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"><p class="soft">Your name, words and score are shared with everyone who plays the daily.</p><p class="soft" id="same" role="status"></p><p class="err" id="msg" role="status"></p></div>`:''}`}
  ${off?'':`<button class="btn hot" id="go">${done?'See today’s words':run?`Back to the ${DAILIES[k].it}`:'Start'}</button>`}${late?'':`${WEB?`<div id="days" class="names" data-kind="${k}"></div>`:''}${catchUp(k)}`}</div>`);
- wireTop(home);wireLate();if($('#me'))$('#me').oninput=e=>store.set('me',e.target.value.trim());
+ wireTop(home);wireLate();if($('#me'))$('#me').oninput=e=>{store.set('me',e.target.value.trim());sameName()};
  if(!off)$('#go').onclick=()=>{if(dayDone(day))return results();if(named&&!store.get('me','')){$('#msg').textContent='Add your name first, so the leaderboard knows who you are.';return $('#me').focus()}dailyPlay(day)};
  if(WEB&&!late){DAY.open();drawDays()}}
-function drawDays(){for(const k of KINDS){const l=$('#dayl'+k);if(l)l.textContent=dayLine(k)}const el=$('#days');if(!el)return;const k=el.dataset.kind;
+/* before playing: says so if the name is taken, while it can still be changed */
+function sameName(){const e=$('#same');if(!e)return;const n=$('#me').value.trim(),x=n&&!RUDE.test(n.toLowerCase())?DAY.who(n).mine:null;e.textContent=x&&x.label!==x.n?`Another ${x.n} is playing too, so you’ll show up as ${x.label}.`:''}
+function drawDays(){sameName();for(const k of KINDS){const l=$('#dayl'+k);if(l)l.textContent=dayLine(k)}const el=$('#days');if(!el)return;const k=el.dataset.kind;
  if(!WEB){el.innerHTML='<p class="soft">The daily leaderboard is in the website version of Rattle.</p>';return}
  const v=DAY.view,ev=k==='R',day=k+(ev?eventBack(v==='yday'?1:0):v==='yday'?dayBack(1):today()),own=DAY.all[day]?.[pid],t=v==='all'?DAY.totals(k):DAY.table(day),i=t.findIndex(x=>x.me),show=t.map((x,k)=>[x,k]).filter(([,k])=>k<20||k===i),me=t[i];
  const line=(a,b,c,e)=>`<li${e.me?' class="me"':''}><span class="at">${a}</span><div><b>${esc(e.n)}${e.me?' (you)':''}</b><span class="soft">${b}</span></div><b class="n">${c}</b></li>`;
@@ -399,6 +415,7 @@ function drawDays(){for(const k of KINDS){const l=$('#dayl'+k);if(l)l.textConten
  <div class="seg">${(ev?[['today','This week'],['yday','Last week'],['all','All weeks']]:[['today','Today'],['yday','Yesterday'],['all','All days']]).map(([k,n])=>`<button data-day="${k}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>
  ${t.length?`<ol class="days">${show.map(([e])=>v==='all'?line('',`${e.played} ${ev?'week':'day'}${e.played===1?'':'s'} played, ${k?k==='S'?`average ${mins(Math.round(e.pts/e.played))}, best ${mins(e.best)}`:`${(e.pts/e.played).toFixed(1)} words a ${ev?'week':'day'}${e.fast?`, fastest ${clock(e.fast)}`:''}`:`average ${(e.pts/e.played).toFixed(1)}, best ${e.best}`}`,`${e.won} won`,e):line(e.at,k&&k!=='S'?climbed(e.p,e.m,DAILIES[k].of):`${e.c} word${e.c===1?'':'s'}${e.s?', found the secret word':''}`,k==='S'?mins(e.p):k?`${e.p} of ${DAILIES[k].of}`:e.p,e)).join('')}</ol>`:`<p>${ev&&v!=='all'&&day!==k+today()?`No scores from ${niceDay(day.slice(1))}.`:v==='yday'?'No scores from yesterday.':v==='all'?'No scores yet.':`Nobody has finished today’s ${k==='S'?'daily survival':DAILIES[k].it} yet.`}</p>`}
  ${v==='all'&&t.length?'<p class="soft">Today counts as a win once the day is over. This phone keeps every day it has seen, back to when you started using it.</p>':''}
+ ${me?.dup?`<p class="soft">Another ${esc(me.dup)} is playing too, so you show up as <b>${esc(me.n)}</b>. Your scores are kept apart. You can pick a different name before your next daily.</p>`:''}
  ${own&&v!=='all'&&me&&me.id!==pid?'<p class="soft">Someone finished earlier under the same name, and only the first score counts. If that wasn’t you, use a different name next time.</p>':''}
  ${DAY.state==='on'?'':`<p class="soft">${DAY.state==='wait'?'Getting everyone’s scores…':'Can’t reach the leaderboard right now. Your score is saved on this phone and goes up next time you open Rattle online.'}</p>`}`;
  $$('[data-day]',el).forEach(b=>b.onclick=()=>{DAY.view=b.dataset.day;drawDays()})}
