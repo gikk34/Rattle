@@ -122,7 +122,7 @@ export class Days extends DurableObject {
 /* C and a day: a catch-up, or an archive day (o). Only for adding up Rattle scores, so a name and the points are enough */
 const FIRST_OLD = '2026-01-01', MOST = { '': 1500, L: 5, R: 18 },
   /* from this day (BUILD in index.html) the daily ladder has 6 words on Thursday and 7 on Friday */
-  BUILD = '2027-01-07', ladderMost = date => date >= BUILD && { 4: 6, 5: 7 }[new Date(date + 'T12:00Z').getUTCDay()] || MOST.L;
+  BUILD = '2026-12-31', ladderMost = date => date >= BUILD && { 4: 6, 5: 7 }[new Date(date + 'T12:00Z').getUTCDay()] || MOST.L;
 function lateEntry([key, id, e]) {
   const day = key.slice(1), date = DAY.exec(day)?.[1], now = Date.now(), at = n => new Date(now + n * 864e5).toISOString().slice(0, 10), most = day[0] === 'L' ? ladderMost(date) : MOST[day === date ? '' : day[0]];
   if (!date || !ID.test(id) || !isObj(e) || typeof e.n !== 'string' || !e.n.trim() || !num(e.t, 1, now + 864e5) || !num(e.p, 0, most ?? -1)) return null;
