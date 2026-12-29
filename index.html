@@ -30,7 +30,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 .home{display:grid;gap:22px;align-items:center}
 .home .side{display:grid;gap:12px}
 .modes{display:grid;gap:10px}
-.mode{display:grid;text-align:left;background:var(--deep);border-radius:16px;padding:12px 16px;width:100%}
+.mode[hidden]{display:none}.mode{display:grid;text-align:left;background:var(--deep);border-radius:16px;padding:12px 16px;width:100%}
 .mode b{font-size:19px}.mode span{color:var(--soft);font-size:15px}
 .mode.hot{background:var(--hot);color:var(--hotink);box-shadow:0 4px 0 #b83c1d}.mode.hot span{color:var(--hotink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>:last-child:nth-child(odd){grid-column:1/-1}.two:has(.event){grid-template-columns:1fr}.event{order:-1;background:var(--good);color:var(--tink)}.event span{color:var(--tink)}
@@ -308,9 +308,9 @@ function home(){G=null;LV.leave();
  ${WEB?'':'<button class="mode" id="live"><b>Live party</b><span>Scores sync by themselves, everyone signs in to Claude</span></button>'}
  <div class="two">${onToday().map(k=>`<button class="mode${k==='R'?' event':''}" id="daily${k}"><b>${DAILIES[k].name}</b><span id="dayl${k}">${dayLine(k)}</span></button>`).join('')}</div>
  <button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
- <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button>${moveBtn()}</div>
+ <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button>${moveBtn()}${saveBtn()}</div>
  <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Turn on any mix of modes when you set up a game.</li><li>Bonus tiles: a teal rim multiplies that letter, and an amber rim multiplies the whole word. The tag says by how much, 2x or 3x. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Daily puzzle: one try at the same board as everyone else, new each day. Its secret word is worth ${DAILY.sp} points.</li><li>Daily ladder: one try at the same Secret word ladder as everyone else, new each day. The fastest to finish wins.</li><li>Saturday challenge: every Saturday the daily ladder is a full Ladder run, three ladders on bigger and bigger boards. Everyone gets the same one, and one try.</li>${KINDS.includes('S')?'<li>Daily survival: one try at the same Survival board as everyone else, new each day. Whoever lasts longest wins.</li>':''}<li>Secret word ladder: a separate game you pick in the settings. ${LADDER}</li><li>Ladder run: also under Game in the settings. ${RUN}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
- trace($('.tray'),[5,2,7,11]);wireMove();
+ trace($('.tray'),[5,2,7,11]);wireMove();wireSave();
  $('#live').onclick=()=>liveHome();if($('#duo'))$('#duo').onclick=()=>duoSetup();$('#board').onclick=()=>{LB.type=LB.size=null;boardPage()};$('#pass').onclick=passSetup;$('#solo').onclick=()=>soloSetup();
  for(const k of onToday())$('#daily'+k).onclick=()=>{settle();dayDone(k+today())?results():dailyPage(k+today())}}
 
@@ -396,9 +396,9 @@ function drawDays(){for(const k of KINDS){const l=$('#dayl'+k);if(l)l.textConten
  el.innerHTML=`${v!=='all'&&me?`<h2>${day===k+today()?'You’re':'You finished'} ${nth(me.at)} of ${t.length}</h2>`:`<h3>${k?DAILIES[k].name:'Daily'} leaderboard</h3>`}
  <div class="seg">${(ev?[['today','This week'],['yday','Last week'],['all','All weeks']]:[['today','Today'],['yday','Yesterday'],['all','All days']]).map(([k,n])=>`<button data-day="${k}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>
  ${t.length?`<ol class="days">${show.map(([e])=>v==='all'?line('',`${e.played} ${ev?'week':'day'}${e.played===1?'':'s'} played, ${k?k==='S'?`average ${mins(Math.round(e.pts/e.played))}, best ${mins(e.best)}`:`${(e.pts/e.played).toFixed(1)} words a ${ev?'week':'day'}${e.fast?`, fastest ${clock(e.fast)}`:''}`:`average ${(e.pts/e.played).toFixed(1)}, best ${e.best}`}`,`${e.won} won`,e):line(e.at,k&&k!=='S'?climbed(e.p,e.m,DAILIES[k].of):`${e.c} word${e.c===1?'':'s'}${e.s?', found the secret word':''}`,k==='S'?mins(e.p):k?`${e.p} of ${DAILIES[k].of}`:e.p,e)).join('')}</ol>`:`<p>${ev&&v!=='all'&&day!==k+today()?`No scores from ${niceDay(day.slice(1))}.`:v==='yday'?'No scores from yesterday.':v==='all'?'No scores yet.':`Nobody has finished today’s ${k==='S'?'daily survival':DAILIES[k].it} yet.`}</p>`}
- ${v==='all'&&t.length?'<p class="soft">Today counts as a win once the day is over. This phone keeps every day it has seen, back to when you started using it.</p>':''}
+ ${v==='all'&&t.length?'<p class="soft">Today counts as a win once the day is over. '+(DAY.online?'Every day is saved online.':'This phone keeps every day it has seen, back to when you started using it.')+'</p>':''}
  ${own&&v!=='all'&&me&&me.id!==pid?'<p class="soft">Someone finished earlier under the same name, and only the first score counts. If that wasn’t you, use a different name next time.</p>':''}
- ${DAY.state==='on'?'':`<p class="soft">${DAY.state==='wait'?'Getting everyone’s scores…':'Can’t reach the leaderboard right now. Your score is saved on this phone and goes up next time you open Rattle online.'}</p>`}`;
+ ${DAY.state==='on'||DAY.online?'':`<p class="soft">${DAY.state==='wait'?'Getting everyone’s scores…':'Can’t reach the leaderboard right now. Your score is saved on this phone and goes up next time you open Rattle online.'}</p>`}`;
  $$('[data-day]',el).forEach(b=>b.onclick=()=>{DAY.view=b.dataset.day;drawDays()})}
 
 /* ---------- solo and pass-the-phone set-up ---------- */
@@ -636,7 +636,7 @@ function boardPage(msg=''){const all=LB.rounds('any'),type=LB.type??all[0]?.[1].
  ${each.length?`<h3>Rounds won on every board</h3><ul class="log">${each.map(([t,z,st])=>`<li><div><b>${typeName(t)}${z?', '+Z[z]:''}</b><span class="soft">${st.map(p=>esc(p.n)+' '+p.won).join(', ')}</span></div><button class="btn" data-go="${esc(t)}" data-z="${z}">See stats</button></li>`).join('')}</ul>`:''}
  ${all.length?`<div class="opt"><h3>Copy this leaderboard</h3><p class="soft">Copies every round, so you can paste it into Rattle ${WEB?'on another phone':'on another phone or on the website'}.</p><button class="btn" id="cplb">Copy leaderboard</button></div>`:''}
  <div class="opt"><label for="old"><h3>Add earlier rounds</h3></label><p class="soft">Paste a copied leaderboard, or everyone’s “Rattle…” messages from the same round, one after another. Adding a round twice counts it once.</p><textarea id="old" rows="4" placeholder="Paste here"></textarea><button class="btn" id="addold">Add</button><p class="err" id="msg" role="status">${esc(msg)}</p></div>${WEB&&!OLDSITE?'<div class="opt"><h3>Scores from the old address</h3><button class="btn" id="move">Bring my scores here</button></div>':''}
- <p class="soft">Use the same name every time, or you’ll show up as two people. ${LB.col?'Your leaderboard is saved to your Claude account.':WEB?'It’s saved in this browser. Each time you play together, your phones also swap any rounds the other is missing.':'This leaderboard is saved in this browser only, so clearing its data erases it.'}</p></div>`);
+ <p class="soft">Use the same name every time, or you’ll show up as two people. ${LB.col?'Your leaderboard is saved to your Claude account.':SV.own&&SV.key?'It’s saved online under your email. Each time you play together, your phones also swap any rounds the other is missing.':WEB?'It’s saved in this browser. Each time you play together, your phones also swap any rounds the other is missing.':'This leaderboard is saved in this browser only, so clearing its data erases it.'}</p></div>`);
  wireTop(home);if(WEB)for(const k of KINDS)$('#todaily'+k).onclick=()=>dailyPage(k+today());$$('[data-f]').forEach(b=>b.onclick=()=>{LB.type=type;LB.size=size;LB[b.dataset.k]=b.dataset.k==='size'&&b.dataset.f!=='all'?+b.dataset.f:b.dataset.f;boardPage()});
  $$('[data-go]').forEach(b=>b.onclick=()=>{LB.type=b.dataset.go;LB.size=+b.dataset.z;boardPage()});
  $$('[data-rm]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';return}LB.remove(b.dataset.rm);const y=scrollY;boardPage();scrollTo(0,y)});
@@ -821,11 +821,83 @@ addEventListener('hashchange',()=>{if(WORDS.length)openMove()});
 const moveBtn=()=>!WEB?'':OLDSITE?'<button class="mode" id="move"><b>Move my scores</b><span>Rattle has a new address: rattlegame.com</span></button>':!Object.keys(LB.all).length&&!Object.keys(store.get('mydays',{})).length?'<button class="mode" id="move"><b>Bring my scores here</b><span>From the old Rattle address</span></button>':'';
 const wireMove=()=>{const e=$('#move');if(e)e.onclick=()=>OLDSITE?moveOut():moveIn()};
 
+/* ---------- scores saved online ----------
+   At the game's own address, a player who signs in with an email gets their bests, rounds, daily results and settings kept on
+   Rattle's server (server/index.js). Signing in on another phone brings everything over and keeps the two in step. It is
+   optional, and playing never waits for it: the phone's own copy is what the game reads, and anything new goes up a few
+   seconds later, or the next time there is a connection.
+   'key' is what the server gave this phone at sign-in, 'mail' the address, kept on this phone only to show it. 'sync' is {seq: how
+   far this phone has read, h: {key: fingerprint of what was sent}, days: how far it has read the daily leaderboards}.
+   takeIn, from the move, does the merging and the checking. */
+const mark=v=>{const s=JSON.stringify(v);let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=a*33^c;b=b*31^c}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+const SV={own:WEB&&!OLDSITE,mail:false,state:'',busy:false,again:false,pull:true,t:0,dt:0,dbusy:false,
+ get key(){const c=store.get('key','');return/^[0-9a-f]{64}\.[0-9a-f]{48}$/.test(c)?c:''},
+ at:()=>({seq:0,h:{},days:0,...store.get('sync',{})}),
+ async ask(path,body){const s=JSON.stringify(body),r=await fetch((OLDSITE?NEWSITE:'/')+'api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:s,keepalive:s.length<6e4});
+  if(!r.ok)throw Object.assign(Error('save '+r.status),{status:r.status});return r.json()},
+ items(){const p=packed(),o={};for(const[a,of]of[['b',p.best],['r',p.rounds],['d',p.mydays],['v',p.rivals]])for(const k in of){const{u,...v}=isObj(of[k])?of[k]:{};o[a+':'+k]=isObj(of[k])?v:of[k]}
+  for(const k of['me','names','cfg','mute','pid'])if(p[k]!==null&&p[k]!=='')o['s:'+k]=p[k];return o},
+ soon(){if(!this.own||!this.key)return;clearTimeout(this.t);this.t=setTimeout(()=>this.sync(),3000)},
+ /* not in the middle of a game: what came from another phone could change the screen under someone's fingers */
+ free:()=>['home','board','save'].includes(screen),
+ async sync(){if(!this.own||!this.key)return;if(this.busy){this.again=true;return}this.busy=true;clearTimeout(this.t);
+  try{for(let turn=0;turn<200;turn++){
+    const key=this.key,now=this.items(),st=this.at(),all=Object.entries(now).filter(([k,v])=>st.h[k]!==mark(v)),some=all.slice(0,400).map(([k,v])=>st.h[k]?[k,v]:[k,v,1]);
+    if(!some.length&&!this.pull){this.state='on';break}
+    let r;try{r=await this.ask('save',{key,seq:st.seq,items:some})}catch(e){if(e.status===401){if(this.key===key)this.out();break}throw e} /* 401: signed out, or the online copy was deleted from another phone */
+    if(this.key!==key)break; /* signed out or in as someone else meanwhile */
+    const s2=this.at();for(const[k,v]of some)s2.h[k]=mark(v);
+    if(!r.items.length)s2.seq=r.seq;else if(this.free()){this.take(r.items);const mine=this.items();for(const[k]of r.items)if(k in mine)s2.h[k]=mark(mine[k]);s2.seq=r.seq}
+    store.set('sync',s2);this.state='on';this.pull=!!r.items.length&&!this.free();if(all.length<=400)break}}
+  catch(e){console.warn(e.message);this.state='wait'}
+  this.busy=false;if(this.again){this.again=false;this.soon()}else{clearTimeout(this.t);if(this.state==='wait')this.t=setTimeout(()=>this.sync(),60000)}
+  this.draw()},
+ take(items){const o={best:{},rounds:{},mydays:{},rivals:{}},at={b:'best',r:'rounds',d:'mydays',v:'rivals'};
+  for(const[k,v]of items){const a=k[0],n=k.slice(2);if(at[a])o[at[a]][n]=v;else{o[n]=v;if(n==='me'&&typeof v==='string'&&v.trim())store.set('me','');if(n==='names'&&Array.isArray(v))store.set('names',[]);if(n==='cfg'&&isObj(v))store.set('cfg',null)}}
+  takeIn(o);if(typeof o.mute==='boolean'){muted=o.mute;store.set('mute',muted)}if('cfg'in o)cfg={...DEF,...store.get('cfg',{})};this.fresh=true},
+ out(){store.set('key','');store.set('mail','');store.set('sync',{days:this.at().days});this.state='';if(screen==='home')home()},
+ draw(){const f=this.fresh;this.fresh=false;if(f&&screen==='home')home();else if(f&&screen==='board'&&!$('#old').value){const y=scrollY;boardPage();scrollTo(0,y)}const e=$('#saved');if(e)e.textContent=saveLine()},
+ /* the daily leaderboards: send what the server hasn't had, then read what's new. The public relays carry them too, for pages from before this. */
+ async days(){if(!WEB||this.dbusy)return;this.dbusy=true;clearTimeout(this.dt);let ch=false;
+  try{for(let turn=0;turn<100;turn++){const put=[];for(const d in DAY.all)for(const[id,e]of Object.entries(DAY.all[d]))if(!e.sv&&put.length<200)put.push([d,id,e]);
+    const r=await this.ask('days',{since:this.at().days,put:put.map(([d,id,{sv,...e}])=>[d,id,e])});for(const[,,e]of put)e.sv=1;
+    for(const[d,id,e]of r.items){if(!DAYKEY.test(d)||!isObj(e))continue;if(typeof e.l==='string'&&week().includes(d))ch=DAY.add(d,id,e)||ch;
+     else if(!DAY.all[d]?.[id]&&/^[0-9a-f]{12}$/.test(id)&&typeof e.n==='string'&&e.n.trim()&&[e.t,e.p,e.c].every(fin)&&Object.keys(DAY.all[d]||{}).length<300){const n=e.n.trim().slice(0,14);(DAY.all[d]??={})[id]={n:RUDE.test(n.toLowerCase())?'Player':n,t:e.t,p:e.p,c:e.c,s:!!e.s,...(fin(e.m)?{m:e.m}:{})};ch=true}
+     if(DAY.all[d]?.[id])DAY.all[d][id].sv=1}
+    set0('days',DAY.all);store.set('sync',{...this.at(),days:r.seq});DAY.online=true;if(this.mail!==!!r.email){this.mail=!!r.email;const b=$('#save');if(b)b.hidden=!this.mail&&!this.key}if(!r.more&&put.length<200)break}}
+  catch(e){console.warn(e.message);DAY.online=false;this.dt=setTimeout(()=>this.days(),30000)}
+  this.dbusy=false;drawDays();if(ch&&screen==='home')for(const k of onToday())$('#dayl'+k).textContent=dayLine(k)}};
+/* everything worth keeping goes through store.set, so that is the one place to notice a change */
+const set0=store.set;store.set=(k,v)=>{set0(k,v);if(BEST.test(k)||['rounds','mydays','rivals','me','names','cfg','mute'].includes(k))SV.soon();else if(k==='days'&&!SV.dbusy){clearTimeout(SV.dt);SV.dt=setTimeout(()=>SV.days(),1500)}};
+addEventListener('visibilitychange',()=>{if(!WORDS.length)return;if(document.hidden)SV.sync();else{SV.pull=true;SV.sync();SV.days()}});
+addEventListener('online',()=>{if(WORDS.length){SV.sync();SV.days()}});
+setInterval(()=>{if($('#days')&&!document.hidden&&WORDS.length)SV.days()},30000);
+const saveLine=()=>SV.state==='wait'?'Waiting for a connection. Nothing is lost.':'Your scores are saved online.';
+const saveBtn=()=>!SV.own?'':`<button class="mode" id="save"${SV.key||SV.mail?'':' hidden'}><b>${SV.key?'My scores are saved':'Save my scores for good'}</b><span>${SV.key?esc(store.get('mail','')):'Right now they’re only on this phone'}</span></button>`;
+const wireSave=()=>{const e=$('#save');if(e)e.onclick=()=>SV.key?savePage():signPage();if(SV.pull)SV.soon()}; /* anything held back during a game comes in now */
+const trouble=x=>x.status===429?'Too many tries. Wait a while and try again.':x.status===507?'Rattle has sent all the emails it can today. Please try again tomorrow. Your scores are still on this phone.':'Couldn’t reach Rattle’s server. Try again in a moment.';
+const NOTE=`<details><summary>What’s kept online</summary><ul><li>Your bests, rounds, daily results and settings, with the player names in them.</li><li>Rattle doesn’t store your email address, only a scrambled form of it that can’t be read back. It’s used for sign-in codes and nothing else.</li><li>Resend, the company that delivers the code, keeps a record of the emails it sends for a while.</li><li>You can delete your online copy at any time, here in the game.</li></ul></details>`;
+function signPage(msg=''){const has=Object.keys(LB.all).length||Object.keys(store.get('mydays',{})).length;
+ show('save',top()+`<form class="col" novalidate><h2>Save my scores for good</h2><p class="clue"><b>Without signing in, your scores live only on this phone.</b> If you lose it or clear your browser, they’re gone.</p><p>Sign in and they’re saved online for good. Sign in on another phone to get them there too.</p><div class="opt"><label for="em"><h3>Your email</h3></label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200"><p class="soft">${has?'This phone’s scores are added to that email’s, so only use your own.':'Everyone who plays uses their own.'} There’s no password.</p></div><button class="btn hot" id="go">Email me a code</button><p class="err" id="msg" role="status">${esc(msg)}</p><p>We’ll only email you a sign-in code, never anything else. Your email is only used to save your scores.</p><button class="btn" type="button" id="skip">Not now</button>${NOTE}</form>`);
+ wireTop(home);$('#skip').onclick=home;$('form').onsubmit=async e=>{e.preventDefault();const email=$('#em').value.trim().toLowerCase(),b=$('#go'),say=t=>{const m=$('#msg');if(m)m.textContent=t};if(!/^\S+@\S+\.\S+$/.test(email))return say('That doesn’t look like an email address.');
+  b.disabled=true;say('Sending…');try{await SV.ask('email',{email})}catch(x){b.disabled=false;return say(x.status===400?'That doesn’t look like an email address.':x.status===502?'That email couldn’t be sent. Check the address and try again.':trouble(x))}if(screen==='save')codePage(email)}}
+function codePage(email){show('save',top()+`<form class="col" novalidate><h2>Check your email</h2><p>We sent a six-digit code to <b style="overflow-wrap:anywhere">${esc(email)}</b>. It works for 10 minutes. If it isn’t there, look in your junk folder.</p><div class="opt"><label for="six"><h3>Your code</h3></label><input id="six" inputmode="numeric" autocomplete="one-time-code" maxlength="9" style="font-size:24px;letter-spacing:.15em"></div><button class="btn hot" id="go">Sign in</button><p class="err" id="msg" role="status"></p><button class="btn" type="button" id="redo">Use another email or get a new code</button></form>`);
+ wireTop(home);$('#six').focus();$('#redo').onclick=()=>signPage();
+ $('form').onsubmit=async e=>{e.preventDefault();const code=$('#six').value.replace(/\D/g,''),b=$('#go'),say=t=>{const m=$('#msg');if(m)m.textContent=t};if(code.length!==6)return say('The code has six digits.');b.disabled=true;say('Getting your scores…');
+  let r;try{r=await SV.ask('enter',{email,code})}catch(x){b.disabled=false;return say(x.status===403?'That isn’t the code. Check it and try again.':x.status===410?'That code has run out. Get a new one below.':trouble(x))}
+  store.set('sync',{days:SV.at().days});store.set('mail',email);store.set('key',r.key);SV.pull=true;while(SV.busy)await new Promise(r=>setTimeout(r,100));if(screen!=='save')return SV.sync();await SV.sync();if(screen!=='save')return;
+  const ok=SV.state==='on';show('save',top()+`<div class="col"><h2>${ok?'Your scores are saved':'Almost there'}</h2><p>${ok?`This phone has ${inIt(packed())}. New scores save by themselves from now on.`:'You’re signed in, but the connection dropped. Your scores will be saved when you’re back online.'}</p><button class="btn hot" id="ok">Play</button></div>`);wireTop(home);$('#ok').onclick=home}}
+function savePage(msg=''){show('save',top()+`<div class="col"><h2>My scores are saved</h2><p>Signed in as <b style="overflow-wrap:anywhere">${esc(store.get('mail',''))}</b>. <span id="saved" role="status">${saveLine()}</span></p><p>To get them on another phone, open rattlegame.com there and sign in with the same email.</p><p class="err" id="msg" role="status">${esc(msg)}</p>${NOTE}<button class="btn" id="bye">Sign out on this phone</button><p class="soft">Your scores stay on this phone and online.</p><button class="btn" id="wipe">Delete my online copy</button><p class="soft">Stops saving on every phone signed in with this email. The scores on your phones stay, and so do finished dailies on the daily leaderboard.</p></div>`);
+ wireTop(home);const say=t=>{const e=$('#msg');if(e)e.textContent=t};
+ $('#bye').onclick=async()=>{const key=SV.key;await SV.sync();SV.out();SV.ask('leave',{key}).catch(()=>{});home()};
+ $('#wipe').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete it';return}b.disabled=true;try{await SV.ask('wipe',{key:SV.key})}catch(x){if(x.status!==401){b.disabled=false;return say(trouble(x))}}
+  SV.out();show('save',top()+'<div class="col"><h2>Online copy deleted</h2><p>Your scores are now only on your phones.</p><button class="btn hot" id="ok">OK</button></div>');wireTop(home);$('#ok').onclick=home}}
+
 /* ---------- start ---------- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>G&&['play','hand','results','ready'].includes(screen)?{G,screen,left:P?P.end-Date.now():0}:{});
 async function start(d){try{await loadWords()}catch(e){console.warn(e);app.innerHTML='<h1>Rattle</h1><p>The dictionary didn’t load. Check your connection.</p><button class="btn hot" id="again">Try again</button>';$('#again').onclick=()=>start(d);return}
- const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);settle();LB.connect();DAY.open();home();if(openLink())return;openMove();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
+ const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);settle();LB.connect();DAY.open();home();if(openLink())return;openMove();SV.sync();SV.days();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>

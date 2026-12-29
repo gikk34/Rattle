@@ -3,5 +3,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rattle",
   "compatibility_date": "2026-12-28",
-  "assets": { "directory": "." }
+  // server/index.js answers /api/ and keeps the scores. Everything else is a file from this folder.
+  "main": "server/index.js",
+  "assets": { "directory": "." },
+  "durable_objects": { "bindings": [{ "name": "VAULT", "class_name": "Vault" }, { "name": "DAYS", "class_name": "Days" }] },
+  // Never remove or rename these classes: a migration that deletes one deletes its scores.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Vault", "Days"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "7288", "simple": { "limit": 60, "period": 60 } }]
 }
