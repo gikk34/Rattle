@@ -137,8 +137,8 @@ const NORMAL={4:['2L','2L','2W'],5:['2L','2L','2L','2W','2W'],6:['2L','2L','2L',
 const bonusSet=(n,tl)=>{if(!tl)return BON[n];const a=NORMAL[n].slice(),want=Math.round(n*n*FILL[tl]);for(let i=0;a.length<want;i++)a.push(MORE[i%MORE.length]);return a};
 const TIMES=[60,90,120,150,180];
 const DEF={size:4,secs:120,bonus:true,cancel:true,cancel3:false,match:'open',bl:false,bm:false,min:3,steal:false,secret:false,tl:1,ladder:false,rep:false,pk:0};
-const SETS={classic:()=>({ladder:false,steal:false,bonus:'long',secret:true,tl:1}),steal:()=>({ladder:false,steal:true,bonus:false,secret:false,tl:1}),ladder:c=>({ladder:c.ladder==='run'?'run':true}),survival:()=>({ladder:'sudden'})};
-const readCfg=()=>{const c={...DEF,...store.get('cfg',{})};return c.pk?c:{...c,...(c.ladder?{}:SETS[c.steal?'steal':'classic']()),pk:1}};
+const SETS={classic:()=>({ladder:false,steal:false,bonus:'long',secret:true,tl:1,size:4,secs:90}),steal:()=>({ladder:false,steal:true,bonus:false,secret:false,tl:1,size:4,secs:120}),ladder:c=>({ladder:c.ladder==='run'?'run':true,size:4}),survival:()=>({ladder:'sudden',size:6})};
+const readCfg=()=>{const c={...DEF,...store.get('cfg',{})};return c.pk>1?c:{...c,...(c.ladder||c.pk?{}:SETS[c.steal?'steal':'classic']()),size:c.ladder==='sudden'?6:4,secs:c.ladder||c.steal?c.secs:90,pk:2}};
 let cfg=readCfg(),muted=store.get('mute',false);
 const RUDE=/fuck|shit|cunt|nigg|fag|kike|spic|wetback|rape|rapist|slut|whore|twat|jism|gook|dyke|dago|wog|coon|darky|honky|bitch|retard|piss|cock|tit(s|ty|ties)$|^(cum|tit|fart|turd|arse|ass|asses|jew|jews|jewed|jewing|abo|abos|pom|homo|homos|lesbo|lezzy|spaz|prick|pricks|boche|goy|goyim|shiksa|shikse|hebe|wop|wops|yid|yids|chink|chinks)$/;
 
@@ -275,7 +275,7 @@ function beep(f,d=.08,t='triangle',v=.12,at=0){if(muted||!ac||ac.state!=='runnin
 const snd={pick:n=>beep(300+n*45,.05),good:p=>[0,1,2,...(p>19?[3,4]:[])].forEach(i=>beep(440*2**([0,4,7,12,16][i]/12),.14,'triangle',.14,i*.06)),bad:()=>beep(130,.14,'square',.05),tick:()=>beep(880,.05,'square',.04),end:()=>[0,1,2].forEach(i=>beep(520-i*110,.22,'triangle',.15,i*.16))};
 
 /* ---------- drawing helpers ---------- */
-const tiles=b=>`<div class="tray"><div class="grid" style="--n:${b.n}">${b.cells.map((c,i)=>`<div class="t ${b.bon[i]?'b'+b.bon[i]:''}" data-i="${i}" style="animation-delay:${i*18}ms">${c==='qu'?'Qu':c.toUpperCase()}<i>${[...c].reduce((s,x)=>s+VAL[x],0)}</i>${b.bon[i]?`<em>${b.bon[i]}</em>`:''}</div>`).join('')}</div><svg viewBox="0 0 100 100" aria-hidden="true"><polyline/></svg></div>`;
+const tiles=(b,plain)=>`<div class="tray"><div class="grid" style="--n:${b.n}">${b.cells.map((c,i)=>`<div class="t ${b.bon[i]?'b'+b.bon[i]:''}" data-i="${i}" style="animation-delay:${i*18}ms">${c==='qu'?'Qu':c.toUpperCase()}${plain?'':`<i>${[...c].reduce((s,x)=>s+VAL[x],0)}</i>`}${b.bon[i]?`<em>${b.bon[i]}</em>`:''}</div>`).join('')}</div><svg viewBox="0 0 100 100" aria-hidden="true"><polyline/></svg></div>`;
 function trace(tray,path){if(!tray)return;const r=tray.getBoundingClientRect(),g=$('.grid',tray).getBoundingClientRect(),el=$$('.t',tray),n=Math.sqrt(el.length),c=(1-.03*(n-1))/n,mid=k=>c*(k+.5)+.03*k;el.forEach((e,i)=>e.classList.toggle('on',path.includes(i)));
  $('polyline',tray).setAttribute('points',path.map(i=>((g.left-r.left+g.width*mid(i%n))/r.width*100)+','+((g.top-r.top+g.height*mid(i/n|0))/r.height*100)).join(' '))}
 const seg=(k,label,list,v)=>`<fieldset class="opt"><legend>${label}</legend><div class="seg">${list.map(([x,t])=>`<button data-set="${k}" data-v='${JSON.stringify(x)}' aria-pressed="${x===v}">${t}</button>`).join('')}</div></fieldset>`;
@@ -386,8 +386,8 @@ function home(){tally('leave');G=null;BACK.left();LV.leave();
    message) is when each word was found, in ms. */
 /* From CLASSIC on, the daily puzzle plays like the Classic game. Earlier days keep the rules and boards they had. Results under
    the new rules carry r:2, so one from a page left open since before the change is told apart. Don't change CLASSIC once live */
-const CLASSIC='2027-01-01',RULES=2,isNew=d=>/^\d/.test(d)&&d>=CLASSIC,BEFORE={size:4,secs:120,bonus:true,tl:1,min:3,secret:true,sp:30};
-const DAILY={size:4,secs:120,bonus:'long',tl:1,min:3,secret:true,sp:30},DAILYL=rules({ladder:true,size:4,match:'open'}),daySeed=d=>'daily-'+d;
+const CLASSIC='2027-01-01',RULES=3,isNew=d=>/^\d/.test(d)&&d>=CLASSIC,BEFORE={size:4,secs:120,bonus:true,tl:1,min:3,secret:true,sp:30};
+const DAILY={size:4,secs:90,bonus:'long',tl:1,min:3,secret:true,sp:30},DAILYL=rules({ladder:true,size:4,match:'open'}),daySeed=d=>'daily-'+d;
 const DAILIES={'':{name:'Daily puzzle',it:'puzzle',cfg:DAILY},L:{name:'Daily ladder',it:'ladder',cfg:DAILYL,of:RUNGS,tease:'Climb from 3 letters to 7'},R:{name:'Saturday challenge',it:'challenge',cfg:rules({ladder:'run',match:'open'}),of:RUNSTEPS,tease:'Today only: climb three boards, up to 9 letters'},S:{name:'Daily survival',it:'survival',cfg:rules({ladder:'sudden',size:4,match:'open'}),tease:'Last as long as you can'}};
 /* the kinds players can see; survival ('S') is built but waits for a later release */
 const KINDS=['','L','R'],EVENT=6,isEvent=d=>new Date(d+'T12:00').getDay()===EVENT, /* EVENT: day of the week, 0 is Sunday */
@@ -451,14 +451,14 @@ function settle(){const late=store.get('late',{});for(const u of[...KINDS.map(k=
   const all=store.get('mydays',{});for(const d in all)if(dateOf(d)<dayBack(14)){delete all[d].w;delete all[d].t}all[u.day]??={w:u.words,t:u.t,p:r.pts,...(r.ms?{m:r.ms}:{}),...(u.late?{late:1}:{}),...stamp(u.day,u.r||0)};store.set('mydays',all);
   if(u.late){delete late[u.day];store.set('late',late);continue}
   store.set('dayrun'+k,null);store.set('daily'+k,{day:u.day,cfg:c,words:u.words,t:u.t,pts:r.pts});if(WEB&&(!isNew(u.day)||u.r===RULES))DAY.post(u.day,{n:u.name,l:u.words.join(' '),t:u.end,...stamp(u.day),...(r.ms?{m:r.ms}:{}),...(isSud(c)?{x:u.t}:{})})}}
-function dailyPlay(day=G?.day||(G?.kind||'')+today()){const k=kindOf(day);let u=runOf(day);if(!u&&dayDone(day))return results();if(!u)u={day,t0:Date.now()+3000,end:Date.now()+3000+DAILY.secs*1000,words:[],t:[],name:store.get('me','')||'Player',...(dateOf(day)===today()?{}:{late:1}),...stamp(day)};
+function dailyPlay(day=G?.day||(G?.kind||'')+today()){const k=kindOf(day);let u=runOf(day);if(!u&&dayDone(day))return results();if(!u)u={day,t0:Date.now()+3000,end:Date.now()+3000+cfgFor(day).secs*1000,words:[],t:[],name:store.get('me','')||'Player',...(dateOf(day)===today()?{}:{late:1}),...stamp(day)};
  const put=()=>{if(u.late)store.set('late',{...store.get('late',{}),[day]:u});else store.set('dayrun'+k,u)};
  const c=cfgFor(day,u.r||0),b=board(daySeed(day),c),save=()=>{if(b.run&&!stopped){const{s}=legAt(b.run,u.words.length);u.end=u.t0+BREAK*s+LEG*(s+1)}if(isSud(c)&&!stopped)u.end=u.t0+lasted(b,u.words,u.t).secs*1000;put()},done=()=>{tally('end');stopped=true;u.end=Math.min(u.end,Date.now());save();settle();results()};let stopped=false;save(); /* in a run each finished board moves the end, in survival each word */
  G={mode:'daily',kind:k,day,late:!!u.late,cfg:c,seed:daySeed(day),players:[{id:'me',name:'You',words:u.words,t:u.t,tot:0}],round:1,turn:0};if(k&&u.words.length===DAILIES[k].of)return done();
  {const m=u.late?'late':k==='L'?'dayl':k==='R'?'sat':'day';if(k!=='S')tally('begin',day,m,'s|'+m)}
  play({b,secs:c.secs,sudden:isSud(c),end:b.run?u.t0+LEG:isSud(c)?u.t0+SUD0*1000:u.end,words:u.words,label:DAILIES[k].name,leave:home,...(k?{times:u.t,onFind(){u.t.push(sinceStart())}}:{}),onCount:save,done})}
-const DAYTEXT={'':d=>`One try, ${DAILY.secs} seconds, and the same board for everyone today. ${isNew(d)?'The 5th letter of a word counts double, and 6 letters or more double the whole word. ':''}Find the secret word from its clue for ${DAILY.sp} extra points.`,
- L:()=>`One try, and the same ladder for everyone today. Find five secret words from their clues, from 3 letters up to 7, in ${DAILY.secs} seconds. The fastest to the top wins. If you go 30 seconds without a word, its first letter lights up. On Saturdays the Saturday challenge takes its place: three boards, up to 9 letters.`,
+const DAYTEXT={'':d=>`One try, ${cfgFor(d).secs} seconds, and the same board for everyone today. ${isNew(d)?'The 5th letter of a word counts double, and 6 letters or more double the whole word. ':''}Find the secret word from its clue for ${DAILY.sp} extra points.`,
+ L:()=>`One try, and the same ladder for everyone today. Find five secret words from their clues, from 3 letters up to 7, in ${DAILYL.secs} seconds. The fastest to the top wins. If you go 30 seconds without a word, its first letter lights up. On Saturdays the Saturday challenge takes its place: three boards, up to 9 letters.`,
  R:()=>'One try, and the same three ladders for everyone today: 3 to 7 letters on 4 × 4, 3 to 8 on 5 × 5, then 3 to 9 on 6 × 6. You start with 2 minutes, and finishing a board adds 2 more. The fastest to the top wins, or whoever gets furthest. If you go 30 seconds without a word, its first letter lights up.',
  S:()=>`One try, and the same board for everyone today. ${SUDDEN.replace('The last one still going wins.','Whoever lasts longest wins.')}`};
 function dailyPage(day){settle();const k=kindOf(day),run=runOf(day),done=dayDone(day),late=!done&&dateOf(day)!==today()&&(!run||run.late),off=k==='R'&&!run&&!done&&!isEvent(dateOf(day)),named=WEB&&!run&&!off&&!done&&!late,rv=rival(daySeed(day));G=null;
@@ -614,7 +614,7 @@ function drawResults(o){if(o.b.ladder)return ladderResults(o);const{b,rows,tot,m
  ${list.map(r=>`<div class="${multi?'rank':''}">${multi?`<div class="hd"><span>${esc(r.name)}</span>${sud?`<b>${fmt(r.pts)}</b>`:`<span class="soft">+${r.pts}</span><b>${tot[r.id]||0}</b>`}</div>`:''}${r.ws.length?`<ul class="chips">${r.ws.map(chip).join('')}</ul>`:'<p class="soft">No words this round.</p>'}${r.extra.map(([t,n])=>`<p class="extra">${t}: +${n}</p>`).join('')}</div>`).join('')}
  ${multi&&!sud?(o.left||[]).map(r=>`<div class="rank"><div class="hd"><span>${esc(r.name)}</span><b>${+tot[r.id]||0}</b></div><p class="soft">Left the game.</p></div>`).join(''):''}
  ${rows.some(r=>r.ws.some(x=>x.half&&!x.dup))?'<p class="soft">Words marked “half” were already scored by that player in an earlier round.</p>':''}${o.win?'':`<div class="wrap">${actions}${shareBtn(o)}</div>`}</div>
- <div>${tiles(b)}<p class="def" id="def" aria-live="polite"><span class="soft">Tap any word to see it on the board and what it means.</span></p><h3>Best words nobody found</h3><ul class="chips">${miss.map(([w,v])=>chip({w,pts:sud?adds(w):v.pts})).join('')}</ul></div></div>`);
+ <div>${tiles(b,sud)}<p class="def" id="def" aria-live="polite"><span class="soft">Tap any word to see it on the board and what it means.</span></p><h3>Best words nobody found</h3><ul class="chips">${miss.map(([w,v])=>chip({w,pts:sud?adds(w):v.pts})).join('')}</ul></div></div>`);
  wireWords(b,back);wireShare(o)}
 
 /* ---------- the round itself ---------- */
@@ -633,7 +633,7 @@ const addCount=()=>{const tray=$('.tray');tray.insertAdjacentHTML('beforeend','<
 /* sudden: the clock is as long as this player's words have made it */
 function stretch(){const from=P.end-P.secs*1000;P.secs=lasted(P.b,P.words,P.times).secs;P.end=from+P.secs*1000}
 function play(o){P={...o,path:[],lost:new Set(),over:false,lastTick:0,base:0};if(o.sudden)stretch();if(o.b.run){P.run=o.b.run;P.t0=o.end-LEG;setLeg()}
- if(!fitW)fit();show('play',top(esc(o.label))+`<div class="play${o.b.secret||o.b.ladder?' c':''}"><div class="hud"><div><span>Time</span><b id="time"></b></div><div><span id="wc"></span><b id="pts"></b></div></div><div class="bar"><i></i></div>${o.b.ladder?'<p class="clue" id="clue"></p>':''}${o.b.secret?`<p class="clue" id="clue"></p>`:''}<div class="cur" id="cur"></div>${tiles(P.b)}<div class="acts"><button class="btn" id="clr">Clear</button><button class="btn hot" id="ok">Enter word</button></div><ul class="chips" id="others"></ul><ul class="chips" id="found"></ul><div id="taken"></div></div>`);
+ if(!fitW)fit();show('play',top(esc(o.label))+`<div class="play${o.b.secret||o.b.ladder?' c':''}"><div class="hud"><div><span>Time</span><b id="time"></b></div><div><span id="wc"></span><b id="pts"></b></div></div><div class="bar"><i></i></div>${o.b.ladder?'<p class="clue" id="clue"></p>':''}${o.b.secret?`<p class="clue" id="clue"></p>`:''}<div class="cur" id="cur"></div>${tiles(P.b,o.sudden)}<div class="acts"><button class="btn" id="clr">Clear</button><button class="btn hot" id="ok">Enter word</button></div><ul class="chips" id="others"></ul><ul class="chips" id="found"></ul><div id="taken"></div></div>`);
  wireTop(()=>{tally('mark');P=null;o.leave()});$('#ok').onclick=submit;$('#clr').onclick=()=>setPath([]);
  addCount();if(WEB)navigator.wakeLock?.request('screen').then(l=>{lock?.release();lock=l}).catch(()=>{});paint();hint();tick()}
 const clockZero=()=>P.run?P.t0+BREAK*P.s:P.end-P.secs*1000;

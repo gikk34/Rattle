@@ -13,7 +13,7 @@ const num = (x, lo, hi) => Number.isFinite(x) && x >= lo && x <= hi, isObj = o =
 /* dailies from before online saving have no words left on the phones, so for those days alone a bare score is accepted */
 const OLD_DAYS = '2027-01-07', FIRST_DAY = '2026-12-27';
 /* from this day the daily puzzle has new rules, and a result under them carries r: 2. One from a page opened before the change doesn't, and isn't kept */
-const CLASSIC = '2027-01-01', RULES = 2;
+const CLASSIC = '2027-01-01', RULES = 3;
 
 /* should b, just sent, replace the saved a? */
 const newer = {
