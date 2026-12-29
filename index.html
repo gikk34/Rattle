@@ -49,7 +49,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 .tray polyline{fill:none;stroke:var(--hot);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 @keyframes drop{from{transform:translateY(-30%) rotate(14deg);opacity:0}}
 .play{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.play .tray{width:min(100%,470px,max(270px,calc(100dvh - 330px)))}
+.play .tray{width:min(100%,470px,max(270px,calc(var(--h,100dvh) - 330px)))}
 .hud{display:flex;align-items:end;justify-content:space-between;gap:10px}
 .hud b{font-size:34px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.hud div{display:grid;gap:2px;font-size:14px}.hud div:last-child{text-align:right}
 .bar{height:10px;border-radius:9px;background:var(--well);overflow:hidden}.bar i{display:block;height:100%;background:var(--good);border-radius:9px}.low .bar i{background:var(--hot)}
@@ -535,6 +535,10 @@ function drawResults(o){if(o.b.ladder)return ladderResults(o);const{b,rows,tot,m
  wireWords(b,back);wireShare(o)}
 
 /* ---------- the round itself ---------- */
+/* The board is sized from the height the page had when it opened, not the live one: phone browsers change that as their bars slide away, and the board moved with it. */
+let fitW=0;
+function fit(){if(innerHeight<300)return;fitW=innerWidth;document.documentElement.style.setProperty('--h',innerHeight+'px')}
+addEventListener('resize',()=>{if(innerWidth!==fitW||matchMedia('(pointer:fine)').matches)fit()});
 let P=null,lock=null;
 /* run: put the player on the board their finds so far have reached */
 function setLeg(){const{s,base}=legAt(P.run,P.words.length),from=P.t0+BREAK*s,start=from+(base?P.times[base-1]:0);P.s=s;P.base=base;P.b=P.run[s];P.end=from+LEG*(s+1);P.secs=(P.end-start)/1000;P.lit=undefined;P.lastTick=0}
@@ -543,7 +547,7 @@ const addCount=()=>{const tray=$('.tray');tray.insertAdjacentHTML('beforeend','<
 /* sudden: the clock is as long as this player's words have made it */
 function stretch(){const from=P.end-P.secs*1000;P.secs=lasted(P.b,P.words,P.times).secs;P.end=from+P.secs*1000}
 function play(o){P={...o,path:[],lost:new Set(),over:false,lastTick:0,base:0};if(o.sudden)stretch();if(o.b.run){P.run=o.b.run;P.t0=o.end-LEG;setLeg()}
- show('play',top(esc(o.label))+`<div class="play${o.b.secret||o.b.ladder?' c':''}"><div class="hud"><div><span>Time</span><b id="time"></b></div><div><span id="wc"></span><b id="pts"></b></div></div><div class="bar"><i></i></div>${o.b.ladder?'<p class="clue" id="clue"></p>':''}${o.b.secret?`<p class="clue" id="clue"><b>Secret word, ${o.b.secret.length} letters, +${o.b.sp}:</b> ${esc(CLUES[o.b.secret])}</p>`:''}<div class="cur" id="cur"></div>${tiles(P.b)}<div class="acts"><button class="btn" id="clr">Clear</button><button class="btn hot" id="ok">Enter word</button></div><ul class="chips" id="others"></ul><ul class="chips" id="found"></ul><div id="taken"></div></div>`);
+ if(!fitW)fit();show('play',top(esc(o.label))+`<div class="play${o.b.secret||o.b.ladder?' c':''}"><div class="hud"><div><span>Time</span><b id="time"></b></div><div><span id="wc"></span><b id="pts"></b></div></div><div class="bar"><i></i></div>${o.b.ladder?'<p class="clue" id="clue"></p>':''}${o.b.secret?`<p class="clue" id="clue"><b>Secret word, ${o.b.secret.length} letters, +${o.b.sp}:</b> ${esc(CLUES[o.b.secret])}</p>`:''}<div class="cur" id="cur"></div>${tiles(P.b)}<div class="acts"><button class="btn" id="clr">Clear</button><button class="btn hot" id="ok">Enter word</button></div><ul class="chips" id="others"></ul><ul class="chips" id="found"></ul><div id="taken"></div></div>`);
  wireTop(()=>{P=null;o.leave()});$('#ok').onclick=submit;$('#clr').onclick=()=>setPath([]);
  addCount();if(WEB)navigator.wakeLock?.request('screen').then(l=>{lock?.release();lock=l}).catch(()=>{});paint();hint();tick()}
 const clockZero=()=>P.run?P.t0+BREAK*P.s:P.end-P.secs*1000;
@@ -663,7 +667,7 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
  keepUsed(h,words){const by=this.used(h);if(JSON.stringify(by[h.seed])!==JSON.stringify(words))store.set('used',{id:myId,g:h.g,by:{...by,[h.seed]:words}})},
  repeats(h){return h.cfg.rep?[...new Set(Object.entries(this.used(h)).flatMap(([s,l])=>s===h.seed?[]:l))]:[]},
  finds(){return{s:this.seed,l:this.words.join(' '),t:this.times,...(this.half.length?{r:flags(this.words,this.half)}:{})}},
- resolve(){const h=this.h;if(!h?.cfg.steal||!P||screen!=='play')return;const b=board(h.seed,h.cfg),ls=this.peers().map(p=>p.me?{id:p.id,name:p.name,words:this.words,t:this.times}:this.list(p,h.seed));this.own=firstFinder(ls);
+ resolve(){const h=this.h;if(!h?.cfg.steal||!P||screen!=='play')return;const b=board(h.seed,h.cfg),ls=this.peers().map(p=>p.me?{id:p.id,name:p.name,words:this.words,t:this.times}:this.list(p,h.seed));ls.push(...this.gone(ls,h.seed));this.own=firstFinder(ls);
   const gone=this.words.filter(w=>this.own[w]&&this.own[w].id!==myId),fresh=gone.filter(w=>!P.lost.has(w)),who=id=>ls.find(l=>l.id===id)?.name||'Someone';P.lost=new Set(gone);
   if(fresh.length){paint();if(!P.path.length&&!P.typed){const c=$('#cur');c.className='cur';c.innerHTML=`${esc(fresh[0].toUpperCase())} <small>${esc(who(this.own[fresh[0]].id))} got it first</small>`}snd.bad()}
   $('#others').innerHTML=ls.filter(l=>l.id!==myId).map(l=>`<li class="chip">${esc(l.name)}<b>${l.words.filter(w=>b.all.has(w)&&this.own[w].id===l.id).reduce((s,w)=>s+(l.half?.includes(w)?halve(b.all.get(w).pts):b.all.get(w).pts)+(w===b.secret?b.sp:0),0)}</b></li>`).join('');
@@ -677,16 +681,17 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
  swap(){for(const p of this.peers()){if(p.me||p.name==='Player'||this.met.has(p.peer))continue;this.met.add(p.peer);const mine=LB.shared(p.name);for(let i=0;i<mine.length;i+=40)this.R.send({lb:Object.fromEntries(mine.slice(i,i+40).map(([k,{u,...v}])=>[k,v]))})}},
  async open(code,make){const room=WEB?RattleNet:await Promise.race([window.claude?.use?window.claude.use('room'):null,new Promise(r=>setTimeout(r,12000,null))]);if(!room)throw{code:'off'};
   this.leave();const R=await room.join('rattle2-'+code.toLowerCase());this.R=R;this.code=code;this.since=Date.now();this.words=[];
-  await R.presence({id:myId,name:store.get('me','')||'Player'});
+  const nm=store.get('me','')||'Player',seat=store.get('seat',null);if(seat&&seat.code===code&&seat.name===nm&&Date.now()-seat.at<432e5)myId=seat.id; /* back in the same party, maybe in a new tab: still the same player */
+  store.set('seat',{code,name:nm,id:myId,at:Date.now()});await R.presence({id:myId,name:nm});
   if(WEB){R.onData(d=>{if(d&&d.lb)LB.merge(d.lb)});this.met=new Set();try{history.replaceState(null,'','#'+code)}catch{}}
   this.off=R.onPeers(()=>this.update(),()=>{if(this.R===R){this.R=null;liveHome('You were disconnected from the party.')}});
   if(make)this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});this.update()},
- update(){if(!this.R)return;if(WEB)this.swap();const hp=this.hostPeer();this.topped();
-  if(!hp){if(!this.h&&Date.now()-this.since<5000)return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host, or close and reopen Rattle on both phones.')}return}
+ update(){if(!this.R)return;if(WEB)this.swap();const hp=this.hostPeer();this.note(hp?.h);this.topped();
+  if(!hp){if(!this.h&&Date.now()-this.since<(this.peers().length>1?15000:5000))return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host, or close and reopen Rattle on both phones.')}return}
   this.lost=0;const me=this.peers().find(p=>p.me);if(!hp.me&&me?.h)this.R.presence({h:null}).catch(()=>{});
   const h=hp.h;this.h=h;const now=Date.now();
-  if(h.phase==='play'){if(this.seed!==h.seed){this.seed=h.seed;this.words=[];this.times=[];this.own={};this.half=this.repeats(h);this.sig='';this.end=now+h.left;const self=this,run=isRun(h.cfg),sud=isSud(h.cfg),own=run||sud,timed=h.cfg.steal||h.cfg.ladder,was=own&&store.get('liverun',null);if(was&&was.id===myId&&was.s===h.seed){this.words=was.w;this.times=was.t}
-    play({b:board(h.seed,h.cfg),secs:h.cfg.secs,sudden:sud,end:run?this.end-span(h.cfg)+LEG:sud?this.end-span(h.cfg)+SUD0*1000:this.end,words:this.words,half:this.half,label:'Round '+h.round,leave:home,onCount(n){self.R?.presence({c:{s:h.seed,n},...(timed?{f:self.finds()}:{})}).catch(()=>{})},
+  if(h.phase==='play'){if(this.seed!==h.seed){this.seed=h.seed;this.words=[];this.times=[];this.own={};this.half=this.repeats(h);this.sig='';this.end=now+h.left;const self=this,run=isRun(h.cfg),sud=isSud(h.cfg),own=run||sud,timed=h.cfg.steal||h.cfg.ladder,was=store.get('liverun',null);if(was&&was.id===myId&&was.s===h.seed){this.words=was.w;this.times=was.t}
+    play({b:board(h.seed,h.cfg),secs:h.cfg.secs,sudden:sud,end:run?this.end-span(h.cfg)+LEG:sud?this.end-span(h.cfg)+SUD0*1000:this.end,words:this.words,half:this.half,label:'Round '+h.round,leave:home,onCount(n){if(n)store.set('liverun',{id:myId,s:h.seed,w:self.words,t:self.times});const f=self.finds();self.R?.presence({c:{s:h.seed,n},...(timed||f.l.length<2400?{f}:{})}).catch(()=>{})},
      ...(h.cfg.ladder?{times:self.times,onFind(){self.times.push(sinceStart());if(own)store.set('liverun',{id:myId,s:h.seed,w:self.words,t:self.times});if(!sud&&self.words.length===board(h.seed,h.cfg).ladder.length)self.end=Date.now()+700}}:{}),
      ...(h.cfg.steal?{onFind(){self.times.push(Math.max(0,Date.now()-(P.end-P.secs*1000)))},takenBy(w){const o=self.own[w];return o&&o.id!==myId?self.peers().find(p=>p.id===o.id)?.name||'Someone':''}}:{}),
      done(){const all=board(h.seed,h.cfg).all;let l=self.words.map((w,i)=>[w,self.times[i]]);
@@ -697,6 +702,12 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
    if(ownPace(h.cfg)&&!P&&this.seed===h.seed)this.waiting();
    this.strip()}
   else if(h.phase==='lobby')lobby();else if(h.phase==='results'){liveResults();this.ready()}},
+ /* the last word list heard from each player this round, so someone who has dropped out still gets their points */
+ note(h){if(h?.phase!=='play')return;if(this.heard?.seed!==h.seed)this.heard={seed:h.seed,by:new Map()};const by=this.heard.by;
+  for(const p of this.peers()){if(p.w?.s!==h.seed&&p.f?.s!==h.seed)continue;const x=this.list(p,h.seed);if(p.w?.s===h.seed||x.words.length>=(by.get(p.id)?.words.length||0))by.set(p.id,x)}},
+ gone(ps,seed){return this.heard?.seed===seed?[...this.heard.by.values()].filter(x=>x.words.length&&!ps.some(p=>p.id===x.id)):[]},
+ /* h.late: the lists the host counted for players who weren't there at the end */
+ late(h){return Object.entries(h.late&&typeof h.late==='object'?h.late:{}).filter(([,x])=>typeof x?.l==='string').slice(0,12).map(([id,x])=>{const words=x.l.split(' ').filter(Boolean);return{id,name:String(x.n).slice(0,14)||'Player',words,t:Array.isArray(x.t)?x.t:[],half:flagged(words,x.r)}})},
  /* run: is anyone still going? Someone who vanished mid-climb gets 15 seconds to come back, as after a reload */
  climbing(seed,now,others){if(now-this.since<8000)return true; /* just joined or reloaded: not everyone may have been heard from yet */
   if(this.up?.seed!==seed)this.up={seed,at:new Map()};const at=this.up.at;for(const p of this.peers())if(p.w?.s===seed)at.delete(p.id);else if(p.c?.s===seed)at.set(p.id,now);return[...at].some(([id,t])=>now-t<15000&&!(others&&id===myId))},
@@ -710,19 +721,22 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
  strip(){if(this.h?.cfg.steal)return this.resolve();const e=$('#others');if(isSud(this.h?.cfg)){this.last();if(e&&screen==='play'){const b=board(this.h.seed,this.h.cfg);e.innerHTML=this.peers().filter(p=>!p.me).map(p=>`<li class="chip${p.w?.s===this.seed?' out':''}">${esc(p.name)}${p.w?.s===this.seed?' <small>is out</small>':''}<b>${mins(this.time(b,p))}</b></li>`).join('')}return}
   if(e&&screen==='play')e.innerHTML=this.peers().filter(p=>!p.me).map(p=>`<li class="chip">${esc(p.name)}<b>${p.c?.s===this.seed?+p.c.n||0:0}${this.h?.cfg.ladder?' of '+board(this.h.seed,this.h.cfg).ladder.length:''}</b></li>`).join('')},
  start(){const h=this.h,again=h.phase==='lobby'||!!h.champ;const c=again?rules(cfg):h.cfg;
-  const seed=mkSeed();board(seed,c);this.pub({v:h.v,phase:'play',cfg:c,round:again?1:h.round+1,seed,g:again?seed:h.g,tot:again?{}:h.tot,wins:again?{}:h.wins||{},champ:null,left:3000+span(c)});this.update()},
+  const seed=mkSeed();board(seed,c);this.pub({v:h.v,phase:'play',cfg:c,round:again?1:h.round+1,seed,g:again?seed:h.g,tot:again?{}:h.tot,rn:again?{}:h.rn||{},wins:again?{}:h.wins||{},champ:null,left:3000+span(c)});this.update()},
  players(h){return this.peers().map(p=>{const words=p.w?.s===h.seed&&typeof p.w.l==='string'?p.w.l.split(' ').filter(Boolean):null;return{id:p.id,name:p.name,words,t:Array.isArray(p.w?.t)?p.w.t:[],half:words?flagged(words,p.w.r):[]}})},
- tickHost(){if(!this.R)return;const now=Date.now(),hp=this.hostPeer();
-  if(!hp){if(!this.h){this.update();return}this.lost||=now;if(now-this.lost>5000){const c=this.peers().sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me)this.take()}return}
+ /* woke: when this phone last came back from being asleep. What it remembers may be old, so it hears the others out before judging a round or taking over */
+ tickHost(){const now=Date.now();if(now-(this.ran||now)>3000)this.woke=now;this.ran=now;if(!this.R)return;const hp=this.hostPeer(),fresh=now-(this.woke||0)<15000;
+  if(!hp){if(!this.h){this.update();return}if(fresh)this.lost=0;else this.lost||=now;if(this.lost&&now-this.lost>5000){const c=this.peers().sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me||now-this.lost>8000)this.take()}return}
   const h=hp.h;
-  if(!hp.me){if(h.phase==='play'&&this.end&&now>this.end+10000){const c=this.peers().filter(p=>p.id!==hp.id&&p.w?.s===h.seed).sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me)this.take()}return}
-  if(h.phase!=='play'||this.seed!==h.seed)return;if(ownPace(h.cfg))this.climbing(h.seed,now);const allIn=ownPace(h.cfg)&&!P&&!this.climbing(h.seed,now),left=allIn?Math.min(-800,this.end-now):this.end-now;
+  if(!hp.me){if(!fresh&&h.phase==='play'&&this.end&&now>this.end+10000){const c=this.peers().filter(p=>p.id!==hp.id&&p.w?.s===h.seed).sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me)this.take()}return}
+  if(h.phase!=='play'||this.seed!==h.seed||now-(this.woke||0)<5000)return;if(ownPace(h.cfg))this.climbing(h.seed,now);const allIn=ownPace(h.cfg)&&!P&&!this.climbing(h.seed,now),left=allIn?Math.min(-800,this.end-now):this.end-now;
   if(left>0){if(now-this.sent>3000)this.pub({...h,left})}
-  else{const ps=this.players(h),wait=this.peers().some((p,i)=>p.c?.s===h.seed&&!ps[i].words);if(!wait&&left<-700||left<-6000){const count=ps.filter(p=>p.words).length,rows=judge(board(h.seed,h.cfg),ps.map(p=>({...p,words:p.words||[]})),{...h.cfg,count}),tot={...h.tot},rn={...(h.round>1?h.rn:{})},wins=addWin(h.wins,rows);rows.forEach(r=>{tot[r.id]=(tot[r.id]||0)+r.pts;rn[r.id]=r.name});const res={...h,phase:'results',count,tot,rn,wins,champ:matchWinner(h.cfg.match,wins,tot,h.round)};delete res.left;this.pub(res);this.update()}}},
+  else{const ps=this.players(h),wait=this.peers().some((p,i)=>p.c?.s===h.seed&&!ps[i].words);if(!wait&&left<-700||left<-6000){const late={},from=x=>{late[x.id]={n:x.name,l:x.words.join(' '),...(x.t.length?{t:x.t}:{}),...(x.half.length?{r:flags(x.words,x.half)}:{})};return x};
+   for(const[i,p]of ps.entries()){const x=!p.words&&this.heard?.seed===h.seed&&this.heard.by.get(p.id);if(x&&x.words.length)ps[i]=from(x)}ps.push(...this.gone(ps,h.seed).map(from));
+   const count=ps.filter(p=>p.words).length,rows=judge(board(h.seed,h.cfg),ps.map(p=>({...p,words:p.words||[]})),{...h.cfg,count}),tot={...h.tot},rn={...(h.round>1?h.rn:{})},wins=addWin(h.wins,rows);rows.forEach(r=>{tot[r.id]=(tot[r.id]||0)+r.pts;rn[r.id]=r.name});const res={...h,phase:'results',late,count,tot,rn,wins,champ:matchWinner(h.cfg.match,wins,tot,h.round)};delete res.left;this.pub(res);this.update()}}},
  /* between rounds: who has tapped Next round, and the countdown, which every phone runs from the first tap it hears of */
  ready(now=Date.now()){const h=this.h;if(h?.phase!=='results')return;const ps=this.peers(),on=ps.filter(p=>p.n===h.seed),me=on.some(p=>p.me);if(this.go?.seed!==h.seed)this.go={seed:h.seed,at:0};if(on.length)this.go.at||=now;
-  const left=this.go.at?this.go.at+READY-now:READY,all=on.length===ps.length;if(this.host()&&on.length+(this.go.at?1:0)&&(all||left<=0)){if(now-(this.go.sent||0)>3000){this.go.sent=now;this.start()}return}
-  if(this.go.at&&left<-4000&&!this.host()&&on.filter(p=>!p.h).sort((a,b)=>a.peer<b.peer?-1:1)[0]?.me)return this.take(); /* the host's phone is asleep */
+  const left=this.go.at?this.go.at+READY-now:READY,all=on.length===ps.length;if(this.host()&&on.length+(this.go.at?1:0)&&(all||left<=0)){if(now-(this.woke||0)<5000)return;if(now-(this.go.sent||0)>3000){this.go.sent=now;this.start()}return}
+  if(this.go.at&&left<-4000&&now-(this.woke||0)>15000&&!this.host()&&on.filter(p=>!p.h).sort((a,b)=>a.peer<b.peer?-1:1)[0]?.me)return this.take(); /* the host's phone is asleep */
   const e=$('#rdy'),b=$('#next');if(!e||!b)return;b.disabled=me;const names=l=>l.map(p=>p.me?'you':p.name).join(', '),off=ps.filter(p=>p.n!==h.seed);
   const t=this.go.at?`<b>Next ${h.champ&&h.cfg.match!=='b1'?'match':'round'} in ${Math.max(0,Math.ceil(left/1000))}</b><span>${me?off.length?'Waiting for '+esc(names(off)):'Everyone’s ready':esc(names(on))+(on.length>1?' are':' is')+' ready'}</span>${me?'':'<button class="btn hot" id="rgo">I’m ready</button>'}`:'';
   if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t;e.hidden=!t;if($('#rgo'))$('#rgo').onclick=()=>this.tap()}},
@@ -751,8 +765,8 @@ function winner(h,b,rows,who){if(rows.length<2)return'';const c=h.cfg,sud=isSud(
  else{const top=rows.filter(r=>val(r)===val(rows[0])),none=!sud&&!rows[0].pts,names=top.map(r=>name(r.id,r.name)).sort((x,y)=>(y==='You')-(x==='You'));if(ch)at='Winner';h2=none?'Nobody scored':top.length>1?'It’s a tie':names[0]==='You'?'You win':names[0]+' wins';sc=none?null:[amt(rows[0]),word(rows[0])+(top.length>1?', '+(names.length>2?names.slice(0,-1).join(', ')+' and '+names.at(-1):names.join(' and ')):'')];rest=none?[]:rows.filter(r=>!top.includes(r)).map(r=>[name(r.id,r.name),amt(r)])}
  const key=h.seed,go=LV.cheered!==key;LV.cheered=key;return`<div class="win${ch?' all':''}${go?' go':''}">${ch&&go?[...Array(12)].map((_,i)=>`<i class="fly" aria-hidden="true" style="left:${4+i*8}%;animation-delay:${i*7%12*35}ms"></i>`).join(''):''}<p class="at">${at}</p><h2>${esc(h2)}</h2>${sc?`<p class="sc"><b>${sc[0]}</b> ${esc(sc[1])}</p>`:''}${rest.length?`<ul>${rest.map(([n,x])=>`<li><span>${esc(n)}</span><b>${x}</b></li>`).join('')}</ul>`:''}</div>`}
 function liveResults(){const h=LV.h,host=LV.host();if(LV.seed!==h.seed){LV.seed=h.seed;LV.words=[]}
- const ps=LV.players(h).filter(p=>p.words||h.rn?.[p.id]).map(p=>({...p,words:p.words||[]}));const sig='R'+host+JSON.stringify([h.seed,h.tot,ps]);if(LV.sig===sig)return;LV.sig=sig;
- const b=board(h.seed,h.cfg),rows=judge(b,ps,{...h.cfg,count:h.count}),m=h.cfg.match,who=h.rn||{},own=LV.peers().find(p=>p.me)?.w?.s===h.seed&&rows.find(r=>r.id===myId); /* after a reload this phone's list is gone from the round, but not from its memory */
+ const late=LV.late(h),ps=[...LV.players(h).filter(p=>!late.some(x=>x.id===p.id)),...late].filter(p=>p.words||h.rn?.[p.id]).map(p=>({...p,words:p.words||[]}));const sig='R'+host+JSON.stringify([h.seed,h.tot,ps]);if(LV.sig===sig)return;LV.sig=sig;
+ const b=board(h.seed,h.cfg),rows=judge(b,ps,{...h.cfg,count:h.count}),m=h.cfg.match,who=h.rn||{},own=(late.some(x=>x.id===myId)||LV.peers().find(p=>p.me)?.w?.s===h.seed)&&rows.find(r=>r.id===myId); /* after a reload this phone's list is gone from the round, but not from its memory */
  if(h.cfg.rep&&own)LV.keepUsed(h,scored(own));if(rows.length>1&&rows.every(r=>r.name!=='Player'))LB.record(h.seed,h.cfg,rows,false);if(!rows.length)return draw('Waiting for the next round…');
  drawResults({b,rows,win:winner(h,b,rows,who),tot:h.tot,multi:true,mine:own||null,seed:h.seed,cfg:h.cfg,sudden:isSud(h.cfg),title:h.champ?champion(m,h.champ===myId?'You':who[h.champ]||'Someone who left'):sudTitle(h.cfg,rows)||'Round '+h.round,
   note:[h.champ?final(m,h.wins||{},h.tot,who,unit(h.cfg)):standing(m,h.wins||{},h.tot,h.round,who,unit(h.cfg))||wonLine(h.cfg,h.wins,who),!h.cfg.ladder&&LB.line()?'All time: '+LB.line()+'.':'',`The next ${h.champ&&m!=='b1'?'match':'round'} starts when everyone taps the button, or ${READY/1000} seconds after the first tap.`].filter(Boolean).join(' '),
@@ -897,7 +911,7 @@ function savePage(msg=''){show('save',top()+`<div class="col"><h2>My scores are 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>G&&['play','hand','results','ready'].includes(screen)?{G,screen,left:P?P.end-Date.now():0}:{});
 async function start(d){try{await loadWords()}catch(e){console.warn(e);app.innerHTML='<h1>Rattle</h1><p>The dictionary didn’t load. Check your connection.</p><button class="btn hot" id="again">Try again</button>';$('#again').onclick=()=>start(d);return}
- const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);settle();LB.connect();DAY.open();home();if(openLink())return;openMove();SV.sync();SV.days();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
+ const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);fit();settle();LB.connect();DAY.open();home();if(openLink())return;openMove();SV.sync();SV.days();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>
