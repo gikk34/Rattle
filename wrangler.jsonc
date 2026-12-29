@@ -6,6 +6,12 @@
   // server/index.js answers /api/ and keeps the scores. Everything else is a file from this folder.
   "main": "server/index.js",
   "assets": { "directory": "." },
+  // index.html sends www to the main address, so nobody ends up with two sets of scores.
+  "routes": [
+    { "pattern": "rattlegame.com", "custom_domain": true },
+    { "pattern": "www.rattlegame.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
   "durable_objects": { "bindings": [{ "name": "VAULT", "class_name": "Vault" }, { "name": "DAYS", "class_name": "Days" }] },
   // Never remove or rename these classes: a migration that deletes one deletes its scores.
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Vault", "Days"] }],
