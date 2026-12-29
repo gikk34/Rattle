@@ -295,24 +295,24 @@ function wireOpts(redraw){const tl=$('#tl');if(tl){tl.oninput=()=>{$('#tlt').inn
 const top=(t='')=>`<div class="top"><button class="btn" id="back">Leave</button><span class="sp"></span><span class="soft">${t}</span><button class="btn" id="mute" aria-pressed="${muted}">Sound ${muted?'off':'on'}</button></div>`;
 function wireTop(back){$('#back').onclick=back;$('#mute').onclick=e=>{muted=!muted;store.set('mute',muted);e.target.textContent='Sound '+(muted?'off':'on');e.target.setAttribute('aria-pressed',muted)}}
 let screen='';
-function show(name,html){screen=name;app.innerHTML=html;scrollTo(0,0)}
+function show(name,html){screen=name;if(name!=='home')BACK.stop();app.innerHTML=html;scrollTo(0,0)}
 const dayOf=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
 const today=()=>dayOf(new Date());
 
 /* ---------- home ---------- */
 const HOME={n:4,cells:[...'rkattlizofwesnhd'],bon:['','','2L','','','','','3L','2W','','','','','','','']};
 let G=null; /* current local game */
-function home(){G=null;LV.leave();
+function home(){G=null;BACK.left();LV.leave();
   show('home',`<div class="top"><span class="sp"></span><claude-people></claude-people><claude-share></claude-share></div>
  <div class="home"><div id="art">${tiles(HOME)}</div><div class="side"><h1>Rattle</h1><p>Swipe tiles to spell words. Every word scores its letter values, so a Z beats a long string of vowels.</p>
- <div class="modes">${WEB?'<button class="mode hot" id="live"><b>Play together</b><span>Each on your own phone, no sign-in</span></button>':'<button class="mode hot" id="duo"><b>Two phones</b><span>Same board on each phone, no sign-in</span></button>'}
+ <div class="modes">${WEB?'<button class="mode hot" id="rejoin" hidden><b>Rejoin your game</b><span></span></button><button class="mode hot" id="live"><b>Play together</b><span>Each on your own phone, no sign-in</span></button>':'<button class="mode hot" id="duo"><b>Two phones</b><span>Same board on each phone, no sign-in</span></button>'}
  <button class="mode" id="pass"><b>Pass the phone</b><span>One phone, 2 to 8 players, same board each</span></button>
  ${WEB?'':'<button class="mode" id="live"><b>Live party</b><span>Scores sync by themselves, everyone signs in to Claude</span></button>'}
  <div class="two">${onToday().map(k=>`<button class="mode${k==='R'?' event':''}" id="daily${k}"><b>${DAILIES[k].name}</b><span id="dayl${k}">${dayLine(k)}</span></button>`).join('')}</div>
  <button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
  <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button>${moveBtn()}${saveBtn()}</div>
  <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Turn on any mix of modes when you set up a game.</li><li>Bonus tiles: 2L and 3L, with a dark teal rim, multiply that letter by 2 or 3. 2W and 3W, with a purple rim, multiply the whole word. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Daily puzzle: one try at the same board as everyone else, new each day. Its secret word is worth ${DAILY.sp} points.</li><li>Daily ladder: one try at the same Secret word ladder as everyone else, new each day. The fastest to finish wins.</li><li>Saturday challenge: every Saturday the daily ladder is a full Ladder run, three ladders on bigger and bigger boards. Everyone gets the same one, and one try.</li>${KINDS.includes('S')?'<li>Daily survival: one try at the same Survival board as everyone else, new each day. Whoever lasts longest wins.</li>':''}<li>Secret word ladder: a separate game you pick in the settings. ${LADDER}</li><li>Ladder run: also under Game in the settings. ${RUN}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
- trace($('.tray'),[5,2,7,11]);wireMove();wireSave();
+ trace($('.tray'),[5,2,7,11]);wireMove();wireSave();BACK.look();
  $('#live').onclick=()=>liveHome();if($('#duo'))$('#duo').onclick=()=>duoSetup();$('#board').onclick=()=>{LB.type=LB.size=null;boardPage()};$('#pass').onclick=passSetup;$('#solo').onclick=()=>soloSetup();
  for(const k of onToday())$('#daily'+k).onclick=()=>{settle();dayDone(k+today())?results():dailyPage(k+today())}}
 
@@ -763,6 +763,21 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
   if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t;e.hidden=!t;if($('#rgo'))$('#rgo').onclick=()=>this.tap()}},
  tap(){const h=this.h;if(h?.phase==='results')this.R?.presence({n:h.seed}).then(()=>this.ready()).catch(()=>{})},
  take(){const h=this.h;this.lost=0;const n={...h,v:h.v+1};if(h.phase==='play')n.left=Math.max(0,this.end-Date.now());this.pub(n);this.sig='';this.update()}};
+/* website only: the home screen's Rejoin your game button. The phone listens in on the party it was last in, without joining
+   it, so the button is there only while someone else is still in that party and its match isn't over */
+const BACK={R:null,code:'',run:0,on:false,who:[],
+ seat(){const s=store.get('seat',null);return WEB&&s&&/^[A-Z]{4}$/.test(s.code)&&s.name&&s.name===store.get('me','')&&Date.now()-s.at<432e5?s:null},
+ /* called just before leaving: what this phone knows already, so the button is there at once */
+ left(){if(!LV.R)return;this.stop();const ps=LV.peers().filter(p=>!p.me);this.who=ps.map(p=>p.name);this.on=!!ps.length&&!!LV.h&&!LV.h.champ},
+ stop(){this.run++;this.code='';this.on=false;this.R?.leave().catch(()=>{});this.R=null},
+ paint(){const e=$('#rejoin');if(screen!=='home'||!e)return;const s=this.seat(),on=this.on&&!!s;e.hidden=!on;$('#live').classList.toggle('hot',!on);if(!on)return;
+  const w=this.who;e.lastElementChild.textContent=`Party ${s.code}${w.length?', with '+(w.length>3?w.slice(0,2).join(', ')+` and ${w.length-2} others`:w.length>1?w.slice(0,-1).join(', ')+' and '+w.at(-1):w[0]):''}`;e.onclick=()=>liveHome('',s.code)},
+ look(){this.paint();const s=this.seat();if(!s||this.code===s.code)return;const on=this.on;this.stop();this.on=on;this.code=s.code;const run=this.run;
+  setTimeout(async()=>{if(run!==this.run)return;let R;try{R=await RattleNet.join('rattle2-'+s.code.toLowerCase())}catch{if(run===this.run)this.code='';return}
+   if(run!==this.run)return R.leave().catch(()=>{});this.R=R;let sure=false;
+   const see=()=>{if(run!==this.run)return;const ps=R.peers().map(p=>p.presence).filter(q=>typeof q.id==='string'&&typeof q.name==='string'&&q.id!==s.id),h=ps.map(q=>q.h).filter(h=>h&&typeof h==='object'&&h.cfg).sort((a,b)=>b.v-a.v)[0];
+    if(ps.length){sure=true;this.who=[...new Set(ps.map(q=>q.name.slice(0,14)||'Player'))];if(h)this.on=!h.champ}else if(sure)this.on=false;this.paint()};
+   R.onPeers(see);setTimeout(()=>{sure=true;see()},8000)},0)}};
 setInterval(()=>{LV.tickHost();LV.last();if(LV.R)LV.ready()},500);
 function draw(t){if(LV.sig===t)return;LV.sig=t;show('wait',top()+`<div class="col"><h2>${esc(t)}</h2></div>`);wireTop(home)}
 function liveHome(msg='',code=''){show('live',top()+`<div class="col"><h2>${WEB?'Play together':'Live party'}</h2><div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"></div>
