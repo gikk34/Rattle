@@ -89,8 +89,8 @@
      The key is in this file, so treat everything here as public. */
   async function store(days, heard, known) {
     const enc = new TextEncoder(), dec = new TextDecoder(), 
-      /* v2 since the letters changed, so a page from before can't add a score from a different board */
-      root = d => 'rattle-words/' + (d.replace('L', '') < '2026-12-29' ? 'daily-v1/' : 'daily-v2/');
+      /* v2 since the letters changed and v3 since the daily puzzle became Classic, so a page from before can't add a score from a different board */
+      root = d => 'rattle-words/' + (/^\d/.test(d) && d >= '2027-01-01' ? 'daily-v3/' : d.replace('L', '') < '2026-12-29' ? 'daily-v1/' : 'daily-v2/');
     const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('key daily')), 'AES-GCM', false, ['encrypt', 'decrypt']);
     async function seal(d, id, e) {
       const iv = crypto.getRandomValues(new Uint8Array(12));

@@ -12,6 +12,8 @@ const KEY = /^(b:best[A-Za-z0-9]{0,24}|r:[A-Z0-9-]{5,24}|d:[LRS]?\d{4}-\d\d-\d\d
 const num = (x, lo, hi) => Number.isFinite(x) && x >= lo && x <= hi, isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 /* dailies from before online saving have no words left on the phones, so for those days alone a bare score is accepted */
 const OLD_DAYS = '2027-01-07', FIRST_DAY = '2026-12-27';
+/* from this day the daily puzzle has new rules, and a result under them carries r: 2. One from a page opened before the change doesn't, and isn't kept */
+const CLASSIC = '2027-01-01', RULES = 2;
 
 /* should b, just sent, replace the saved a? */
 const newer = {
@@ -122,9 +124,11 @@ function dayEntry(x) {
   const [day, id, e] = x, date = DAY.exec(day)?.[1], now = Date.now();
   if (!date || !ID.test(id) || !isObj(e) || typeof e.n !== 'string' || !e.n.trim() || !num(e.t, 1, now + 864e5) || !num(e.p, 0, 20000) || !num(e.c, 0, 1000)) return null;
   if (date < FIRST_DAY || date > new Date(now + 864e5).toISOString().slice(0, 10)) return null;
+  const ruled = day === date && date >= CLASSIC;
+  if (ruled && e.r !== RULES) return null;
   const words = typeof e.l === 'string' && e.l.length <= 3000 && /^[a-z ]*$/.test(e.l);
   if (words ? date < new Date(now - 24 * 864e5).toISOString().slice(0, 10) : date >= OLD_DAYS) return null;
-  return [day, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, c: e.c, s: !!e.s, ...(num(e.m, 1, 9e6) ? { m: e.m } : {}), ...(words ? { l: e.l } : {}),
+  return [day, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, c: e.c, s: !!e.s, ...(num(e.m, 1, 9e6) ? { m: e.m } : {}), ...(words ? { l: e.l } : {}), ...(ruled ? { r: RULES } : {}),
     ...(words && Array.isArray(e.x) && e.x.length < 500 && e.x.every(y => num(y, 0, 9e6)) ? { x: e.x } : {}) }];
 }
 
