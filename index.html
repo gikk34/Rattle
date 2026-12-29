@@ -160,12 +160,15 @@ const RUNGS=5,CLUE3=Object.fromEntries('ace:the highest card in many games|act:o
 const LADDER='Find five secret words from their clues, one at a time, from 3 letters up to 7. Nothing else counts. The first to find the 7-letter word wins, or whoever is furthest after 2 minutes. If you go 30 seconds without a word, its first letter lights up.';
 const STUCK=30000;
 /* Ladder run (c.ladder is 'run'): three ladders in a row on bigger boards. The clock starts at LEG and each finished
-   board adds LEG to what is left; it stands still for BREAK between boards. Find times are on that clock, so everything
+   board adds LEG to what is left, plus c.up seconds more for each size up (30; 0 or missing means the first clock, always 2 minutes); it stands still for BREAK between boards. Find times are on that clock, so everything
    about a run in progress follows from when it started and the find times. */
 const LEG=120000,BREAK=3000,LEGS=[[4,7],[5,8],[6,9]],RUNSTEPS=18,isRun=c=>c?.ladder==='run',stepsIn=t=>t==='run'?RUNSTEPS:RUNGS;
-const RUN='Three ladders in a row: 3 to 7 letters on 4 × 4, 3 to 8 on 5 × 5, then 3 to 9 on 6 × 6. You start with 2 minutes, and finishing a board adds 2 more. The first to find the 9-letter word wins, or whoever gets furthest. If you go 30 seconds without a word, its first letter lights up.';
+const FIRSTCLOCK='You start with 2 minutes, and finishing a board adds 2 more.',CLOCK='You start with 2 minutes. Finishing the first board adds 2:30, and the second adds 3:00.';
+const RUN='Three ladders in a row: 3 to 7 letters on 4 × 4, 3 to 8 on 5 × 5, then 3 to 9 on 6 × 6. '+CLOCK+' The first to find the 9-letter word wins, or whoever gets furthest. If you go 30 seconds without a word, its first letter lights up.';
 const rungs=c=>isRun(c)?RUNSTEPS:c.top?c.top-2:RUNGS;
-const span=c=>isSud(c)?SUDMAX*1000:isRun(c)?LEGS.length*LEG+(LEGS.length-1)*BREAK:c.secs*1000;
+/* when board s runs out, in ms on the run's clock */
+const legEnd=(up,s)=>{let t=0;for(let i=0;i<=s;i++)t+=LEG+i*1000*(up||0);return t};
+const span=c=>isSud(c)?SUDMAX*1000:isRun(c)?legEnd(c.up,LEGS.length-1)+(LEGS.length-1)*BREAK:c.secs*1000;
 const legAt=(run,n)=>{let s=0,base=0;while(s<run.length-1&&n>=base+run[s].ladder.length)base+=run[s++].ladder.length;return{s,base}};
 /* Survival (c.ladder is 'sudden', its first name): an ordinary board with no letter scores. The clock starts at SUD0 seconds and every
    word adds some, half as much once the round is SLOW seconds old, up to SUDMAX. A player's score is all the time they had,
@@ -184,7 +187,7 @@ const climbed=(n,ms,of=RUNGS)=>n===of?`Finished in ${clock(ms)}`:n?`Last word at
 /* Fresh words needs a running total: in a best of match, whoever is ahead in a round would hold words back for the next one */
 const repOn=c=>!!c.rep&&c.match?.[0]!=='b';
 /* a ladder ignores every other setting */
-const rules=c=>c.ladder?{...DEF,ladder:c.ladder,size:isRun(c)?0:c.size,match:c.match,secs:isSud(c)?SUD0:120,bonus:false,cancel:false,cancel3:false}:{...c,rep:repOn(c)};
+const rules=c=>c.ladder?{...DEF,ladder:c.ladder,size:isRun(c)?0:c.size,match:c.match,...(isRun(c)?{up:c.up??30}:{}),secs:isSud(c)?SUD0:120,bonus:false,cancel:false,cancel3:false}:{...c,rep:repOn(c)};
 let LIST7=null,CW=null;
 function ladderBoard(seed,n){const fix=FIXED[seed];if(fix){const b={n,cells:fix.cells.split(' '),bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};b.ladder=fix.ladder.split(' ');for(const w of b.ladder)b.all.set(w,best(b,w));return b}
  const r=rng('ladder,'+seed+','+n),one=a=>a[r()*a.length|0];
@@ -209,7 +212,7 @@ function legBoard(seed,n,top,used){const r=rng('run,'+seed+','+n),one=a=>a[r()*a
 /* words too grim or crude for a clue. Only the Saturday challenge and the bigger Thursday and Friday ladders leave them out so far: doing it everywhere would change boards, and phones on an older page would no longer match */
 const GRIM=new Set('abortion bastard breast corpse damn damned dead deadly death drug drugged drunk drunken drunkenly erotic execution goddam goddamn goddamned hell kill killer killing mate mistress murder murderer naked pussy rape slaughter slave slavery strangle suicide torture virgin whore'.split(' '));
 function runBoard(seed){const nice=seed.startsWith('daily-R')?GRIM:[],used=new Set(nice),run=[];let a,k='';do{a=ladderBoard('run'+seed+k,4);k+='+'}while(a.ladder.some(w=>used.has(w)));run.push(a);a.ladder.forEach(w=>used.add(w));for(const[n,top]of LEGS.slice(1)){const b=legBoard(seed,n,top,used);b.ladder.forEach(w=>used.add(w));run.push(b)}return{...a,run,ladder:run.flatMap(b=>b.ladder)}}
-const climb=(b,p)=>{let k=0,ms=0;const cap=b.run?LEG*LEGS.length:b.ms||LEG;p.words.forEach((w,i)=>{if(k<b.ladder.length&&w===b.ladder[k]){k++;ms=Math.max(1,Math.min(cap,+p.t?.[i]||cap))}});return{id:p.id,name:p.name,ws:b.ladder.slice(0,k).map(w=>({w,pts:1})),extra:[],pts:k,ms}};
+const climb=(b,p)=>{let k=0,ms=0;const cap=b.run?legEnd(b.up,LEGS.length-1):b.ms||LEG;p.words.forEach((w,i)=>{if(k<b.ladder.length&&w===b.ladder[k]){k++;ms=Math.max(1,Math.min(cap,+p.t?.[i]||cap))}});return{id:p.id,name:p.name,ws:b.ladder.slice(0,k).map(w=>({w,pts:1})),extra:[],pts:k,ms}};
 
 /* ---------- dictionary, boards, scoring ---------- */
 let WORDS=[],MASK,SET,CLUES={}; /* CLUES: common words with a definition that works as a clue */
@@ -224,7 +227,7 @@ function solve(b){let m=0;for(const c of b.cells)m|=maskOf(c);const out=new Map(
 const cache=new Map();
 /* words a good board should have, by size, and the share of them expected when only longer words count */
 const ENOUGH={4:90,5:220,6:380},SHARE={3:1,4:.75,5:.5};
-function board(seed,c){if(c.ladder&&!isSud(c)){const k=c.ladder+'ladder,'+seed+','+c.size+(c.top?','+c.top:'');if(!cache.has(k))cache.set(k,isRun(c)?runBoard(seed):c.top?{...legBoard(seed,c.size,c.top,new Set(GRIM)),ms:c.secs*1000}:ladderBoard(seed,c.size));return cache.get(k)}
+function board(seed,c){if(c.ladder&&!isSud(c)){const k=c.ladder+'ladder,'+seed+','+c.size+(c.top?','+c.top:'')+(c.up?',up'+c.up:'');if(!cache.has(k))cache.set(k,isRun(c)?{...runBoard(seed),up:c.up||0}:c.top?{...legBoard(seed,c.size,c.top,new Set(GRIM)),ms:c.secs*1000}:ladderBoard(seed,c.size));return cache.get(k)}
  const min=c.min||3,key=[seed,c.size,c.bonus,...(min>3?[min]:[]),...(c.secret?['secret']:[]),...(tilesOn(c)&&c.tl?['tl'+c.tl]:[])].join();if(cache.has(key))return cache.get(key);
  const r=rng(key),n=c.size,long=longOn(c),floor=Math.max(min,long?5:3);let keep=null,top=-1;const fix=FIXED[seed];if(fix){keep={n,cells:fix.cells.split(' '),bon:fix.bon.split(','),long,min,secret:fix.secret};keep.all=solve(keep)} /* long game: pick boards rich in words of 5+ letters */
  for(let k=0;!fix&&k<30;k++){const cells=letters(n,r),bon=Array(n*n).fill('');
@@ -314,7 +317,7 @@ const gameOf=(c,live)=>isSud(c)?'survival':c.ladder?'ladder':live&&c.steal?'stea
 /* the rules of the chosen game, a line each */
 const howTo=(c,live,multi,n)=>{const g=gameOf(c,live);
  if(g==='survival')return['You start with 20 seconds on the clock.','Every word adds more: 3 seconds for 3 letters, 4 for 4, 6 for 5, and 8 for 6 or more.','After 2 minutes, words add half as much.',(multi?'The last one still going wins. ':'Last as long as you can. ')+'Nobody can go past 5 minutes.'];
- if(isRun(c))return['A clue points to one hidden word. Find it to get the next clue.','Climb three boards, each bigger than the last: up to 7, 8, then 9 letters.','You start with 2 minutes, and finishing a board adds 2 more.',(multi?'The first to find the 9-letter word wins, or whoever gets furthest.':'Get as far as you can.'),'Stuck for 30 seconds? The first letter lights up.'];
+ if(isRun(c))return['A clue points to one hidden word. Find it to get the next clue.','Climb three boards, each bigger than the last: up to 7, 8, then 9 letters.',c.up===0?FIRSTCLOCK:CLOCK,(multi?'The first to find the 9-letter word wins, or whoever gets furthest.':'Get as far as you can.'),'Stuck for 30 seconds? The first letter lights up.'];
  if(g==='ladder')return['A clue points to one hidden word. Find it to get the next clue.','Climb from a 3-letter word up to 7 letters.',(multi?'The first to the top wins, or whoever is furthest after 2 minutes.':'You have 2 minutes to reach the top.'),'Stuck for 30 seconds? The first letter lights up.'];
  const l=['Swipe touching tiles to spell words. Add up the numbers on the tiles.'];
  if(g==='steal')l.push('The first to find a word keeps it. Nobody else can score it.','You see each other’s scores as you play.');
@@ -400,7 +403,9 @@ const DAILIES={'':{name:'Daily puzzle',it:'puzzle',cfg:DAILY},L:{name:'Daily lad
 /* the kinds players can see; survival ('S') is built but waits for a later release */
 const KINDS=['','L','R'],EVENT=6,isEvent=d=>new Date(d+'T12:00').getDay()===EVENT, /* EVENT: day of the week, 0 is Sunday */
  ladderOf=d=>isEvent(d)?'R':'L',onToday=()=>KINDS.filter(k=>!/[LR]/.test(k)||k===ladderOf(today()));
-const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='L'?ladderCfg(dateOf(d)):kindOf(d)?DAILIES[kindOf(d)].cfg:isNew(d)&&r===RULES?DAILY:BEFORE,stamp=(d,r=RULES)=>isNew(d)&&r===RULES?{r}:{};
+/* Saturday challenges before BUILD had 2 minutes for every board */
+const RUN1={...DAILIES.R.cfg,up:0};
+const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='R'&&dateOf(d)<BUILD?RUN1:kindOf(d)==='L'?ladderCfg(dateOf(d)):kindOf(d)?DAILIES[kindOf(d)].cfg:isNew(d)&&r===RULES?DAILY:BEFORE,stamp=(d,r=RULES)=>isNew(d)&&r===RULES?{r}:{};
 /* how many words that day's ladder has */
 const stepsOf=d=>kindOf(d)==='L'?rungs(cfgFor(d)):DAILIES[kindOf(d)].of;
 const niceDay=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -489,13 +494,13 @@ function settle(){const late=store.get('late',{});for(const u of[...KINDS.map(k=
   store.set('dayrun'+k,null);store.set('daily'+k,{day:u.day,cfg:c,words:u.words,t:u.t,pts:r.pts});if(WEB&&(!isNew(u.day)||u.r===RULES))DAY.post(u.day,{n:u.name,l:u.words.join(' '),t:u.end,...stamp(u.day),...(r.ms?{m:r.ms}:{}),...(isSud(c)?{x:u.t}:{})})}}
 function dailyPlay(day=G?.day||(G?.kind||'')+today()){const k=kindOf(day);let u=runOf(day);if(!u&&dayDone(day))return results();if(!u)u={day,t0:Date.now()+3000,end:Date.now()+3000+cfgFor(day).secs*1000,words:[],t:[],name:store.get('me','')||'Player',...(dateOf(day)===today()?{}:{late:1}),...stamp(day)};
  const put=()=>{if(u.late)store.set('late',{...store.get('late',{}),[day]:u});else store.set('dayrun'+k,u)};
- const c=cfgFor(day,u.r||0),b=board(daySeed(day),c),save=()=>{if(b.run&&!stopped){const{s}=legAt(b.run,u.words.length);u.end=u.t0+BREAK*s+LEG*(s+1)}if(isSud(c)&&!stopped)u.end=u.t0+lasted(b,u.words,u.t).secs*1000;put()},done=()=>{tally('end');stopped=true;u.end=Math.min(u.end,Date.now());save();settle();results()};let stopped=false;save(); /* in a run each finished board moves the end, in survival each word */
+ const c=cfgFor(day,u.r||0),b=board(daySeed(day),c),save=()=>{if(b.run&&!stopped){const{s}=legAt(b.run,u.words.length);u.end=u.t0+BREAK*s+legEnd(b.up,s)}if(isSud(c)&&!stopped)u.end=u.t0+lasted(b,u.words,u.t).secs*1000;put()},done=()=>{tally('end');stopped=true;u.end=Math.min(u.end,Date.now());save();settle();results()};let stopped=false;save(); /* in a run each finished board moves the end, in survival each word */
  G={mode:'daily',kind:k,day,late:!!u.late,cfg:c,seed:daySeed(day),players:[{id:'me',name:'You',words:u.words,t:u.t,tot:0}],round:1,turn:0};if(k&&k!=='S'&&u.words.length===stepsOf(day))return done();
  {const m=u.late?'late':k==='L'?'dayl':k==='R'?'sat':'day';if(k!=='S')tally('begin',day,m,'s|'+m)}
  play({b,secs:c.secs,sudden:isSud(c),end:b.run?u.t0+LEG:isSud(c)?u.t0+SUD0*1000:u.end,words:u.words,label:DAILIES[k].name,leave:home,...(k?{times:u.t,onFind(){u.t.push(sinceStart())}}:{}),onCount:save,done})}
 const DAYTEXT={'':d=>`One try, ${cfgFor(d).secs} seconds, and the same board for everyone today. ${isNew(d)?'The 5th letter of a word counts double, and 6 letters or more double the whole word. ':''}Find the secret word from its clue for ${DAILY.sp} extra points.`,
  L:d=>`One try, and the same ladder for everyone today. Find ${['five','six','seven'][stepsOf(d)-5]} secret words from their clues, from 3 letters up to ${cfgFor(d).top||7}, on a ${sq(cfgFor(d).size)} board in ${{120:'2 minutes',150:'2 and a half minutes',180:'3 minutes'}[cfgFor(d).secs]}. The fastest to the top wins, or whoever gets furthest. If you go 30 seconds without a word, its first letter lights up. ${dateOf(d)<BUILD?'On Saturdays the Saturday challenge takes its place: three boards, up to 9 letters.':'The ladder grows through the week: 5 × 5 on Thursday, 6 × 6 on Friday, then all three boards in the Saturday challenge.'}`,
- R:()=>'One try, and the same three ladders for everyone today: 3 to 7 letters on 4 × 4, 3 to 8 on 5 × 5, then 3 to 9 on 6 × 6. You start with 2 minutes, and finishing a board adds 2 more. The fastest to the top wins, or whoever gets furthest. If you go 30 seconds without a word, its first letter lights up.',
+ R:d=>'One try, and the same three ladders for everyone today: 3 to 7 letters on 4 × 4, 3 to 8 on 5 × 5, then 3 to 9 on 6 × 6. '+(cfgFor(d).up?CLOCK:FIRSTCLOCK)+' The fastest to the top wins, or whoever gets furthest. If you go 30 seconds without a word, its first letter lights up.',
  S:()=>`One try, and the same board for everyone today. ${SUDDEN.replace('The last one still going wins.','Whoever lasts longest wins.')}`};
 function dailyPage(day){settle();const k=kindOf(day),run=runOf(day),done=dayDone(day),late=!done&&dateOf(day)!==today()&&(!run||run.late),off=k==='R'&&!run&&!done&&!isEvent(dateOf(day)),named=WEB&&!run&&!off&&!done,rv=rival(daySeed(day));G=null;
  show('daily',top()+`<div class="col"><h2>${DAILIES[k].name}</h2>${rv&&!done?`<p class="clue"><b>To beat:</b> ${toBeat(rv,cfgFor(day))}.</p>`:''}${done?'':off?`<p>Every Saturday the daily ladder becomes a full Ladder run: three boards, from 3 letters up to 9, with one try each. The next one is ${niceDay(eventBack(-1))}.</p>`:`<p>${late?`<b>${niceDay(dateOf(day))}.</b> `:''}${late?DAYTEXT[k](day).replace('for everyone today','everyone had that day').replace(/ (On Saturdays|The ladder grows) .*/,''):DAYTEXT[k](day)}</p>${late?`<p class="soft">It adds to your ${k?'Ladder':'Rattle'} score and you can share it, but it stays off the daily leaderboard.</p>`:''}${run?'<p>Your clock is still running.</p>':''}
@@ -572,7 +577,7 @@ function duoResults(msg='',draft=''){const b=board(G.seed,G.cfg),rows=judge(b,G.
  if($('#next'))$('#next').onclick=()=>{G.known={...G.known,...Object.fromEntries(G.players.slice(1).map(p=>[p.id,p.name]))};G.base=duoTotals();G.wins=duoWins();G.round++;if(champ){G.base={};G.wins={};G.first=G.round}G.seed=G.code+'-'+G.round;G.players=[{id:'me',name:G.players[0].name,words:[],tot:0}];duoReady()}}
 
 /* ---------- local game flow ---------- */
-function begin(g){G={round:1,turn:0,...g};G.cfg={...rules(G.cfg),steal:false};G.players.forEach(p=>p.words=[]);G.mode==='pass'?handoff():playTurn()}
+function begin(g){G={round:1,turn:0,...g};G.cfg={...rules(g.rival?G.cfg:{...G.cfg,up:undefined}),steal:false};G.players.forEach(p=>p.words=[]);G.mode==='pass'?handoff():playTurn()}
 function handoff(){const p=G.players[G.turn];tally('mark',G.turn/G.players.length);show('hand',top('Round '+G.round)+`<div class="col"><p class="soft">Hand the phone to</p><h2>${esc(p.name)}</h2><p>Everyone gets the same board, so keep your words to yourself until the end.</p><button class="btn hot" id="go">I’m ${esc(p.name)}, start</button></div>`);wireTop(home);$('#go').onclick=playTurn}
 function playTurn(){if(G.mode==='daily')return dailyPlay();const p=G.players[G.turn];if(!p.words.length)p.t=[];if(!G.turn||G.mode==='solo'){const m=G.rival?'chal':G.mode;tally('begin',G.seed,m,G.rival?'cs':info(m,G.cfg,G.mode==='pass'?G.players.length:0))}play({...(G.cfg.ladder?{times:p.t,onFind(){p.t.push(sinceStart())}}:{}),sudden:isSud(G.cfg),b:board(G.seed,G.cfg),secs:G.cfg.secs,end:Date.now()+3000+G.cfg.secs*1000,words:p.words,half:G.cfg.rep?G.used?.[p.id]:null,label:G.mode==='pass'?p.name:G.mode==='duo'?`${G.code} · round ${G.round}`:'Solo',pausable:G.mode==='solo',leave:home,done(){if(G.mode==='pass'&&G.turn<G.players.length-1){G.turn++;handoff()}else{tally('end');finishLocal();results()}}})}
 /* G.used: the words each player scored in this game's earlier rounds */
@@ -605,11 +610,11 @@ const SITE=WEB?location.origin+location.pathname:'https://gikk34.github.io/Rattl
 const CHAL='2',LADS=[false,true,'run','sudden'];
 function linkFor({b,sudden,mine:r,seed,cfg:c}){const n=r.ws.length,ms=r.ms||0;if(G?.mode==='daily')return`${SITE}#play=${[CHAL,isNew(G.day)?'e':'d',G.day,r.pts,n,ms].join('.')}`;
  const p=b.ladder||sudden?r.pts:judge(b,[{id:'x',name:'x',words:r.ws.map(x=>x.w)}],{...c,rep:false,steal:false,bl:false,bm:false,cancel:false,cancel3:false,count:1})[0].pts;
- return`${SITE}#play=${[CHAL,seed,c.size||0,c.secs,tilesOn(c)+2*longOn(c)+4*!!c.secret,c.tl||1,c.min||3,LADS.indexOf(c.ladder||false),p,n,ms,+(p!==r.pts)].join('.')}`}
+ return`${SITE}#play=${[CHAL,seed,c.size||0,isRun(c)&&c.up?150:c.secs,tilesOn(c)+2*longOn(c)+4*!!c.secret,c.tl||1,c.min||3,LADS.indexOf(c.ladder||false),p,n,ms,+(p!==r.pts)].join('.')}`}
 function readLink(h){const m=String(h).match(/^#play=([\w.-]{5,120})$/);if(!m)return null;const f=m[1].split('.'),num=(x,lo,hi)=>/^\d{1,7}$/.test(x)&&+x>=lo&&+x<=hi,bad={bad:true};if(f[0]!==CHAL)return bad;
  if(f[1]==='d'||f[1]==='e'){const d=f[2]||'';if(f.length!==6||!/^[LR]?\d{4}-\d\d-\d\d$/.test(d)||isNaN(new Date(dateOf(d)+'T12:00'))||(f[1]==='e')!==isNew(d)||!f.slice(3).every(x=>num(x,0,9e6)))return bad;return{day:d,p:+f[3],n:+f[4],m:+f[5]}}
  const[,seed,size,secs,fl,tl,min,lad,p,n,ms,adj]=f;if(f.length!==12||!/^[A-Z0-9-]{5,24}$/.test(seed)||!num(secs,20,180)||!num(fl,0,7)||!num(tl,1,5)||!num(min,3,5)||!num(lad,0,3)||![p,n,ms].every(x=>num(x,0,9e6))||!num(adj,0,1)||!(lad==='2'?size==='0':/^[456]$/.test(size)))return bad;
- const c=rules({...DEF,size:+size,secs:+secs,bonus:fl&2?fl&1?'both':'long':!!(fl&1),secret:!!(fl&4),tl:+tl,min:+min,ladder:LADS[lad],match:'open'});return{seed,cfg:c,p:+p,n:+n,m:+ms,adj:+adj}}
+ const c=rules({...DEF,size:+size,secs:+secs,bonus:fl&2?fl&1?'both':'long':!!(fl&1),secret:!!(fl&4),tl:+tl,min:+min,ladder:LADS[lad],up:secs==='150'?30:0,match:'open'});return{seed,cfg:c,p:+p,n:+n,m:+ms,adj:+adj}}
 const rival=seed=>store.get('rivals',{})[seed]||null;
 function toBeat(v,c){return c.ladder&&!isSud(c)?v.p===rungs(c)?`finished in ${clock(v.m)}`:`${v.p} of ${rungs(c)} words${v.p?`, the last at ${clock(v.m)}`:''}`:isSud(c)?`${mins(v.p)} on the clock, with ${v.n} word${v.n===1?'':'s'}`:`${v.p} points, with ${v.n} word${v.n===1?'':'s'}`}
 function versus(r,v,c){const a=val(r),b=v.p-(v.m||0)/1e6,you={p:r.pts,n:r.ws.length,m:r.ms||0},f=v.first;return`<div class="clue vs"><h2>${a>b?'You beat it!':a<b?'Not this time':'It’s a tie'}</h2><p><b>You:</b> ${toBeat(you,c)}.</p><p><b>Them:</b> ${toBeat(v,c)}.</p>${v.adj?`<p class="soft">${ADJ}</p>`:''}${f&&(f.p!==r.pts||f.m!==(r.ms||0))?`<p class="soft">On your first try you got ${c.ladder&&!isSud(c)?f.p+' word'+(f.p===1?'':'s'):isSud(c)?mins(f.p):f.p+' points'}.</p>`:''}</div>`}
@@ -621,7 +626,7 @@ function challenge(v){const note=(h,t,label,go)=>{show('chal',top()+`<div class=
   if(d>today())return note('Not open yet',`This challenge is for ${niceDay(d)}, which hasn’t started where you are. Open the link again that day.`,`Play today’s ${DAILIES[now].it}`,()=>dailyPage(now+today()));
   if(d===today()&&(!k||k===ladderOf(d))||runOf(v.day)||lateDays(k).includes(v.day))return dailyPage(v.day);
   return note('This one has closed',`It was the ${DAILIES[k].name.replace('Daily','daily')} for ${niceDay(d)}, and each one stays open for ${LATE} days. They got ${toBeat(all[key],cfgFor(v.day))}.`,`Play today’s ${DAILIES[ladderOf(today())==='R'&&k?'R':now].it}`,()=>dailyPage((k?ladderOf(today()):'')+today()))}
- const c=v.cfg,f=all[key].first;show('chal',top()+`<div class="col"><h2>Can you beat this?</h2><p class="clue"><b>To beat:</b> ${toBeat(v,c)}.</p>${v.adj?`<p class="soft">${ADJ}</p>`:''}<p>${isRun(c)?`Same three boards. Ladder run: ${RUN}`:`Same board, ${sq(c.size)}${c.ladder?'':`, ${c.secs} seconds`}.${isSud(c)?' Survival: '+SUDDEN:c.ladder?' Secret word ladder: '+LADDER:(tilesOn(c)&&c.tl<2?' Bonus tiles.':'')+modeText(c)+(c.min>3?` Words need ${c.min} letters or more.`:'')}`}</p>${f?'<p class="soft">You’ve played this one before, so you know the board. Your first try still counts as the real one.</p>':''}<button class="btn hot" id="go">${f?'Play it again':'Start'}</button></div>`);
+ const c=v.cfg,f=all[key].first;show('chal',top()+`<div class="col"><h2>Can you beat this?</h2><p class="clue"><b>To beat:</b> ${toBeat(v,c)}.</p>${v.adj?`<p class="soft">${ADJ}</p>`:''}<p>${isRun(c)?`Same three boards. Ladder run: ${c.up?RUN:RUN.replace(CLOCK,FIRSTCLOCK)}`:`Same board, ${sq(c.size)}${c.ladder?'':`, ${c.secs} seconds`}.${isSud(c)?' Survival: '+SUDDEN:c.ladder?' Secret word ladder: '+LADDER:(tilesOn(c)&&c.tl<2?' Bonus tiles.':'')+modeText(c)+(c.min>3?` Words need ${c.min} letters or more.`:'')}`}</p>${f?'<p class="soft">You’ve played this one before, so you know the board. Your first try still counts as the real one.</p>':''}<button class="btn hot" id="go">${f?'Play it again':'Start'}</button></div>`);
  wireTop(home);$('#go').onclick=()=>begin({mode:'solo',rival:true,cfg:c,seed:v.seed,players:[{id:'me',name:'You',tot:0}]})}
 function openLink(){const v=WEB&&readLink(location.hash);if(!v)return false;tally('send','link');history.replaceState(null,'',location.pathname);LV.leave();challenge(v);return true}
 addEventListener('hashchange',()=>{if(screen!=='play'&&!LV.R&&WORDS.length)openLink()});
@@ -663,12 +668,12 @@ let P=null,lock=null;
 const info=(m,c,n=0)=>['s',m,isRun(c)?'run':isSud(c)?'sudden':c.ladder?'ladder':'hunt',isRun(c)?0:c.size,c.ladder?0:c.secs,c.ladder?'':(tilesOn(c)?c.tl>1?'B':'b':'')+(longOn(c)?'l':'')+(c.secret?'s':'')+(c.steal?'e':''),n].join('|');
 if(window.RattleTally)window.RattleTally.progress=()=>{if(!P)return null;const f=Math.max(0,Math.min(1,P.run?P.words.length/RUNSTEPS:1-(P.end-Date.now())/(P.secs*1000)));return G?.mode==='pass'?(G.turn+f)/G.players.length:f};
 /* run: put the player on the board their finds so far have reached */
-function setLeg(){const{s,base}=legAt(P.run,P.words.length),from=P.t0+BREAK*s,start=from+(base?P.times[base-1]:0);P.s=s;P.base=base;P.b=P.run[s];P.end=from+LEG*(s+1);P.secs=(P.end-start)/1000;P.lit=undefined;P.lastTick=0}
-function nextLeg(){setLeg();P.path=[];P.typed='';const t=$('.tray');t.insertAdjacentHTML('afterend',tiles(P.b));t.remove();addCount();paint();const c=$('#cur');c.className='cur ok';c.innerHTML=`<span>Board ${P.s+1}</span> <small>2 minutes added</small>`;say.textContent=`Board ${P.s+1}, 2 minutes added`}
+function setLeg(){const{s,base}=legAt(P.run,P.words.length),from=P.t0+BREAK*s,start=from+(base?P.times[base-1]:0);P.s=s;P.base=base;P.b=P.run[s];P.end=from+legEnd(P.up,s);P.secs=(P.end-start)/1000;P.lit=undefined;P.lastTick=0}
+function nextLeg(){setLeg();const plus=P.up?clock(LEG+P.s*1000*P.up).slice(0,-2):'2 minutes';P.path=[];P.typed='';const t=$('.tray');t.insertAdjacentHTML('afterend',tiles(P.b));t.remove();addCount();paint();const c=$('#cur');c.className='cur ok';c.innerHTML=`<span>Board ${P.s+1}</span> <small>${plus} added</small>`;say.textContent=`Board ${P.s+1}, ${plus} added`}
 const addCount=()=>{const tray=$('.tray');tray.insertAdjacentHTML('beforeend','<div class="count">3</div>');wireSwipe(tray)};
 /* sudden: the clock is as long as this player's words have made it */
 function stretch(){const from=P.end-P.secs*1000;P.secs=lasted(P.b,P.words,P.times).secs;P.end=from+P.secs*1000}
-function play(o){P={...o,path:[],lost:new Set(),over:false,lastTick:0,base:0};if(o.sudden)stretch();if(o.b.run){P.run=o.b.run;P.t0=o.end-LEG;setLeg()}
+function play(o){P={...o,path:[],lost:new Set(),over:false,lastTick:0,base:0};if(o.sudden)stretch();if(o.b.run){P.run=o.b.run;P.up=o.b.up;P.t0=o.end-LEG;setLeg()}
  if(!fitW)fit();show('play',top(esc(o.label))+`<div class="play${o.b.secret||o.b.ladder?' c':''}"><div class="hud"><div><span>Time</span><b id="time"></b></div><div><span id="wc"></span><b id="pts"></b></div></div><div class="bar"><i></i></div>${o.b.ladder?'<p class="clue" id="clue"></p>':''}${o.b.secret?`<p class="clue" id="clue"></p>`:''}<div class="cur" id="cur"></div>${tiles(P.b,o.sudden||P.b.ladder)}<div class="acts"><button class="btn" id="clr">Clear</button><button class="btn hot" id="ok">Enter word</button></div><ul class="chips" id="others"></ul><ul class="chips" id="found"></ul><div id="taken"></div></div>`);
  wireTop(()=>{tally('mark');P=null;o.leave()});$('#ok').onclick=submit;$('#clr').onclick=()=>setPath([]);
  addCount();if(WEB)navigator.wakeLock?.request('screen').then(l=>{lock?.release();lock=l}).catch(()=>{});paint();hint();tick()}
@@ -794,23 +799,24 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
   if(fresh.length){paint();if(!P.path.length&&!P.typed){const c=$('#cur');c.className='cur';c.innerHTML=`${esc(fresh[0].toUpperCase())} <small>${esc(who(this.own[fresh[0]].id))} got it first</small>`}snd.bad()}
   $('#others').innerHTML=ls.filter(l=>l.id!==myId).map(l=>`<li class="chip">${esc(l.name)}<b>${l.words.filter(w=>b.all.has(w)&&this.own[w].id===l.id).reduce((s,w)=>s+(l.half?.includes(w)?halve(b.all.get(w).pts):b.all.get(w).pts)+(w===b.secret?b.sp:0),0)}</b></li>`).join('');
   const tk=ls.filter(l=>l.id!==myId).flatMap(l=>l.words.filter(w=>b.all.has(w)&&this.own[w].id===l.id));$('#taken').innerHTML=tk.length?`<p class="soft">Already taken</p><ul class="chips">${tk.reverse().map(w=>`<li class="chip dup">${w}</li>`).join('')}</ul>`:''},
- peers(){const seen=new Set(),o=[];for(const p of this.R?.peers()||[]){const q=p.presence;if(p.kind!=='viewer'||typeof q.id!=='string'||typeof q.name!=='string'||seen.has(q.id))continue;seen.add(q.id);o.push({peer:p.peer,me:p.sameTab,id:q.id.slice(0,12),name:q.name.slice(0,14)||'Player',c:q.c,w:q.w,h:q.h,f:q.f,n:q.n})}return o.slice(0,12)},
+ peers(){const seen=new Set(),o=[];for(const p of this.R?.peers()||[]){const q=p.presence;if(p.kind!=='viewer'||typeof q.id!=='string'||typeof q.name!=='string'||seen.has(q.id))continue;seen.add(q.id);o.push({peer:p.peer,me:p.sameTab,id:q.id.slice(0,12),name:q.name.slice(0,14)||'Player',c:q.c,w:q.w,h:q.hh||q.h,f:q.f,n:q.n,k:q.k})}return o.slice(0,12)},
  hostPeer(){return this.peers().filter(p=>p.h&&typeof p.h==='object'&&p.h.cfg).sort((a,b)=>b.h.v-a.h.v||(a.peer<b.peer?-1:1))[0]},
  host(){return!!this.hostPeer()?.me},
- pub(h){this.h=h;this.sent=Date.now();this.R?.presence({h}).catch(()=>{})},
+ /* a Ladder run on the longer clock goes out as hh, which older pages don't read: they are told to close and reopen Rattle */
+ pub(h){this.h=h;this.sent=Date.now();this.R?.presence(isRun(h.cfg)&&h.cfg.up&&h.phase!=='lobby'?{h:null,hh:h}:{h,hh:null}).catch(()=>{})},
  leave(){if(!this.R)return;const r=this.R;this.off?.();this.R=null;this.h=null;this.seed='';this.sig='';this.lost=0;r.leave().catch(()=>{});if(WEB)try{history.replaceState(null,'',location.pathname)}catch{}},
  /* website only: send each newcomer the rounds you two have both played, 40 to a message */
  swap(){for(const p of this.peers()){if(p.me||p.name==='Player'||this.met.has(p.peer))continue;this.met.add(p.peer);const mine=LB.shared(p.name);for(let i=0;i<mine.length;i+=40)this.R.send({lb:Object.fromEntries(mine.slice(i,i+40).map(([k,{u,...v}])=>[k,v]))})}},
  async open(code,make){const room=WEB?RattleNet:await Promise.race([window.claude?.use?window.claude.use('room'):null,new Promise(r=>setTimeout(r,12000,null))]);if(!room)throw{code:'off'};
   this.leave();const R=await room.join('rattle2-'+code.toLowerCase());this.R=R;this.code=code;this.since=Date.now();this.words=[];
   const nm=store.get('me','')||'Player',seat=store.get('seat',null);if(seat&&seat.code===code&&seat.name===nm&&Date.now()-seat.at<432e5)myId=seat.id; /* back in the same party, maybe in a new tab: still the same player */
-  store.set('seat',{code,name:nm,id:myId,at:Date.now()});await R.presence({id:myId,name:nm});
+  store.set('seat',{code,name:nm,id:myId,at:Date.now()});await R.presence({id:myId,name:nm,k:1});
   if(WEB){R.onData(d=>{if(d&&d.lb)LB.merge(d.lb)});this.met=new Set();try{history.replaceState(null,'','#'+code)}catch{}}
   this.off=R.onPeers(()=>this.update(),()=>{if(this.R===R){this.R=null;liveHome('You were disconnected from the party.')}});
   if(make)this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});this.update()},
  update(){if(!this.R)return;if(WEB)this.swap();const hp=this.hostPeer();this.note(hp?.h);this.topped();
   if(!hp){if(!this.h&&Date.now()-this.since<(this.peers().length>1?15000:5000))return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host, or close and reopen Rattle on both phones.')}return}
-  this.lost=0;const me=this.peers().find(p=>p.me);if(!hp.me&&me?.h)this.R.presence({h:null}).catch(()=>{});
+  this.lost=0;const me=this.peers().find(p=>p.me);if(!hp.me&&me?.h)this.R.presence({h:null,hh:null}).catch(()=>{});
   const h=hp.h;this.h=h;const now=Date.now();
   if(h.phase==='play'){if(this.seed!==h.seed){this.seed=h.seed;this.words=[];this.times=[];this.own={};this.half=this.repeats(h);this.sig='';this.end=now+h.left;const self=this,run=isRun(h.cfg),sud=isSud(h.cfg),own=run||sud,timed=h.cfg.steal||h.cfg.ladder,was=store.get('liverun',null);if(was&&was.id===myId&&was.s===h.seed){this.words=was.w;this.times=was.t}
     tally('begin',h.seed,'live',null);play({b:board(h.seed,h.cfg),secs:h.cfg.secs,sudden:sud,end:run?this.end-span(h.cfg)+LEG:sud?this.end-span(h.cfg)+SUD0*1000:this.end,words:this.words,half:this.half,label:'Round '+h.round,leave:home,onCount(n){if(n)store.set('liverun',{id:myId,s:h.seed,w:self.words,t:self.times});const f=self.finds();self.R?.presence({c:{s:h.seed,n},...(timed||f.l.length<2400?{f}:{})}).catch(()=>{})},
@@ -843,7 +849,7 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
  others(){const ps=this.peers();return[...ps.filter(p=>!p.me),...this.gone(ps,this.seed).filter(x=>x.id!==myId).map(x=>({id:x.id,name:x.name,c:{s:this.seed,n:x.words.length},f:{s:this.seed,l:x.words.join(' '),t:x.t}}))]},
  strip(){if(this.h?.cfg.steal)return this.resolve();const e=$('#others');if(isSud(this.h?.cfg)){this.last();if(e&&screen==='play')e.innerHTML=this.others().map(p=>`<li class="chip${p.w?.s===this.seed?' out':''}">${esc(p.name)}${p.w?.s===this.seed?' <small>is out</small>':''}</li>`).join('');return}
   if(e&&screen==='play')e.innerHTML=this.others().map(p=>`<li class="chip">${esc(p.name)}<b>${p.c?.s===this.seed?+p.c.n||0:0}${this.h?.cfg.ladder?' of '+board(this.h.seed,this.h.cfg).ladder.length:''}</b></li>`).join('')},
- start(){const h=this.h,again=h.phase==='lobby'||!!h.champ;const c=again?rules(cfg):h.cfg;
+ start(){const h=this.h,again=h.phase==='lobby'||!!h.champ;let c=again?rules(cfg):h.cfg;if(isRun(c))c={...c,up:this.peers().every(p=>p.me||p.k)?30:0};
   const seed=mkSeed();board(seed,c);tally('send',info('live',c,this.peers().length));this.pub({v:h.v,phase:'play',cfg:c,round:again?1:h.round+1,seed,g:again?seed:h.g,tot:again?{}:h.tot,rn:again?{}:h.rn||{},wins:again?{}:h.wins||{},champ:null,left:3000+span(c)});this.update()},
  players(h){return this.peers().map(p=>{const words=p.w?.s===h.seed&&typeof p.w.l==='string'?p.w.l.split(' ').filter(Boolean):null;return{id:p.id,name:p.name,words,t:Array.isArray(p.w?.t)?p.w.t:[],half:words?flagged(words,p.w.r):[]}})},
  /* woke: when this phone last came back from being asleep. What it remembers may be old, so it hears the others out before judging a round or taking over */
@@ -877,7 +883,7 @@ const BACK={R:null,code:'',run:0,on:false,who:[],
  look(){this.paint();const s=this.seat();if(!s||this.code===s.code)return;const on=this.on;this.stop();this.on=on;this.code=s.code;const run=this.run;
   setTimeout(async()=>{if(run!==this.run)return;let R;try{R=await RattleNet.join('rattle2-'+s.code.toLowerCase())}catch{if(run===this.run)this.code='';return}
    if(run!==this.run)return R.leave().catch(()=>{});this.R=R;let sure=false;
-   const see=()=>{if(run!==this.run)return;const ps=R.peers().map(p=>p.presence).filter(q=>typeof q.id==='string'&&typeof q.name==='string'&&q.id!==s.id),h=ps.map(q=>q.h).filter(h=>h&&typeof h==='object'&&h.cfg).sort((a,b)=>b.v-a.v)[0];
+   const see=()=>{if(run!==this.run)return;const ps=R.peers().map(p=>p.presence).filter(q=>typeof q.id==='string'&&typeof q.name==='string'&&q.id!==s.id),h=ps.map(q=>q.hh||q.h).filter(h=>h&&typeof h==='object'&&h.cfg).sort((a,b)=>b.v-a.v)[0];
     if(ps.length){sure=true;this.who=[...new Set(ps.map(q=>q.name.slice(0,14)||'Player'))];if(h)this.on=!h.champ}else if(sure)this.on=false;this.paint()};
    R.onPeers(see);setTimeout(()=>{sure=true;see()},8000)},0)}};
 setInterval(()=>{LV.tickHost();LV.last();if(LV.R)LV.ready()},500);
