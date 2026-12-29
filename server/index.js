@@ -115,12 +115,21 @@ export class Days extends DurableObject {
     /* words are only needed while a day is still being judged; after that its points are enough */
     const old = new Date(Date.now() - 23 * 864e5).toISOString().slice(0, 10);
     return { status: 200, body: JSON.stringify({ email, seq: rows.at(-1)?.seq ?? since, more: rows.length === 1000, items: rows.map(r => {
-      const e = JSON.parse(r.e); if (r.day.replace(/^[LRS]/, '') < old) { delete e.l; delete e.x; } return [r.day, r.id, e]; }) }) };
+      const e = JSON.parse(r.e); if (r.day.replace(/^C?[LRS]?/, '') < old) { delete e.l; delete e.x; } return [r.day, r.id, e]; }) }) };
   }
 }
 
+/* C and a day: a catch-up, or an archive day (o). Only for adding up Rattle scores, so a name and the points are enough */
+const FIRST_OLD = '2026-01-01', MOST = { '': 1500, L: 5, R: 18 };
+function lateEntry([key, id, e]) {
+  const day = key.slice(1), date = DAY.exec(day)?.[1], now = Date.now(), at = n => new Date(now + n * 864e5).toISOString().slice(0, 10), most = MOST[day === date ? '' : day[0]];
+  if (!date || !ID.test(id) || !isObj(e) || typeof e.n !== 'string' || !e.n.trim() || !num(e.t, 1, now + 864e5) || !num(e.p, 0, most ?? -1)) return null;
+  if (date > at(1) || date < (e.o ? FIRST_OLD : FIRST_DAY) || !e.o && date < at(-24)) return null;
+  return [key, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, ...(e.o ? { o: 1 } : {}) }];
+}
 function dayEntry(x) {
   if (!Array.isArray(x)) return null;
+  if (typeof x[0] === 'string' && x[0][0] === 'C') return lateEntry(x);
   const [day, id, e] = x, date = DAY.exec(day)?.[1], now = Date.now();
   if (!date || !ID.test(id) || !isObj(e) || typeof e.n !== 'string' || !e.n.trim() || !num(e.t, 1, now + 864e5) || !num(e.p, 0, 20000) || !num(e.c, 0, 1000)) return null;
   if (date < FIRST_DAY || date > new Date(now + 864e5).toISOString().slice(0, 10)) return null;
