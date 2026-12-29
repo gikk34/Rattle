@@ -137,8 +137,8 @@ const NORMAL={4:['2L','2L','2W'],5:['2L','2L','2L','2W','2W'],6:['2L','2L','2L',
 const bonusSet=(n,tl)=>{if(!tl)return BON[n];const a=NORMAL[n].slice(),want=Math.round(n*n*FILL[tl]);for(let i=0;a.length<want;i++)a.push(MORE[i%MORE.length]);return a};
 const TIMES=[60,90,120,150,180];
 const DEF={size:4,secs:120,bonus:true,cancel:true,cancel3:false,match:'open',bl:false,bm:false,min:3,steal:false,secret:false,tl:1,ladder:false,rep:false,pk:0};
-const SETS={classic:()=>({ladder:false,steal:false,bonus:'long',secret:true,tl:1,size:4,secs:90}),steal:()=>({ladder:false,steal:true,bonus:false,secret:false,tl:1,size:4,secs:120}),ladder:c=>({ladder:c.ladder==='run'?'run':true,size:4}),survival:()=>({ladder:'sudden',size:6})};
-const readCfg=()=>{const c={...DEF,...store.get('cfg',{})};return c.pk>1?c:{...c,...(c.ladder||c.pk?{}:SETS[c.steal?'steal':'classic']()),size:c.ladder==='sudden'?6:4,secs:c.ladder||c.steal?c.secs:90,pk:2}};
+const SETS={classic:()=>({ladder:false,steal:false,bonus:'long',secret:true,tl:1,size:4,secs:90}),steal:()=>({ladder:false,steal:true,bonus:false,secret:false,tl:1,size:4,secs:90}),ladder:c=>({ladder:c.ladder==='run'?'run':true,size:4}),survival:()=>({ladder:'sudden',size:6})};
+const readCfg=()=>{let c={...DEF,...store.get('cfg',{})};if(c.pk<2)c={...c,...(c.ladder||c.pk?{}:SETS[c.steal?'steal':'classic']()),size:c.ladder==='sudden'?6:4,secs:c.ladder||c.steal?c.secs:90,pk:2};return c.pk>2?c:{...c,secs:c.steal&&!c.ladder&&c.secs===120?90:c.secs,pk:3}};
 let cfg=readCfg(),muted=store.get('mute',false);
 const RUDE=/fuck|shit|cunt|nigg|fag|kike|spic|wetback|rape|rapist|slut|whore|twat|jism|gook|dyke|dago|wog|coon|darky|honky|bitch|retard|piss|cock|tit(s|ty|ties)$|^(cum|tit|fart|turd|arse|ass|asses|jew|jews|jewed|jewing|abo|abos|pom|homo|homos|lesbo|lezzy|spaz|prick|pricks|boche|goy|goyim|shiksa|shikse|hebe|wop|wops|yid|yids|chink|chinks)$/;
 
