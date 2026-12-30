@@ -7,7 +7,7 @@
 import { DurableObject } from 'cloudflare:workers';
 /* The unlock (class Paid, one for everybody): who may use the extras. Phones are 'p' and a hash of a random number only that
    phone knows, email accounts 'v' and the account's name. Table buys has one row for each payment or place on a friend code. */
-import { load, unload, facts, scoreOf, same, RUDE, stepsOf } from './board.js';
+import { load, unload, facts, scoreOf, same, RUDE, stepsOf, SURVIVAL } from './board.js';
 
 const FROM = 'Rattle <hello@rattlegame.com>', DAILY_EMAILS = 90; // Resend's free plan stops at 100 a day
 const EMAIL = /^[^\s@"<>(),;:\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/, SESSION = /^([0-9a-f]{64})\.([0-9a-f]{48})$/, DAY = /^[LRS]?(\d{4}-\d\d-\d\d)$/, ID = /^[0-9a-f]{12}$/;
@@ -188,7 +188,7 @@ export class Days extends DurableObject {
     if (sql.exec('SELECT line FROM fids WHERE f = ?', fid).toArray()[0]?.line !== line) sql.exec('INSERT INTO fids (f, line) VALUES (?, ?) ON CONFLICT (f) DO UPDATE SET line = excluded.line', fid, line);
     const had = sql.exec('SELECT v, p FROM res WHERE day = ? AND line = ?', day, line).toArray()[0];
     if (had && (late || had.v !== null)) return; // a day counts once
-    const v = late ? null : valOf(e), pts = k === 'S' ? 0 : half(k ? Math.min(e.p, stepsOf(day)) : e.p, e.o);
+    const v = late ? null : valOf(e), pts = half(k === 'S' ? Math.min(e.p, 300) : k ? Math.min(e.p, stepsOf(day)) : e.p, e.o);
     sql.exec('INSERT INTO res (day, line, v, p, c, m) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (day, line) DO UPDATE SET v = excluded.v, p = excluded.p, c = excluded.c, m = excluded.m', day, line, v, late ? pts : e.p, e.c ?? null, e.m ?? null);
     if (!late) this.swap('d:' + day, null, v, touched);
     const add = (k, lp, ln, dp, dn) => {
@@ -201,7 +201,7 @@ export class Days extends DurableObject {
     };
     const lp = had ? pts - had.p : pts, ln = had ? 0 : 1; // had: a catch-up was counted first, and now the day's own result has come in
     if (k === 'R') { add('L', lp, ln, 0, 0); if (!late) add('R', 0, 0, e.p, 1); }
-    else add(k, k === 'S' ? 0 : lp, k === 'S' ? 0 : ln, late ? 0 : e.p, late ? 0 : 1);
+    else add(k, lp, ln, late ? 0 : e.p, late ? 0 : 1);
   }
   /* the board and its words for a day, worked out once with the game's own code and then kept. null: can't be checked just now */
   async factsOf(day, may) {
@@ -294,14 +294,17 @@ export class Days extends DurableObject {
 }
 
 /* C and a day: a catch-up, or an archive day (o). Only for adding up Rattle scores, so a name and the points are enough */
-const FIRST_OLD = '2026-01-01', MOST = { '': 1500, L: 5, R: 18 },
+const FIRST_OLD = '2026-01-01', MOST = { '': 1500, L: 5, R: 18, S: 300 },
   /* from this day (BUILD in index.html) the daily ladder has 6 words on Thursday and 7 on Friday */
   BUILD = '2026-12-31', ladderMost = date => date >= BUILD && { 4: 6, 5: 7 }[new Date(date + 'T12:00Z').getUTCDay()] || MOST.L;
+/* daily survival is taken only from its first day on, and always with when each word was found */
+const open = day => !!SURVIVAL && day.slice(1) >= SURVIVAL, timed = e => typeof e.l === 'string' && Array.isArray(e.x) && e.x.length < 500 && e.x.every(y => num(y, 1, 9e6));
 function lateEntry([key, id, e]) {
   const words = typeof e?.l === 'string' && e.l.length <= 3000 && /^[a-z ]*$/.test(e.l), day = key.slice(1), date = DAY.exec(day)?.[1], now = Date.now(), at = n => new Date(now + n * 864e5).toISOString().slice(0, 10), most = day[0] === 'L' ? ladderMost(date) : MOST[day === date ? '' : day[0]];
   if (!date || !ID.test(id) || !isObj(e) || typeof e.n !== 'string' || !e.n.trim() || !num(e.t, 1, now + 864e5) || !num(e.p, 0, most ?? -1)) return null;
+  if (day[0] === 'S' && (e.o || !timed(e) || !open(day))) return null;
   if (date > at(1) || date < (e.o ? FIRST_OLD : FIRST_DAY) || !e.o && date < at(-24)) return null;
-  return [key, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, ...(num(e.m, 1, 9e6) ? { m: e.m } : {}), ...(words ? { l: e.l } : {}), ...(e.o ? { o: 1 } : {}) }];
+  return [key, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, ...(num(e.m, 1, 9e6) ? { m: e.m } : {}), ...(words ? { l: e.l } : {}), ...(day[0] === 'S' ? { x: e.x } : {}), ...(e.o ? { o: 1 } : {}) }];
 }
 const PHONES = 10, MAILS = 3; // how many of each one payment opens, so that a payment can't be passed around. A place on a friend code opens one account
 /* Codes that open the unlock for free. Only a hash of each is here, because anyone can read this file; Nick has the code itself.
@@ -354,6 +357,7 @@ function dayEntry(x) {
   const [day, id, e] = x, date = DAY.exec(day)?.[1], now = Date.now();
   if (!date || !ID.test(id) || !isObj(e) || typeof e.n !== 'string' || !e.n.trim() || !num(e.t, 1, now + 864e5) || !num(e.p, 0, 20000) || !num(e.c, 0, 1000)) return null;
   if (date < FIRST_DAY || date > new Date(now + 864e5).toISOString().slice(0, 10)) return null;
+  if (day[0] === 'S' && (!timed(e) || !open(day))) return null;
   const ruled = day === date && date >= CLASSIC;
   if (ruled && e.r !== RULES) return null;
   const words = typeof e.l === 'string' && e.l.length <= 3000 && /^[a-z ]*$/.test(e.l);

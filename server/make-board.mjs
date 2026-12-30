@@ -25,10 +25,12 @@ export function facts(day) {
 /* what a word list is worth: {p, c, s, m}, or null if nobody could play that fast */
 export function scoreOf(day, f, words, m, x) {
   const c = cfgFor(day), b = { ...f, all: new Map(f.all.map(([w, pts]) => [w, { pts }])) };
+  /* survival: words in the order they were found, and not faster than two a second */
+  if (kindOf(day) === 'S' && (!Array.isArray(x) || x.length !== words.length || x.some((t, i) => i && t < x[i - 1]) || words.length && x.at(-1) < words.length * 500)) return null;
   const r = judge(b, [{ id: 'x', name: 'x', words, t: kindOf(day) === 'S' ? x : words.map(() => m) }], c)[0];
   if (b.ladder ? r.pts && r.ms < r.pts * 700 : !isSud(c) && r.ws.length > c.secs) return null;
   return { p: r.pts, c: r.ws.length, s: r.extra.length > 0, ...(r.ms ? { m: r.ms } : {}) };
 }
-export { RUDE, stepsOf };
+export { RUDE, stepsOf, SURVIVAL };
 `);
 function sum(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }

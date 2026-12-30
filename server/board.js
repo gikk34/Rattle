@@ -161,9 +161,12 @@ const DAILY={size:4,secs:90,bonus:'long',tl:1,min:3,secret:true,sp:30},DAILYL=ru
    run (top: the longest word) with 30 seconds more for each size up, and Saturday is the whole run. Earlier days were all 4 x 4. Don't change BUILD once live */
  HINTDAY='2026-12-30',DAILYL1={...DAILYL,hint:0},BUILD='2026-12-31',TALL={4:{...DAILYL,size:5,top:8,secs:150},5:{...DAILYL,size:6,top:9,secs:180}},ladderCfg=d=>d>=BUILD&&TALL[new Date(d+'T12:00').getDay()]||(d>='2026-12-27'&&d<HINTDAY?DAILYL1:DAILYL),
  daySeed=(d,r=RULES)=>'daily-'+d+(REDO[d]&&(r===RULES||!isNew(d))?'.'+REDO[d]:''); /* a game started under the old rules keeps its board */
-const DAILIES={'':{name:'Daily puzzle',it:'puzzle',cfg:DAILY},L:{name:'Daily ladder',it:'ladder',cfg:DAILYL,of:RUNGS,tease:'Climb from 3 letters to 7'},R:{name:'Saturday challenge',it:'challenge',cfg:rules({ladder:'run',match:'open'}),of:RUNSTEPS,tease:'Today only: climb three boards, up to 9 letters'},S:{name:'Daily survival',it:'survival',cfg:rules({ladder:'sudden',size:4,match:'open'}),tease:'Last as long as you can'}};
-/* the kinds players can see; survival ('S') is built but waits for a later release */
-const KINDS=['','L','R'],EVENT=6,isEvent=d=>new Date(d+'T12:00').getDay()===EVENT, /* EVENT: day of the week, 0 is Sunday */
+const DAILIES={'':{name:'Daily puzzle',it:'puzzle',cfg:DAILY},L:{name:'Daily ladder',it:'ladder',cfg:DAILYL,of:RUNGS,tease:'Climb from 3 letters to 7'},R:{name:'Saturday challenge',it:'challenge',cfg:rules({ladder:'run',match:'open'}),of:RUNSTEPS,tease:'Today only: climb three boards, up to 9 letters'},S:{name:'Daily survival',it:'survival',cfg:rules({ladder:'sudden',size:6,match:'open'}),tease:'Last as long as you can'}};
+/* Daily survival is built but hidden. To release it, put its first date in SURVIVAL, like '2027-03-04', and run make-board.mjs.
+   Nothing about it shows, and the server takes no scores for it, before that date */
+const SURVIVAL='',survivalOn=(d=new Date())=>!!SURVIVAL&&[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')>=SURVIVAL;
+/* the kinds players can see */
+const KINDS=['','L','R',...(survivalOn()?['S']:[])],EVENT=6,isEvent=d=>new Date(d+'T12:00').getDay()===EVENT, /* EVENT: day of the week, 0 is Sunday */
  ladderOf=d=>isEvent(d)?'R':'L',onToday=()=>KINDS.filter(k=>!/[LR]/.test(k)||k===ladderOf(today()));
 /* Saturday challenges before BUILD had 2 minutes for every board */
 const RUN1={...DAILIES.R.cfg,up:0};
@@ -172,7 +175,7 @@ const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='R'&&da
 const stepsOf=d=>kindOf(d)==='L'?rungs(cfgFor(d)):DAILIES[kindOf(d)].of;
 
 const text = parts => parts.join('\n');
-export const MADE = "1v0wqlx16nbg39";
+export const MADE = "q8xcmt7xfdfj";
 export function sum(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 /* is the game that is live the one this copy was made from? */
 export const same = html => sum(text([...html.matchAll(/\/\*<server>\*\/\n([\s\S]*?)\/\*<\/server>\*\//g)].map(m => m[1]))) === MADE;
@@ -186,8 +189,10 @@ export function facts(day) {
 /* what a word list is worth: {p, c, s, m}, or null if nobody could play that fast */
 export function scoreOf(day, f, words, m, x) {
   const c = cfgFor(day), b = { ...f, all: new Map(f.all.map(([w, pts]) => [w, { pts }])) };
+  /* survival: words in the order they were found, and not faster than two a second */
+  if (kindOf(day) === 'S' && (!Array.isArray(x) || x.length !== words.length || x.some((t, i) => i && t < x[i - 1]) || words.length && x.at(-1) < words.length * 500)) return null;
   const r = judge(b, [{ id: 'x', name: 'x', words, t: kindOf(day) === 'S' ? x : words.map(() => m) }], c)[0];
   if (b.ladder ? r.pts && r.ms < r.pts * 700 : !isSud(c) && r.ws.length > c.secs) return null;
   return { p: r.pts, c: r.ws.length, s: r.extra.length > 0, ...(r.ms ? { m: r.ms } : {}) };
 }
-export { RUDE, stepsOf };
+export { RUDE, stepsOf, SURVIVAL };
