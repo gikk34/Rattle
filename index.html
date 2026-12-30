@@ -70,7 +70,7 @@ input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line)
 textarea{font:inherit;color:inherit;width:100%;border-radius:12px;border:2px solid var(--line);background:var(--well);padding:10px 14px;resize:vertical}textarea::placeholder,input::placeholder{color:var(--soft);opacity:.8}
 .row{display:flex;gap:10px;align-items:center}.row .btn{flex:none}
 .code{font-size:clamp(44px,14vw,72px);font-weight:800;line-height:1;letter-spacing:.08em}
-.names{display:grid;gap:8px}
+.names{display:grid;gap:8px}.names>h2{text-wrap:balance}
 .col{width:min(100%,560px);margin-inline:auto;display:grid;gap:18px}
 .res{display:grid;gap:22px;align-items:start}.res>*{display:grid;gap:14px;align-content:start}
 .win{position:relative;overflow:hidden;background:var(--tray);border:4px solid var(--brass);border-radius:22px;padding:14px 18px 16px;text-align:center;display:grid;gap:2px}.win p,.win h2{margin:0}
@@ -87,7 +87,7 @@ details{background:var(--deep);border-radius:16px;padding:4px 16px}summary{min-h
 .podium{display:flex;flex-wrap:wrap;gap:10px}.podium div{flex:1 1 90px;background:var(--deep);border-radius:16px;padding:14px 16px;display:grid}.podium b{font-size:52px;line-height:1;font-weight:800}.podium span{font-weight:700;overflow-wrap:anywhere}.podium div:first-child{background:var(--wood);color:var(--tink)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 14px;border-top:1px solid var(--line);font-weight:500}thead th{border:0;font-weight:700}tr>th:first-child{text-align:left;padding-left:0;font-weight:400;color:var(--soft)}td.hi{color:var(--good);font-weight:700}
 .log{list-style:none;display:grid;gap:10px}.log li{display:flex;gap:10px;align-items:center;justify-content:space-between}.log div{display:grid}.log .btn,.check b{flex:none}.check span{flex:1}.log span{font-size:15px}
-.days{list-style:none;margin:0;padding:0;display:grid;gap:6px}.days li{display:flex;gap:12px;align-items:center;background:var(--deep);border-radius:12px;padding:8px 14px}.days li.me{outline:2px solid var(--good)}.days div{flex:1;display:grid;min-width:0}.days div b{overflow-wrap:anywhere}.days div span{font-size:15px}.days .at:empty{display:none}.days .at{min-width:1.2em;font-weight:800;font-size:20px}.days .n{font-size:20px;color:var(--good);white-space:nowrap}
+.days{list-style:none;margin:0;padding:0;display:grid;gap:6px}.days li{display:flex;gap:10px;align-items:center;min-height:42px;background:var(--deep);border-radius:12px;padding:4px 14px}.days li.me{outline:2px solid var(--good)}.days div{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0;line-height:1.3}.days div b{overflow-wrap:anywhere}.days div span{font-size:14px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo button{border-bottom:3px solid #3f6150}.duo [aria-pressed=true]{border-color:var(--good);font-weight:700}.days .gap{margin-top:8px}.days .at{min-width:max(1.2em,var(--w,1ch));font-weight:800;font-size:17px}.days .n{font-size:18px;font-variant-numeric:tabular-nums;color:var(--good);white-space:nowrap}
 .check{display:flex;align-items:center;gap:12px;background:var(--well);border-radius:13px;padding:6px 14px;text-align:left;font-weight:500;width:100%}.check small{display:block;color:var(--soft);font-weight:400;font-size:14px;line-height:1.35}.check+.check{margin-top:0}.slide{background:var(--well);border-radius:13px;padding:10px 14px}.slide label{font-weight:500}.slide input{display:block;border:0;background:none;padding:0;min-height:44px;accent-color:var(--good);touch-action:pan-y}.ends{display:flex;justify-content:space-between;font-size:14px}.slide p{font-size:14px;margin-top:6px}.slide p b{color:var(--good)}
 .pick button{background:var(--well);border-radius:11px;padding:6px 14px;font-weight:500}.pick [aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:700}.clue{background:var(--deep);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35}.vs{display:grid;gap:4px;padding:14px 16px}.vs h2,.vs p{margin:0}#clue{background:var(--tray);border:4px solid var(--brass);border-radius:16px;padding:8px 12px 10px}#clue.got{border-color:var(--good)}.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;color:var(--good)}.ch>b{flex:none}.sl{display:flex;gap:4px;flex:1;justify-content:center}.sl i{flex:0 1 28px;height:30px;border-radius:6px;border:2px dashed var(--brass);display:grid;place-items:center;font:700 15px/1 Rubik,sans-serif;color:var(--brass);counter-increment:sl}.sl{counter-reset:sl}.sl i:empty::before{content:counter(sl)}.sl .hint{outline:3px solid var(--hot);outline-offset:1px}.got .sl i,.sl .hint{border:0;background:var(--honey);color:var(--brown);box-shadow:0 3px 0 var(--honeylo);font-size:18px;font-weight:800}.cd{display:block;margin-top:7px;font-weight:700;line-height:1.25;text-align:center;text-wrap:balance}.play.c .tray{width:min(100%,470px,max(270px,calc(var(--h,100dvh) - 400px)))}
 .check b{margin-left:auto;color:var(--good)}.check i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--ink);display:grid;place-items:center}.check[aria-checked=true] i{background:var(--ink)}.check[aria-checked=true] i::after{content:'';width:6px;height:12px;border:solid var(--deep);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
@@ -124,6 +124,8 @@ const app=document.getElementById('app'),say=document.getElementById('say');
 const $=(s,r=app)=>r.querySelector(s),$$=(s,r=app)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rattle.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rattle.'+k,JSON.stringify(v))}catch{}}};
+/* The parts between the server marks are copied to the server, which checks daily scores with them. After changing one, run node server/make-board.mjs */
+/*<server>*/
 const VAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
 /* Every board is a handful from one bag of 113 letters, sized by how often English uses them and tuned for how many words
    the boards hold. A handful with too few or too many vowels goes back. */
@@ -139,8 +141,10 @@ const bonusSet=(n,tl)=>{if(!tl)return BON[n];const a=NORMAL[n].slice(),want=Math
 const TIMES=[60,90,120,150,180];
 const DEF={size:4,secs:120,bonus:true,cancel:true,cancel3:false,match:'open',bl:false,bm:false,min:3,steal:false,secret:false,tl:1,ladder:false,rep:false,pk:0};
 const SETS={classic:()=>({ladder:false,steal:false,bonus:'long',secret:true,tl:1,size:4,secs:90}),steal:()=>({ladder:false,steal:true,bonus:false,secret:false,tl:1,size:4,secs:90}),ladder:c=>({ladder:c.ladder==='run'?'run':true,size:4}),survival:()=>({ladder:'sudden',size:6})};
+/*</server>*/
 const readCfg=()=>{let c={...DEF,...store.get('cfg',{})};if(c.pk<2)c={...c,...(c.ladder||c.pk?{}:SETS[c.steal?'steal':'classic']()),size:c.ladder==='sudden'?6:4,secs:c.ladder||c.steal?c.secs:90,pk:2};return c.pk>2?c:{...c,secs:c.steal&&!c.ladder&&c.secs===120?90:c.secs,pk:3}};
 let cfg=readCfg(),muted=store.get('mute',false);
+/*<server>*/
 const RUDE=/fuck|shit|cunt|nigg|fag|kike|spic|wetback|rape|rapist|slut|whore|twat|jism|gook|dyke|dago|wog|coon|darky|honky|bitch|retard|piss|cock|tit(s|ty|ties)$|^(cum|tit|fart|turd|arse|ass|asses|jew|jews|jewed|jewing|abo|abos|pom|homo|homos|lesbo|lezzy|spaz|prick|pricks|boche|goy|goyim|shiksa|shikse|hebe|wop|wops|yid|yids|chink|chinks)$/;
 
 /* ---------- modes: switches that combine freely ----------
@@ -273,6 +277,7 @@ function judge(b,players,c){if(isSud(c))return players.map(p=>{const{secs,ws}=la
  if(rows.length>1){if(c.bl)give(l=>Math.max(0,...l.map(w=>w.length)),k=>`Longest word, ${k} letters`);if(c.bm)give(l=>l.length,k=>`Most words, ${k}`)}
  return rows.sort((x,y)=>y.pts-x.pts)}
 
+/*</server>*/
 /* ---------- sound ---------- */
 let ac;const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}};
 addEventListener('pointerdown',wake);
@@ -378,22 +383,23 @@ function home(){tally('leave');G=null;BACK.left();LV.leave();
  <div class="two">${onToday().map(k=>`<button class="mode${k==='R'?' event':''}" id="daily${k}"><b>${DAILIES[k].name}</b><span id="dayl${k}">${dayLine(k)}</span></button>`).join('')}</div>${scoreBox()}
  <button class="mode" id="solo"><b>Solo</b><span>${store.get('best2',0)?'Best '+store.get('best2',0):'Beat the clock'}</span></button>
  <button class="mode" id="board"><b>Leaderboard</b><span id="lead">${LB.line()||'All-time stats for you and whoever you play'}</span></button>${moveBtn()}${saveBtn()}</div>
- <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Classic is the main game: Long game scoring and a secret word. Its card has a switch for bonus tiles, and Customize holds the board size, the clock and the rest.</li><li>Bonus tiles: 2L and 3L, with a dark teal rim, multiply that letter by 2 or 3. 2W and 3W, with a purple rim, multiply the whole word. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Rattle score: ${LIFE[''].how}</li><li>Ladder score: ${LIFE.L.how}</li><li>Daily puzzle: one try at the same board as everyone else, new each day. ${isNew(today())?'It plays like Classic, and its':'Its'} secret word is worth ${DAILY.sp} points.</li><li>Daily ladder: one try at the same Secret word ladder as everyone else, new each day. The fastest to finish wins.${today()<BUILD?'':' It’s 4 × 4 from Sunday to Wednesday, 5 × 5 with words up to 8 letters on Thursday, and 6 × 6 with words up to 9 letters on Friday. Each bigger board gets 30 seconds more.'}</li><li>Saturday challenge: every Saturday the daily ladder is a full Ladder run, three ladders on bigger and bigger boards. Everyone gets the same one, and one try.</li>${KINDS.includes('S')?'<li>Daily survival: one try at the same Survival board as everyone else, new each day. Whoever lasts longest wins.</li>':''}<li>Ladder: pick it when you set up a game. ${LADDER}</li><li>Ladder run: the switch on the Ladder card. ${RUN}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${window.RattleTally?`<details id="counts"><summary>What Rattle counts</summary><p>Rattle counts how it’s played, like which modes people pick and whether a phone has visited before. These counts are only totals. They never include your name, words, location or anything that identifies you.</p><p style="margin:10px 0">Separately, so other players can see your results, names and words from Play together and the daily games pass through public message services, and daily results are kept on Rattle’s server.</p><button class="check" id="tally" role="checkbox" aria-checked="${!window.RattleTally.off}"><i></i><span>Count my games</span></button></details>`:''}${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
+ <details><summary>How scoring works</summary><ul><li>Join touching tiles in any direction, diagonals included. Use each tile once per word. Words need 3 letters, or 4 or 5 if you choose that in the settings.</li><li>Add up the numbers on the tiles. Qu counts as Q plus U, worth 11.</li><li>Classic is the main game: Long game scoring and a secret word. Its card has a switch for bonus tiles, and Customize holds the board size, the clock and the rest.</li><li>Bonus tiles: 2L and 3L, with a dark teal rim, multiply that letter by 2 or 3. 2W and 3W, with a purple rim, multiply the whole word. Normal is a set amount for each board size, and the slider goes up to Extreme.</li><li>Long game: ${LONG}</li><li>Secret word: each board hides one word and shows its definition as a clue. Finding it adds ${SECRET} points.</li><li>Rattle score: ${LIFE[''].how}</li><li>Ladder score: ${LIFE.L.how}</li><li>Daily puzzle: one try at the same board as everyone else, new each day. ${isNew(today())?'It plays like Classic, and its':'Its'} secret word is worth ${DAILY.sp} points.</li><li>Daily ladder: one try at the same Secret word ladder as everyone else, new each day. The fastest to finish wins.${today()<BUILD?'':' It’s 4 × 4 from Sunday to Wednesday, 5 × 5 with words up to 8 letters on Thursday, and 6 × 6 with words up to 9 letters on Friday. Each bigger board gets 30 seconds more.'}</li><li>Saturday challenge: every Saturday the daily ladder is a full Ladder run, three ladders on bigger and bigger boards. Everyone gets the same one, and one try.</li>${KINDS.includes('S')?'<li>Daily survival: one try at the same Survival board as everyone else, new each day. Whoever lasts longest wins.</li>':''}<li>Ladder: pick it when you set up a game. ${LADDER}</li><li>Ladder run: the switch on the Ladder card. ${RUN}</li><li>Steal, when you play live: the first to find a word keeps it, and nobody else can score it.</li><li>If a word fits the board in several ways, you always get the best score.</li><li>With other players, a word you both find cancels out. With 3 or more players, everyone who finds a word scores it. You can change either in the settings, and Steal replaces both.</li><li>You can turn on round bonuses: ${BONUS} points for the longest word and ${BONUS} for the most words.</li></ul></details>${window.RattleTally?`<details id="counts"><summary>What Rattle counts</summary><p>Rattle counts how it’s played, like which modes people pick and whether a phone has visited before. These counts are only totals. They never include your name, words, location or anything that identifies you.</p><p style="margin:10px 0">Separately, so other players can see your results, names and words from Play together pass through public message services, and names, words and scores from the daily games are kept on Rattle’s server. When you finish a round of Play together, each phone remembers the others, so your daily leaderboard can show the people you’ve played with.</p><button class="check" id="tally" role="checkbox" aria-checked="${!window.RattleTally.off}"><i></i><span>Count my games</span></button></details>`:''}${WEB&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?`<details id="install"><summary>Put Rattle on your home screen</summary><ul><li>Tap your browser’s Share button, then Add to Home Screen, then Add.</li><li>Open Rattle from its new icon and it fills the screen like an app.</li><li>The app may start with an empty leaderboard. If so, tap Copy leaderboard here, then paste it into the app’s leaderboard.</li><li>Invite links open in the browser. To join from the app, tap Play together and type the code.</li></ul></details>`:''}</div></div>`);
  trace($('.tray'),[5,2,7,11]);wireLife();wireMove();wireSave();BACK.look();
  if($('#tally'))$('#tally').onclick=e=>{const t=window.RattleTally;t.off=!t.off;e.currentTarget.setAttribute('aria-checked',!t.off)};$('#live').onclick=()=>liveHome();if($('#duo'))$('#duo').onclick=()=>duoSetup();$('#board').onclick=()=>{LB.type=LB.size=null;boardPage()};$('#pass').onclick=passSetup;$('#solo').onclick=()=>soloSetup();
  for(const k of onToday())$('#daily'+k).onclick=()=>{settle();dayDone(k+today())?results():dailyPage(k+today())}}
 
 /* ---------- the daily puzzle, the daily ladder and the Saturday challenge ----------
    Everyone gets the same board for the date on their phone, and one try: the clock keeps running if you leave.
-   On the website each finished daily is shared as a small stored message {n:name, l:words, t:when}, and every phone
-   works out the scores from the words itself. Phones pass on what they know, so a relay that forgets is refilled.
-   DAY.all keeps {day:{playerId:{n,l,t,p,c,s,m}}}: p points, c how many words, s whether the secret word was found.
+   On the website each finished daily goes to Rattle's server as {n:name, l:words, t:when}. The server checks the words, works out
+   the score and ranks everyone; the phone only asks for the lines it shows. Nothing here holds anyone else's results.
+   DAY.all keeps this phone's own, {day:{pid:{n,l,t,p,c,s,m}}}: p points, c how many words, s whether the secret word was found.
    There are four kinds. k is '' for the puzzle, 'L' for the ladder, 'R' for the Saturday challenge (a whole Ladder run,
    which takes the ladder's place once a week, on EVENT) and 'S' for survival. The days of the last three are written L2026-12-28 and so on. For both ladders, p is how many words were found and m (also in
    the message) how many ms in the last one was. For survival, p is how many seconds they lasted and x (also in the
    message) is when each word was found, in ms. */
 /* From CLASSIC on, the daily puzzle plays like the Classic game. Earlier days keep the rules and boards they had. Results under
    the new rules carry r:2, so one from a page left open since before the change is told apart. Don't change CLASSIC once live */
+/*<server>*/
 const CLASSIC='2027-01-01',RULES=3,isNew=d=>/^\d/.test(d)&&d>=CLASSIC,BEFORE={size:4,secs:120,bonus:true,tl:1,min:3,secret:true,sp:30};
 /* Days from December 31, 2026 to the end of 2027 whose first board would have brought back a secret word: each number picks another
    board. Never change one once its day has come, or that day's scores stop fitting its board */
@@ -411,57 +417,35 @@ const RUN1={...DAILIES.R.cfg,up:0};
 const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='R'&&dateOf(d)<BUILD?RUN1:kindOf(d)==='L'?ladderCfg(dateOf(d)):kindOf(d)?DAILIES[kindOf(d)].cfg:isNew(d)&&r===RULES?DAILY:BEFORE,stamp=(d,r=RULES)=>isNew(d)&&r===RULES?{r}:{};
 /* how many words that day's ladder has */
 const stepsOf=d=>kindOf(d)==='L'?rungs(cfgFor(d)):DAILIES[kindOf(d)].of;
+/*</server>*/
 const niceDay=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
 const dayBack=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return dayOf(d)},eventBack=n=>dayBack((new Date().getDay()-EVENT+7)%7+7*n),
  week=()=>KINDS.flatMap(k=>[...new Set([...[0,1,2,3,4,5,6].map(dayBack),...(k==='R'?[0,1,2].map(eventBack):[])])].map(d=>k+d));
 let pid=store.get('pid','');if(!/^[0-9a-f]{12}$/.test(pid))store.set('pid',pid=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join(''));
 const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-const SPLIT='2026-12-30'; /* the first day that goes by hidden id. Don't change it once live */
-const DAY={all:Object.fromEntries(Object.entries(store.get('days',{})).map(([d,of])=>[d,isNew(d)?Object.fromEntries(Object.entries(of).filter(([,e])=>e.r===RULES)):of])),net:null,state:'wait',view:'today',opened:0,
+/* 'know' holds the people this player has finished a round with in Play together, {id:{at,n}}. The id is a second one that each phone
+   works out from its pid: it can look someone up on the daily leaderboards and nothing else, so it is safe to hand out. */
+let fid='';const FID=/^[0-9a-f]{12}$/,fidFor=async()=>{const id=pid;try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rattle friend '+id)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);if(id===pid)fid=h}catch{}return fid};
+const meet=ps=>{const all=store.get('know',{});let ch=false;for(const p of ps)if(FID.test(p.u)&&p.u!==fid&&!(Date.now()-all[p.u]?.at<864e5)){all[p.u]={at:Date.now(),n:p.name};ch=true}if(ch)store.set('know',Object.fromEntries(Object.entries(all).sort((a,b)=>b[1].at-a[1].at).slice(0,100)))};
+const DAY={all:{},extra:{},view:'today',side:'all',no:new Set(store.get('refused',[])),as:null,
+ /* the last answers from the server, by what was asked: d:day, a:kind for All days, l:kind for the lifetime scores */
+ b:store.get('boards',{}),
+ load(){const own=(o,ok)=>Object.fromEntries(Object.entries(isObj(o)?o:{}).filter(([d,of])=>isObj(of)&&isObj(of[pid])&&ok(d,of[pid])).map(([d,of])=>[d,{[pid]:of[pid]}]));this.all=own(store.get('days',{}),(d,e)=>!isNew(d)||e.r===RULES);this.extra=own(store.get('lates',{}),()=>true)},
  keep(){const w=week();for(const d in this.all)if(!w.includes(d))for(const e of Object.values(this.all[d]))delete e.l,delete e.x;store.set('days',this.all)},
- /* catch-ups and archive days, {day:{id:{n,t,p,o}}}: they count toward Rattle scores only. No words are sent. o: an archive day */
- extra:store.get('lates',{}),
- addLate(d,id,e){if(!DAYKEY.test(d)||!/^[0-9a-f]{12}$/.test(id)||!isObj(e)||typeof e.n!=='string'||!e.n.trim()||!fin(e.t)||!fin(e.p)||e.p<0||e.p>MOST||this.extra[d]?.[id]||Object.keys(this.extra[d]||{}).length>=300)return false;
-  const n=e.n.trim().slice(0,14);(this.extra[d]??={})[id]={n:RUDE.test(n.toLowerCase())?'Player':n,t:e.t,p:e.p,...(e.o?{o:1}:{})};return true},
- share(){const n=store.get('me','');if(!WEB||!n.trim()||store.get('sync',{}).want)return;for(const[d,m]of Object.entries(store.get('mydays',{})))if(m.late&&kindOf(d)!=='S')this.addLate(d,pid,{n,t:Date.now(),p:m.p,o:m.old})},
- /* everyone's Rattle score, or with 'L' everyone's Ladder score, best first. A day counts once for each line; for this player the phone's own results count too */
- life(q=''){const w=this.who(),m=new Map(),put=(k,x,p)=>{const y=m.get(k)||{k,n:x?.label||'Player',pts:0,played:0};y.pts+=p;y.played++;m.set(k,y)};
-  for(const d of new Set([...Object.keys(this.all),...Object.keys(this.extra)])){if(!counts(d,q))continue;const seen=new Set();for(const e of this.table(d,w)){seen.add(e.k);put(e.k,w.of(e.k),dayPts(d,e))}
-   for(const[id,e]of Object.entries(this.extra[d]||{})){const k=w.key(d,id,e);if(!seen.has(k)){seen.add(k);put(k,w.of(k),dayPts(d,e))}}}
-  const own=lifeOwn(q),n=store.get('me','')||'You',k=w.key(SPLIT,pid,{n}),me=m.get(k)||own.played&&{k,n,pts:0,played:0};if(me){me.pts=Math.max(me.pts,own.pts);me.played=Math.max(me.played,own.played);me.me=true;m.set(k,me)}
-  const l=[...m.values()].sort((a,b)=>b.pts-a.pts||b.played-a.played);l.forEach(e=>e.at=1+l.filter(x=>x.pts>e.pts).length);return l},
- /* returns true if the entry is new; for one player the earliest finish counts */
- add(day,id,e){if(!week().includes(day)||!/^[0-9a-f]{12}$/.test(id)||!e||typeof e.n!=='string'||typeof e.l!=='string'||e.l.length>3000||!Number.isFinite(e.t)||isNew(day)&&e.r!==RULES)return false;
-  const name=e.n.trim().slice(0,14),of=this.all[day]??={},old=of[id];if(!name||old&&old.t<=e.t||!old&&Object.keys(of).length>=300)return false;
+ /* this phone's catch-ups and archive days, {day:{pid:{n,t,p,o,l}}}: they count toward the lifetime scores only. o: an archive day */
+ share(){const n=store.get('me','');if(!WEB||!n.trim()||store.get('sync',{}).want)return;for(const[d,m]of Object.entries(store.get('mydays',{}))){if(!m.late||kindOf(d)==='S'||!DAYKEY.test(d)||this.extra[d]?.[pid]||!Array.isArray(m.w))continue;(this.extra[d]??={})[pid]={n:n.trim().slice(0,14),t:Date.now(),p:m.p,l:m.w.join(' '),...(m.m?{m:m.m}:{}),...(m.old?{o:1}:{})}}},
+ /* returns true if the entry is new; the earliest finish counts */
+ add(day,id,e){if(!week().includes(day)||!FID.test(id)||!e||typeof e.n!=='string'||typeof e.l!=='string'||e.l.length>3000||!Number.isFinite(e.t)||isNew(day)&&e.r!==RULES)return false;
+  const name=e.n.trim().slice(0,14),of=this.all[day]??={},old=of[id];if(!name||old&&old.t<=e.t)return false;
   const words=e.l.split(' ').filter(Boolean),sud=kindOf(day)==='S';if(sud&&!(Array.isArray(e.x)&&e.x.length===words.length&&e.x.every((x,i)=>Number.isFinite(x)&&x>0&&(!i||x>=e.x[i-1]))))return false;
   const r=judge(board(daySeed(day),cfgFor(day)),[{id,name,words,t:sud?e.x:words.map(()=>e.m)}],cfgFor(day))[0];
-  of[id]={n:RUDE.test(name.toLowerCase())?'Player':name,l:sud?words.join(' '):r.ws.map(x=>x.w).join(' '),t:e.t,...(sud?{x:e.x}:{}),p:r.pts,c:r.ws.length,s:r.extra.length>0,...(r.ms?{m:r.ms}:{}),...stamp(day)};this.keep();return true},
- post(day,e){if(this.add(day,pid,e))this.net?.put(day,pid,this.wire(this.all[day][pid]))},
- wire:({n,l,t,m,x,r})=>({n,l,t,...(m?{m}:{}),...(x?{x}:{}),...(r?{r}:{})}),
- v:e=>e.p-(e.m||0)/1e6, /* what a day is won on */
- async open(){this.opened=Date.now();if(!WEB||this.net||this.busy)return;this.busy=true;this.state='wait';
-  try{this.net=await RattleNet.store(week(),(day,id,e)=>{if(this.add(day,id,e)){clearTimeout(this.t);this.t=setTimeout(()=>drawDays(),60)}},
-    ()=>week().flatMap(d=>Object.entries(this.all[d]||{}).filter(([,e])=>typeof e.l==='string').map(([id,e])=>[d,id,this.wire(e)])));this.state='on'}catch(e){console.warn('daily',e?.code||e);this.state='off'}
-  this.busy=false;drawDays()},
- close(){this.net?.close();this.net=null},
- /* Who is who. From SPLIT on, a player is their hidden id, so two Sams are Sam and Sam 2, numbered by who played first, and a
-    player who changes their name keeps their scores. Before SPLIT a player was a name, and those days stay as they were. A phone
-    carries on the line of the last name it had back then. If several phones shared that line, that lasts only while they keep the name.
-    as: a name this phone might play under next */
- who(as){const low=e=>e.n.toLowerCase(),all=[...Object.entries(this.all),...Object.entries(this.extra)].flatMap(([d,of])=>Object.entries(of).map(([id,e])=>[d,id,e])).sort((a,b)=>a[2].t-b[2].t||(a[1]<b[1]?-1:a[1]>b[1]?1:a[0]<b[0]?-1:1)),
-   old=d=>dateOf(d)<SPLIT,last={},ids={},lines=new Map();
-  for(const[d,id,e]of all)if(old(d)&&low(e)!=='player'){last[id]=low(e);(ids[low(e)]??=new Set()).add(id)}
-  const key=(d,id,e)=>{const k=last[id];return old(d)?'n:'+low(e):k&&(ids[k].size<2||k===low(e))?'n:'+k:id};
-  for(const[d,id,e]of all){const k=key(d,id,e),x=lines.get(k);if(!x)lines.set(k,{n:e.n});else if(!old(d))x.n=e.n}
-  let mine;if(as){mine=key(SPLIT,pid,{n:as});const x=lines.get(mine);if(x)x.n=as;else lines.set(mine,{n:as})}
-  const typed=new Set([...lines.values()].map(low)),used=new Set();
-  for(const x of lines.values()){let l=x.n;for(let i=2;used.has(l.toLowerCase())||i>2&&typed.has(l.toLowerCase());i++)l=x.n+' '+i;used.add(l.toLowerCase());x.label=l}
-  return{key,of:k=>lines.get(k),mine:lines.get(mine)}},
- /* one line per player, best first; a second finish on one line in a day doesn't count */
- table(day,w=this.who()){const m=new Map(),own=this.all[day]?.[pid],mine=own&&w.key(day,pid,own);for(const[id,e]of Object.entries(this.all[day]||{}).sort((a,b)=>a[1].t-b[1].t||(a[0]<b[0]?-1:1))){const k=w.key(day,id,e),x=w.of(k);if(!m.has(k))m.set(k,{...e,id,k,n:x.label,dup:x.label!==x.n&&x.n,me:k===mine})}
-  const l=[...m.values()].sort((a,b)=>this.v(b)-this.v(a)||a.t-b.t);l.forEach(e=>e.at=1+l.filter(x=>this.v(x)>this.v(e)).length);return l},
- totals(k){const m=new Map(),now=k+today(),w=this.who();for(const d in this.all)if(kindOf(d)===k)for(const e of this.table(d,w)){const x=m.get(e.k)||{n:e.n,dup:e.dup,won:0,played:0,pts:0,best:0,s:0,fast:0};if(e.m&&e.p===stepsOf(d))x.fast=Math.min(x.fast||1e9,e.m);x.won+=e.at===1&&d!==now;x.played++;x.pts+=e.p;x.best=Math.max(x.best,e.p);x.s+=e.s;x.me||=e.me;m.set(e.k,x)}return[...m.values()].sort((a,b)=>b.won-a.won||b.pts-a.pts)}};
-setInterval(()=>{if(DAY.net&&Date.now()-DAY.opened>15000&&!$('#days'))DAY.close();else if(!DAY.net&&!DAY.busy&&DAY.state==='off'&&$('#days')&&Date.now()-DAY.opened>8000)DAY.open()},3000);
+  of[id]={n:name,l:sud?words.join(' '):r.ws.map(x=>x.w).join(' '),t:e.t,...(sud?{x:e.x}:{}),p:r.pts,c:r.ws.length,s:r.extra.length>0,...(r.ms?{m:r.ms}:{}),...stamp(day)};this.keep();return true},
+ post(day,e){if(this.add(day,pid,e))SV.days()},
+ spec(k=$('#days')?.dataset.kind||'',v=this.view){return v==='all'?'a:'+k:'d:'+k+(k==='R'?eventBack(v==='yday'?1:0):v==='yday'?dayBack(1):today())},
+ /* what is on the screen now. ! asks for the whole list, not just this player's place */
+ want(){const a=new Set();if($('#days'))a.add('!'+this.spec());if($('#lifes'))a.add('!l:'+lifeQ);if(screen==='home'||screen==='')for(const k of onToday())if(myDay(k+today()))a.add('d:'+k+today());if($('.lives')||screen==='')for(const q of['','L'])if(!$('.lives')||$(`[data-life="${q}"]`))a.add('l:'+q);return[...a]},
+ got(spec,r){const k=spec.replace('!','');this.b[k]=spec[0]==='!'||!this.b[k]?.top?r:{...this.b[k],...r};this.b[k].on=Date.now()},
+ trim(){const l=Object.entries(this.b).sort((a,b)=>b[1].on-a[1].on).slice(0,16);this.b=Object.fromEntries(l);set0('boards',this.b)}};
 /* A day's key is its kind and date. This phone's own results are in 'mydays': {key:{w: words, t: find times, p: points, m, late}}.
    The last LATE days stay open for anyone who missed them. A late result is this phone's own: it isn't sent to the daily leaderboard. */
 const LATE=3,FIRST={'':'2026-12-27',L:'2026-12-27',R:'2027-01-02',S:'9999'},dateOf=d=>d.slice(kindOf(d).length);
@@ -474,19 +458,38 @@ const MOST=1500,trackOf=d=>kindOf(d)?'L':'',counts=(d,q)=>kindOf(d)!=='S'&&track
 const lifeOwn=q=>{let pts=0,played=0;for(const d of new Set([...Object.keys(store.get('mydays',{})),...Object.keys(DAY.all).filter(d=>DAY.all[d][pid]),...KINDS.map(k=>k+today())])){const m=counts(d,q)&&myDay(d);if(m){pts+=dayPts(d,m);played++}}return{pts,played}};
 const LIFE={'':{name:'Rattle score',all:'Rattle scores',how:'Every daily puzzle adds the points you score. Catch-ups count too, and it never goes down.'},L:{name:'Ladder score',all:'Ladder scores',how:'Every word you find in the daily ladder or the Saturday challenge adds 1. Catch-ups count too, and it never goes down.'}};
 /* with a day: its own total and what that day added. Without: both totals, for the home screen */
-const lifeBox=(q,day='')=>{const l=DAY.life(q),e=l.find(x=>x.me),g=day?dayPts(day,myDay(day)):0,t=WEB?'button':'div',at=WEB&&e?`${nth(e.at)} of ${l.length}`:'';
- return`<${t} class="life" data-life="${q}"><span><b>${LIFE[q].name}</b><small>${day?`+${g.toLocaleString()} from this ${kindOf(day)==='R'?'challenge':DAILIES[kindOf(day)].it}${at&&', '+at}`:at||(q?'1 for every word':'From daily puzzles')}</small></span><strong>${(e?.pts||0).toLocaleString()}</strong></${t}>`};
+const lifeBox=(q,day='')=>{const o=DAY.b['l:'+q],pts=Math.max(lifeOwn(q).pts,o?.me?.p||0),g=day?dayPts(day,myDay(day)):0,t=WEB?'button':'div',at=WEB&&o?.me?placeOf(o):'';
+ return`<${t} class="life" data-life="${q}"><span><b>${LIFE[q].name}</b><small>${day?`+${g.toLocaleString()} from this ${kindOf(day)==='R'?'challenge':DAILIES[kindOf(day)].it}${at&&', '+at}`:at||(q?'1 for every word':'From daily puzzles')}</small></span><strong>${pts.toLocaleString()}</strong></${t}>`};
 const scoreBox=(day='')=>{const in_=day?lifeBox(trackOf(day),day):lifeOwn('').played+lifeOwn('L').played?lifeBox('')+lifeBox('L'):'';return in_&&`<div class="lives${day?'':' two'}" data-day-of="${day}">${in_}</div>`};
 const wireLife=()=>$$('button.life').forEach(b=>b.onclick=()=>lifePage(b.dataset.life));
 let lifeQ='';
-function lifePage(q){lifeQ=q;show('life',top()+`<div class="col"><h2>${LIFE[q].all}</h2><div class="seg">${['','L'].map(k=>`<button data-q="${k}" aria-pressed="${k===q}">${LIFE[k].name}</button>`).join('')}</div><p>${LIFE[q].how}</p><div id="lifes" class="names"></div></div>`);wireTop(home);$$('[data-q]').forEach(b=>b.onclick=()=>lifePage(b.dataset.q));drawLife();SV.days()}
-function drawLife(){const b=$('.lives');if(b){b.outerHTML=scoreBox(b.dataset.dayOf);wireLife()}const el=$('#lifes');if(!el)return;const l=DAY.life(lifeQ),i=l.findIndex(x=>x.me),it=lifeQ?['ladder','ladders']:['puzzle','puzzles'];
- el.innerHTML=l.length?`<ol class="days">${l.filter((x,k)=>k<20||k===i).map(e=>`<li${e.me?' class="me"':''}><span class="at">${e.at}</span><div><b>${esc(e.n)}${e.me&&e.n!=='You'?' (you)':''}</b><span class="soft">${e.played} ${it[+(e.played!==1)]} played</span></div><b class="n">${e.pts.toLocaleString()}</b></li>`).join('')}</ol>`:'<p>Nobody has played one yet.</p>'}
+function lifePage(q){lifeQ=q;show('life',top()+`<div class="col"><h2 class="vh">${LIFE[q].all}</h2><div class="seg">${['','L'].map(k=>`<button data-q="${k}" aria-pressed="${k===q}">${LIFE[k].name}</button>`).join('')}</div><div id="lifes" class="names"></div><p class="soft">${LIFE[q].how}</p></div>`);wireTop(home);$$('[data-q]').forEach(b=>b.onclick=()=>lifePage(b.dataset.q));drawLife();SV.days()}
+function drawLife(){const b=$('.lives');if(b){b.outerHTML=scoreBox(b.dataset.dayOf);wireLife()}const el=$('#lifes');if(!el)return;const it=lifeQ?['ladder','ladders']:['puzzle','puzzles'];
+ el.innerHTML=ranked('l:'+lifeQ,e=>[`${e.d} ${it[+(e.d!==1)]}`,e.p.toLocaleString()],{none:'Nobody has played one yet.'});wireSide(el,drawLife)}
+/* ---------- a ranking on the screen ----------
+   With 20 players or more: how much of the crowd this player is ahead of, the top 10, and whoever is just above and below. With fewer it's a
+   plain list. The other side has only the people they've played together with. cells: a row's small print and its number */
+const CROWD=20,placeOf=o=>o?.me?`${nth(o.me.at).replace(/^\d+/,x=>(+x).toLocaleString())} of ${o.n.toLocaleString()}`:'';
+function ranked(spec,cells,{none,when='',by='',foot='',plain=()=>''}){const o=DAY.b[spec],me=o?.me,all=spec[0]!=='d';
+ if(!o?.top)return`<p class="soft">${DAY.online===false?LOST:'Getting everyone’s scores…'}</p>`;
+ const crowd=o.n>=CROWD||o.need,mates=crowd&&DAY.side==='known',you=e=>e.me,list=mates?o.known||[]:o.top,past=when==='yesterday'||when==='last week';
+ const row=(e,gap)=>{const[a,b]=cells(e);return`<li class="${you(e)?'me':''}${gap?' gap':''}"><span class="at">${e.at.toLocaleString()}</span><div><b>${esc(e.n)}${you(e)?' (you)':''}</b> <span class="soft">${a}</span></div><b class="n">${b}</b></li>`};
+ let head='',sub='';
+ if(mates){const i=list.find(you);if(i&&list.length>1)head=`${past?'You finished':'You’re'} ${nth(i.at)} of ${list.length}`;sub=list.length>1?'Everyone you’ve played together with.':''}
+ else if(me&&!crowd){head=o.n>1||!all?`${past?'You finished':'You’re'} ${placeOf(o)}`:'';sub=plain(o)}
+ else if(me){const pct=Math.floor(me.below/(o.n-1)*100),on=when&&' '+when;head=me.at<4||!me.below?`${past?'You finished':'You’re'} ${placeOf(o)}`:pct<50?`You ${all?'’re ahead of':'beat'} ${me.below.toLocaleString()} player${me.below===1?'':'s'}${on}`.replace(' ’','’'):`You${all?'’re ahead of':' beat'} ${pct}% of players${on}`;sub=(me.at<4||!me.below?by.replace(/^, b/,'B'):placeOf(o)+(all||past?'':' so far')+by)}
+ const seen=mates&&list.length>1,wide=(o.near||[]).length&&!mates?Math.max(...o.near.map(e=>e.at)).toLocaleString().length:0;
+ return`${head?`<h2>${head}</h2>`:''}${sub?`<p class="soft">${sub}</p>`:''}<!--tabs-->${crowd?`<div class="duo">${[['all','Everyone'],['known','Played with']].map(([k,n])=>`<button data-side="${k}" aria-pressed="${k===DAY.side}">${n}</button>`).join('')}</div>`:''}
+ ${mates&&!seen?`<p>${Object.keys(store.get('know',{})).length?`Nobody you’ve played together with ${all?'is on this list':'has played this one'} yet.`:'Nobody here yet. Finish a round of Play together with someone, and they show up here by themselves.'}</p>`:list.length?`<ol class="days" style="--w:${Math.max(1,wide)}ch">${list.map(e=>row(e)).join('')}${mates?'':(o.near||[]).map((e,i)=>row(e,!i)).join('')}</ol>`:`<p>${none}</p>`}
+ ${seen?`<p class="soft">People are added by themselves after your first game together.${o.idle&&!all?` ${o.idle} more ha${o.idle===1?'s':'ve'}n’t played${past?' that one':' this one yet'}.`:''}</p>`:!mates&&crowd&&foot&&list.length?`<p class="soft">${foot}</p>`:''}
+ ${DAY.online===false?`<p class="soft">${LOST}</p>`:''}`}
+const LOST='Can’t reach the leaderboard right now. Your scores are saved on this phone and go up next time you open Rattle online.';
+const wireSide=(el,draw)=>$$('[data-side]',el).forEach(b=>b.onclick=()=>{DAY.side=b.dataset.side;draw();SV.days()});
 const dayDone=day=>{const d=myDay(day);if(!d)return false;const c=cfgFor(day,d.r||0);G={mode:'daily',kind:kindOf(day),day,late:!!d.late,cfg:c,seed:daySeed(day),players:[{id:'me',name:'You',words:d.w||[],t:d.t||[],tot:0}],round:1};return true};
 const runOf=day=>{const u=store.get('dayrun'+kindOf(day),null);return u?.day===day?u:store.get('late',{})[day]||null};
 const lateDays=k=>[1,2,3].slice(0,LATE).map(dayBack).map(d=>(k?ladderOf(d):'')+d).filter(d=>dateOf(d)>=FIRST[kindOf(d)]);
 const told=(d,p,m)=>kindOf(d)==='S'?'You lasted '+mins(p):kindOf(d)?p===stepsOf(d)?'Finished in '+clock(m):`${p} of ${stepsOf(d)} words`:'You scored '+p;
-const place=k=>{const l=DAY.table(k+today()),e=l.find(x=>x.me);return e?`${nth(e.at)} of ${l.length}`:''};
+const place=k=>placeOf(DAY.b['d:'+k+today()]);
 const dayLine=(k='')=>{const d=myDay(k+today());return d?told(k+today(),d.p,d.m)+(WEB&&place(k)?', '+place(k):''):k==='L'&&ladderCfg(today()).top?`Bigger today: ${sq(ladderCfg(today()).size)}, up to ${ladderCfg(today()).top} letters`:DAILIES[k].tease||'Find the secret word'};
 const catchUp=k=>{const l=lateDays(k==='S'?'':k);return l.length?`<div class="opt" id="late"><h3>Catch up</h3><p class="soft">${l.length===1?'Yesterday’s is still open, with one try.':`The last ${l.length} days are still open, with one try each.`} Catch-ups add to your ${k?'Ladder':'Rattle'} score but stay off the daily leaderboard.</p>${l.map(d=>{const m=myDay(d),R=kindOf(d)==='R';return`<button class="mode" data-late="${d}"><b>${R?'Saturday challenge, ':''}${R?niceDay(dateOf(d)).replace(/^\w+, /,''):niceDay(dateOf(d))}</b><span>${m?told(d,m.p,m.m):runOf(d)?'Your clock is still running':'Not played yet'}</span></button>`}).join('')}</div>`:''};
 const wireLate=()=>$$('[data-late]').forEach(b=>b.onclick=()=>{settle();dayDone(b.dataset.late)?results():dailyPage(b.dataset.late)});
@@ -507,25 +510,24 @@ const DAYTEXT={'':d=>`One try, ${cfgFor(d).secs} seconds, and the same board for
  S:()=>`One try, and the same board for everyone today. ${SUDDEN.replace('The last one still going wins.','Whoever lasts longest wins.')}`};
 function dailyPage(day){settle();const k=kindOf(day),run=runOf(day),done=dayDone(day),late=!done&&dateOf(day)!==today()&&(!run||run.late),off=k==='R'&&!run&&!done&&!isEvent(dateOf(day)),named=WEB&&!run&&!off&&!done,rv=rival(daySeed(day));G=null;
  show('daily',top()+`<div class="col"><h2>${DAILIES[k].name}</h2>${rv&&!done?`<p class="clue"><b>To beat:</b> ${toBeat(rv,cfgFor(day))}.</p>`:''}${done?'':off?`<p>Every Saturday the daily ladder becomes a full Ladder run: three boards, from 3 letters up to 9, with one try each. The next one is ${niceDay(eventBack(-1))}.</p>`:`<p>${late?`<b>${niceDay(dateOf(day))}.</b> `:''}${late?DAYTEXT[k](day).replace('for everyone today','everyone had that day').replace(/ (On Saturdays|The ladder grows) .*/,''):DAYTEXT[k](day)}</p>${late?`<p class="soft">It adds to your ${k?'Ladder':'Rattle'} score and you can share it, but it stays off the daily leaderboard.</p>`:''}${run?'<p>Your clock is still running.</p>':''}
- ${named?`<div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"><p class="soft">${late?'Your name and score are shared, so everyone can see your total.':'Your name, words and score are shared with everyone who plays the daily.'}</p><p class="soft" id="same" role="status"></p><p class="err" id="msg" role="status"></p></div>`:''}`}
+ ${named?`<div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"><p class="soft">${late?'Your name and score are shared, so everyone can see your total.':'Your name and score are shown to everyone who plays the daily.'}</p><p class="soft" id="same" role="status"></p><p class="err" id="msg" role="status"></p></div>`:''}`}
  ${off?'':`<button class="btn hot" id="go">${done?'See today’s words':run?`Back to the ${DAILIES[k].it}`:'Start'}</button>`}${late?'':`${WEB?`<div id="days" class="names" data-kind="${k}"></div>`:''}${catchUp(k)}`}</div>`);
- wireTop(home);wireLate();if($('#me'))$('#me').oninput=e=>{store.set('me',e.target.value.trim());sameName()};
+ wireTop(home);wireLate();if($('#me'))$('#me').oninput=e=>{store.set('me',e.target.value.trim());DAY.as=null;sameName();clearTimeout(DAY.typing);DAY.typing=setTimeout(()=>SV.days(),700)};
  if(!off)$('#go').onclick=()=>{if(dayDone(day))return results();if(named&&!store.get('me','')){$('#msg').textContent='Add your name first, so the leaderboard knows who you are.';return $('#me').focus()}dailyPlay(day)};
- if(WEB&&!late){DAY.open();drawDays()}}
+ if(WEB){if(!late)drawDays();SV.days()}}
 /* before playing: says so if the name is taken, while it can still be changed */
-function sameName(){const e=$('#same');if(!e)return;const n=$('#me').value.trim(),x=n&&!RUDE.test(n.toLowerCase())?DAY.who(n).mine:null;e.textContent=x&&x.label!==x.n?`Another ${x.n} is playing too, so you’ll show up as ${x.label}.`:''}
+function sameName(){const e=$('#same');if(!e)return;const n=$('#me').value.trim(),x=DAY.as;e.textContent=!n||!x||x.n!==n?'':x.as==='Player'&&n!=='Player'?'That name can’t go on the leaderboard, so you’d show up as Player.':x.as!==n?`Another ${n} is playing too, so you’ll show up as ${x.as}.`:''}
 function drawDays(){sameName();drawLife();for(const k of KINDS){const l=$('#dayl'+k);if(l)l.textContent=dayLine(k)}const el=$('#days');if(!el)return;const k=el.dataset.kind;
  if(!WEB){el.innerHTML='<p class="soft">The daily leaderboard is in the website version of Rattle.</p>';return}
- const v=DAY.view,ev=k==='R',day=k+(ev?eventBack(v==='yday'?1:0):v==='yday'?dayBack(1):today()),own=DAY.all[day]?.[pid],t=v==='all'?DAY.totals(k):DAY.table(day),i=t.findIndex(x=>x.me),show=t.map((x,k)=>[x,k]).filter(([,k])=>k<20||k===i),me=t[i];
- const line=(a,b,c,e)=>`<li${e.me?' class="me"':''}><span class="at">${a}</span><div><b>${esc(e.n)}${e.me?' (you)':''}</b><span class="soft">${b}</span></div><b class="n">${c}</b></li>`;
- el.innerHTML=`${v!=='all'&&me?`<h2>${day===k+today()?'You’re':'You finished'} ${nth(me.at)} of ${t.length}</h2>`:`<h3>${k?DAILIES[k].name:'Daily'} leaderboard</h3>`}
- <div class="seg">${(ev?[['today','This week'],['yday','Last week'],['all','All weeks']]:[['today','Today'],['yday','Yesterday'],['all','All days']]).map(([k,n])=>`<button data-day="${k}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>
- ${t.length?`<ol class="days">${show.map(([e])=>v==='all'?line('',`${e.played} ${ev?'week':'day'}${e.played===1?'':'s'} played, ${k?k==='S'?`average ${mins(Math.round(e.pts/e.played))}, best ${mins(e.best)}`:`${(e.pts/e.played).toFixed(1)} words a ${ev?'week':'day'}${e.fast?`, fastest ${clock(e.fast)}`:''}`:`average ${(e.pts/e.played).toFixed(1)}, best ${e.best}`}`,`${e.won} won`,e):line(e.at,k&&k!=='S'?climbed(e.p,e.m,stepsOf(day)):`${e.c} word${e.c===1?'':'s'}${e.s?', found the secret word':''}`,k==='S'?mins(e.p):k?`${e.p} of ${stepsOf(day)}`:e.p,e)).join('')}</ol>`:`<p>${ev&&v!=='all'&&day!==k+today()?`No scores from ${niceDay(day.slice(1))}.`:v==='yday'?'No scores from yesterday.':v==='all'?'No scores yet.':`Nobody has finished today’s ${k==='S'?'daily survival':DAILIES[k].it} yet.`}</p>`}
- ${v==='all'&&t.length?'<p class="soft">Today counts as a win once the day is over. '+(DAY.online?'Every day is saved online.':'This phone keeps every day it has seen, back to when you started using it.')+'</p>':''}
- ${me?.dup?`<p class="soft">Another ${esc(me.dup)} is playing too, so you show up as <b>${esc(me.n)}</b>. Your scores are kept apart. You can pick a different name before your next daily.</p>`:''}
- ${own&&v!=='all'&&me&&me.id!==pid?'<p class="soft">Someone finished earlier under the same name, and only the first score counts. If that wasn’t you, use a different name next time.</p>':''}
- ${DAY.state==='on'||DAY.online?'':`<p class="soft">${DAY.state==='wait'?'Getting everyone’s scores…':'Can’t reach the leaderboard right now. Your score is saved on this phone and goes up next time you open Rattle online.'}</p>`}`;
- $$('[data-day]',el).forEach(b=>b.onclick=()=>{DAY.view=b.dataset.day;drawDays()})}
+ const v=DAY.view,ev=k==='R',spec=DAY.spec(k),day=spec.slice(2),o=DAY.b[spec],me=o?.me,of=k&&k!=='S'&&v!=='all'?stepsOf(day):0,own=DAY.all[day]?.[pid],unit=ev?'week':'day';
+ const cells=e=>v==='all'?[`${e.d} ${unit}${e.d===1?'':'s'}`,k==='S'?mins(Math.round(e.v)):e.v.toFixed(1)]:of?e.p===of?[`${of} of ${of}`,clock(e.m)]:[e.p?`last at ${clock(e.m)}`:'',`${e.p} of ${of}`]:k==='S'?['',mins(e.p)]:[`${e.c} word${e.c===1?'':'s'}`,e.p];
+ const need=o?.need?`Play ${o.need} more ${unit}${o.need===1?'':'s'} to get on this list.`:'';
+ const html=ranked(spec,cells,{none:need||(v==='today'?`Nobody has finished today’s ${k==='S'?'daily survival':DAILIES[k].it} yet.`:v==='yday'?ev?`No scores from ${niceDay(day.slice(1))}.`:'No scores from yesterday.':'No scores yet.'),when:v==='all'?'':v==='yday'?ev?'last week':'yesterday':ev&&!isEvent(today())?'this week':'today',by:v==='all'?', by average '+(k==='S'?'time':k?`words a ${unit}`:'score'):'',foot:need,
+  plain:o=>{const i=o.top.findIndex(e=>e.me),up=o.top[i-1],n=up&&up.p-me.p;return v==='all'?`By average ${k==='S'?'time':k?`words a ${unit}`:'score'}.`:!k&&n>0?`${esc(up.n)} ${v==='yday'?'was':'is'} ${n} point${n===1?'':'s'} ahead.`:''}});
+ const tabs=`<div class="seg">${(ev?[['today','This week'],['yday','Last week'],['all','All weeks']]:[['today','Today'],['yday','Yesterday'],['all','All days']]).map(([k,n])=>`<button data-day="${k}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>`;
+ el.innerHTML=(/<h2>/.test(html)?'':`<h3>${k?DAILIES[k].name:'Daily'} leaderboard</h3>`)+(html.includes('<!--tabs-->')?html.replace('<!--tabs-->',()=>tabs):tabs+html)+
+ (v!=='all'&&own?DAY.no.has(day)?'<p class="soft">Your score couldn’t be checked, so it isn’t on the leaderboard.</p>':me&&me.n!==own.n?me.n==='Player'?'<p class="soft">Your name can’t go on the leaderboard, so you show up as <b>Player</b>. You can pick another before your next daily.</p>':`<p class="soft">Another ${esc(own.n)} is playing too, so you show up as <b>${esc(me.n)}</b>. Your scores are kept apart. You can pick a different name before your next daily.</p>`:'':'');
+ $$('[data-day]',el).forEach(b=>b.onclick=()=>{DAY.view=b.dataset.day;drawDays();SV.days()});wireSide(el,drawDays)}
 
 /* ---------- solo and pass-the-phone set-up ---------- */
 function soloSetup(){alone();show('solo',top()+`<div class="col"><h2>Solo game</h2>${options(cfg)}<div class="stick"><button class="btn" id="tocust">Customize</button><button class="btn hot" id="go">Start</button></div></div>`);
@@ -597,7 +599,7 @@ function results(){if(G.mode==='duo')return duoResults();const pass=G.mode==='pa
  const tot=Object.fromEntries(G.players.map(p=>[p.id,p.tot])),who=Object.fromEntries(G.players.map(p=>[p.id,p.name])),m=G.cfg.match,champ=pass?matchWinner(m,G.wins||{},tot,G.round):null,last=!!champ;
  drawResults({b,rows,tot,multi:pass,mine:rows[0],seed:G.seed,cfg:G.cfg,sudden:isSud(G.cfg),title:!pass?null:champ?champion(m,who[champ]):sudTitle(G.cfg,rows)||'Round '+G.round,note:pass?(champ?final(m,G.wins,tot,who,unit(G.cfg)):standing(m,G.wins||{},tot,G.round,who,unit(G.cfg))||wonLine(G.cfg,G.wins,who)):G.mode==='solo'?(G.newBest?`New best for ${typeName(typeOf(G.cfg))}${G.cfg.size?', '+sq(G.cfg.size):''}.`:''):G.mode==='daily'?dateOf(G.day)!==today()?`${niceDay(dateOf(G.day))}. ${G.late?'You caught up, so this one stays off the daily leaderboard.':''}`:G.kind==='S'?'Come back tomorrow for a new board.':G.kind==='R'?'Come back next Saturday for a new challenge.':`Come back tomorrow for a new ${DAILIES[G.kind||''].it}.`:'',
  actions:pass?`<button class="btn hot" id="next">${last?'Play again':'Next round'}</button>`:G.mode==='solo'?'<button class="btn hot" id="next">New board</button>':'<button class="btn hot" id="next">Play solo</button>',back:home});
- if(G.mode==='daily'){$('.res>div>div').insertAdjacentHTML('afterend',scoreBox(G.day));wireLife();if(dateOf(G.day)===today()){$('.res>div>div').insertAdjacentHTML('afterend',`<div id="days" class="names" data-kind="${G.kind||''}"></div>`);DAY.view='today';DAY.open();drawDays()}$('.res>div').insertAdjacentHTML('beforeend',catchUp(G.kind||''));wireLate()}
+ if(G.mode==='daily'){$('.res>div>div').insertAdjacentHTML('afterend',scoreBox(G.day));wireLife();if(dateOf(G.day)===today()){$('.res>div>div').insertAdjacentHTML('afterend',`<div id="days" class="names" data-kind="${G.kind||''}"></div>`);DAY.view='today';DAY.side='all';drawDays();SV.days()}$('.res>div').insertAdjacentHTML('beforeend',catchUp(G.kind||''));wireLate()}
  const rv=!pass&&rival(G.seed);if(rv)$('.res>div>div').insertAdjacentHTML('afterend',versus(rows[0],rv,G.cfg));
  $('#next').onclick=()=>{if(G.mode==='daily')return soloSetup();if(pass&&!last){if(G.cfg.rep){G.used??={};for(const r of rows)G.used[r.id]=[...new Set([...(G.used[r.id]||[]),...scored(r)])]}G.round++;G.turn=0;G.seed=mkSeed();G.players.forEach(p=>p.words=[]);return handoff()}begin({mode:G.mode,cfg:G.cfg,seed:mkSeed(),players:G.players.map(p=>({id:p.id,name:p.name,tot:0}))})}}
 /* short definitions, one file per first letter, fetched the first time one is needed. "=run" means a form of "run". */
@@ -803,7 +805,7 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
   if(fresh.length){paint();if(!P.path.length&&!P.typed){const c=$('#cur');c.className='cur';c.innerHTML=`${esc(fresh[0].toUpperCase())} <small>${esc(who(this.own[fresh[0]].id))} got it first</small>`}snd.bad()}
   $('#others').innerHTML=ls.filter(l=>l.id!==myId).map(l=>`<li class="chip">${esc(l.name)}<b>${l.words.filter(w=>b.all.has(w)&&this.own[w].id===l.id).reduce((s,w)=>s+(l.half?.includes(w)?halve(b.all.get(w).pts):b.all.get(w).pts)+(w===b.secret?b.sp:0),0)}</b></li>`).join('');
   const tk=ls.filter(l=>l.id!==myId).flatMap(l=>l.words.filter(w=>b.all.has(w)&&this.own[w].id===l.id));$('#taken').innerHTML=tk.length?`<p class="soft">Already taken</p><ul class="chips">${tk.reverse().map(w=>`<li class="chip dup">${w}</li>`).join('')}</ul>`:''},
- peers(){const seen=new Set(),o=[];for(const p of this.R?.peers()||[]){const q=p.presence;if(p.kind!=='viewer'||typeof q.id!=='string'||typeof q.name!=='string'||seen.has(q.id))continue;seen.add(q.id);o.push({peer:p.peer,me:p.sameTab,id:q.id.slice(0,12),name:q.name.slice(0,14)||'Player',c:q.c,w:q.w,h:q.hh||q.h,f:q.f,n:q.n,k:q.k})}return o.slice(0,12)},
+ peers(){const seen=new Set(),o=[];for(const p of this.R?.peers()||[]){const q=p.presence;if(p.kind!=='viewer'||typeof q.id!=='string'||typeof q.name!=='string'||seen.has(q.id))continue;seen.add(q.id);o.push({peer:p.peer,me:p.sameTab,id:q.id.slice(0,12),name:q.name.slice(0,14)||'Player',c:q.c,w:q.w,h:q.hh||q.h,f:q.f,n:q.n,k:q.k,u:q.u})}return o.slice(0,12)},
  hostPeer(){return this.peers().filter(p=>p.h&&typeof p.h==='object'&&p.h.cfg).sort((a,b)=>b.h.v-a.h.v||(a.peer<b.peer?-1:1))[0]},
  host(){return!!this.hostPeer()?.me},
  /* a Ladder run on the longer clock goes out as hh, which older pages don't read: they are told to close and reopen Rattle */
@@ -814,7 +816,7 @@ const LV={R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig
  async open(code,make){const room=WEB?RattleNet:await Promise.race([window.claude?.use?window.claude.use('room'):null,new Promise(r=>setTimeout(r,12000,null))]);if(!room)throw{code:'off'};
   this.leave();const R=await room.join('rattle2-'+code.toLowerCase());this.R=R;this.code=code;this.since=Date.now();this.words=[];
   const nm=store.get('me','')||'Player',seat=store.get('seat',null);if(seat&&seat.code===code&&seat.name===nm&&Date.now()-seat.at<432e5)myId=seat.id; /* back in the same party, maybe in a new tab: still the same player */
-  store.set('seat',{code,name:nm,id:myId,at:Date.now()});await R.presence({id:myId,name:nm,k:2});
+  store.set('seat',{code,name:nm,id:myId,at:Date.now()});await R.presence({id:myId,name:nm,k:2,...(WEB&&await fidFor()?{u:fid}:{})});
   if(WEB){R.onData(d=>{if(d&&d.lb)LB.merge(d.lb)});this.met=new Set();try{history.replaceState(null,'','#'+code)}catch{}}
   this.off=R.onPeers(()=>this.update(),()=>{if(this.R===R){this.R=null;liveHome('You were disconnected from the party.')}});
   if(make)this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});this.update()},
@@ -915,7 +917,7 @@ function winner(h,b,rows,who){if(rows.length<2)return'';const c=h.cfg,sud=isSud(
 function liveResults(){const h=LV.h,host=LV.host();if(LV.seed!==h.seed){LV.seed=h.seed;LV.words=[]}
  const late=LV.late(h);let ps=[...LV.players(h).filter(p=>!late.some(x=>x.id===p.id)).map(p=>h.all?{...p,words:null}:p),...late];ps.push(...LV.gone(ps,h.seed));ps=ps.filter(p=>p.words||h.rn?.[p.id]).map(p=>({id:p.id,name:p.name,words:p.words||[],t:p.t,half:p.half}));const sig='R'+host+JSON.stringify([h.seed,h.tot,ps]);if(LV.sig===sig)return;LV.sig=sig;
  const b=board(h.seed,h.cfg),rows=judge(b,ps,{...h.cfg,count:h.count}),m=h.cfg.match,who=h.rn||{},own=(late.some(x=>x.id===myId)||LV.peers().find(p=>p.me)?.w?.s===h.seed)&&rows.find(r=>r.id===myId); /* after a reload this phone's list is gone from the round, but not from its memory */
- if(h.cfg.rep&&own)LV.keepUsed(h,scored(own));if(rows.length>1&&rows.every(r=>r.name!=='Player'))LB.record(h.seed,h.cfg,rows,false);if(!rows.length)return draw('Waiting for the next round…');
+ if(h.cfg.rep&&own)LV.keepUsed(h,scored(own));if(WEB&&own&&rows.length>1)meet(LV.peers().filter(p=>!p.me&&rows.some(r=>r.id===p.id)));if(rows.length>1&&rows.every(r=>r.name!=='Player'))LB.record(h.seed,h.cfg,rows,false);if(!rows.length)return draw('Waiting for the next round…');
  drawResults({b,rows,left:Object.keys(who).filter(i=>typeof who[i]==='string'&&!rows.some(r=>r.id===i)).map(i=>({id:i,name:who[i].slice(0,14)})),win:winner(h,b,rows,who),tot:h.tot,multi:true,mine:own||null,seed:h.seed,cfg:h.cfg,sudden:isSud(h.cfg),title:h.champ?champion(m,h.champ===myId?'You':who[h.champ]||'Someone who left'):sudTitle(h.cfg,rows)||'Round '+h.round,
   note:[h.champ?final(m,h.wins||{},h.tot,who,unit(h.cfg)):standing(m,h.wins||{},h.tot,h.round,who,unit(h.cfg))||wonLine(h.cfg,h.wins,who),!h.cfg.ladder&&LB.line()?'All time: '+LB.line()+'.':'',`The next ${h.champ&&m!=='b1'?'match':'round'} starts when everyone taps the button, or ${READY/1000} seconds after the first tap.`].filter(Boolean).join(' '),
   actions:`<button class="btn hot" id="next">${h.champ?another(m):'Next round'}</button>`+(host?`<button class="btn" id="chg">Change game</button>`:takeBtn),back:home});
@@ -931,7 +933,7 @@ const OLDHOST='gikk34.github.io',NEWSITE='https://rattlegame.com/',OLDSITE=WEB&&
 /* www would keep its own separate saves, so it always hands over to the main address */
 if(WEB&&location.hostname==='www.rattlegame.com')location.replace(NEWSITE+location.hash);
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),fin=Number.isFinite,DAYKEY=/^[LRS]?\d{4}-\d\d-\d\d$/,BEST=/^best[A-Za-z0-9]{0,24}$/;
-function packed(){settle();const o={v:1,pid,best:{},rounds:LB.all,days:DAY.all,mydays:store.get('mydays',{}),rivals:store.get('rivals',{}),me:store.get('me',''),names:store.get('names',null),cfg:store.get('cfg',null),mute:store.get('mute',false),off:!!store.get('tally',{}).off};
+function packed(){settle();const o={v:1,pid,best:{},rounds:LB.all,days:DAY.all,mydays:store.get('mydays',{}),rivals:store.get('rivals',{}),know:store.get('know',{}),me:store.get('me',''),names:store.get('names',null),cfg:store.get('cfg',null),mute:store.get('mute',false),off:!!store.get('tally',{}).off};
  for(const k of KINDS){const d=store.get('daily'+k,null)?.day;if(d&&!o.mydays[d]){const m=myDay(d);if(m)o.mydays[d]=m}} /* results from before mydays */
  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i).replace(/^rattle\./,'');if(BEST.test(k)&&localStorage.key(i)!==k){const v=store.get(k,0);if(fin(v)&&v>0)o.best[k]=v}}}catch{}
  return o}
@@ -948,10 +950,11 @@ function takeIn(o){const obj=x=>isObj(x)?x:{},days=obj(o.days),mine=store.get('m
  for(const[day,m]of Object.entries(obj(o.mydays)))if(DAYKEY.test(day)&&isObj(m)&&num(m.p)&&(!mine[day]||mine[day].late&&!m.late||!m.late&&first(day))){const w=Array.isArray(m.w)&&m.w.length<500&&m.w.every(x=>/^[a-z]{1,40}$/.test(x))?m.w:null;
    mine[day]={...(w?{w,t:Array.isArray(m.t)&&m.t.length<=w.length&&m.t.every(x=>num(x))?m.t:[]}:{}),p:m.p,...(num(m.m,1)?{m:m.m}:{}),...(m.late?{late:1}:{}),...(m.old?{old:1}:{}),...stamp(day,m.r||0)};d++}
  /* stay the same player on the daily leaderboard, unless this address already has results of its own under another id */
- const used=Object.values(DAY.all).some(x=>x[pid]);if(old&&!used)store.set('pid',pid=old);
- for(const[day,of]of Object.entries(days)){if(!DAYKEY.test(day))continue;for(let[id,e]of Object.entries(obj(of)).slice(0,300)){if(!/^[0-9a-f]{12}$/.test(id)||!isObj(e)||!nm(e.n)||!num(e.t,1,1e14)||!num(e.p)||!num(e.c))continue;if(id===old)id=pid;
-   if(typeof e.l==='string'&&DAY.add(day,id,e))continue;if(isNew(day)&&e.r!==RULES)continue;const to=DAY.all[day]??={};if(to[id]&&to[id].t<=e.t||!to[id]&&Object.keys(to).length>=300)continue;
-   to[id]={n:RUDE.test(nm(e.n).toLowerCase())?'Player':nm(e.n),t:e.t,p:e.p,c:e.c,s:!!e.s,...(num(e.m,1)?{m:e.m}:{}),...stamp(day)}}}
+ const used=Object.values(DAY.all).some(x=>x[pid]);if(old&&!used){store.set('pid',pid=old);DAY.load();fidFor()}
+ for(const[day,of]of Object.entries(days)){const e=old&&obj(of)[old];if(!DAYKEY.test(day)||!isObj(e)||!nm(e.n)||!num(e.t,1,1e14)||!num(e.p)||!num(e.c))continue;
+   if(typeof e.l==='string'&&DAY.add(day,pid,e))continue;if(isNew(day)&&e.r!==RULES)continue;const to=DAY.all[day]??={};if(to[pid]&&to[pid].t<=e.t)continue;
+   to[pid]={n:nm(e.n),t:e.t,p:e.p,c:e.c,s:!!e.s,...(num(e.m,1)?{m:e.m}:{}),...stamp(day)}}
+ {const kn=store.get('know',{});let ch=false;for(const[k,v]of Object.entries(obj(o.know)))if(FID.test(k)&&isObj(v)&&num(v.at,1,1e14)&&!(kn[k]?.at>=v.at)){kn[k]={at:v.at,n:nm(v.n)};ch=true}if(ch)store.set('know',Object.fromEntries(Object.entries(kn).sort((a,b)=>b[1].at-a[1].at).slice(0,100)))}
  DAY.keep();store.set('mydays',mine);
  const rv=store.get('rivals',{});for(const[k,v]of Object.entries(obj(o.rivals)))if(/^[A-Za-z0-9-]{5,24}$/.test(k)&&isObj(v)&&[v.p,v.n,v.m].every(x=>num(x))&&num(v.at,1,1e14)&&!(rv[k]?.at>=v.at)){const f=[v.first,rv[k]?.first].find(x=>isObj(x)&&num(x.p)&&num(x.m));rv[k]={p:v.p,n:v.n,m:v.m,at:v.at,...(v.adj?{adj:1}:{}),...(f?{first:{p:f.p,m:f.m}}:{})}}
  store.set('rivals',Object.fromEntries(Object.entries(rv).sort((a,b)=>b[1].at-a[1].at).slice(0,40)));
@@ -997,7 +1000,7 @@ const SV={own:WEB&&!OLDSITE,mail:false,state:'',busy:false,again:false,pull:true
  at:()=>({seq:0,h:{},days:0,...store.get('sync',{})}),
  async ask(path,body){const s=JSON.stringify(body),r=await fetch((OLDSITE?NEWSITE:'/')+'api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:s,keepalive:s.length<6e4});
   if(!r.ok)throw Object.assign(Error('save '+r.status),{status:r.status});return r.json()},
- items(){const p=packed(),o={};for(const[a,of]of[['b',p.best],['r',p.rounds],['d',p.mydays],['v',p.rivals]])for(const k in of){const{u,...v}=isObj(of[k])?of[k]:{};o[a+':'+k]=isObj(of[k])?v:of[k]}
+ items(){const p=packed(),o={};for(const[a,of]of[['b',p.best],['r',p.rounds],['d',p.mydays],['v',p.rivals],['f',p.know]])for(const k in of){const{u,...v}=isObj(of[k])?of[k]:{};o[a+':'+k]=isObj(of[k])?v:of[k]}
   for(const k of['me','names','cfg','mute','pid'])if(p[k]!==null&&p[k]!=='')o['s:'+k]=p[k];return o},
  soon(){if(!this.own||!this.key)return;clearTimeout(this.t);this.t=setTimeout(()=>this.sync(),3000)},
  /* not in the middle of a game: what came from another phone could change the screen under someone's fingers */
@@ -1014,30 +1017,28 @@ const SV={own:WEB&&!OLDSITE,mail:false,state:'',busy:false,again:false,pull:true
   catch(e){console.warn(e.message);this.state='wait'}
   this.busy=false;if(this.again){this.again=false;this.soon()}else{clearTimeout(this.t);if(this.state==='wait')this.t=setTimeout(()=>this.sync(),60000)}
   this.draw()},
- take(items){const o={best:{},rounds:{},mydays:{},rivals:{}},at={b:'best',r:'rounds',d:'mydays',v:'rivals'};
+ take(items){const o={best:{},rounds:{},mydays:{},rivals:{},know:{}},at={b:'best',r:'rounds',d:'mydays',v:'rivals',f:'know'};
   for(const[k,v]of items){const a=k[0],n=k.slice(2);if(at[a])o[at[a]][n]=v;else{o[n]=v;if(n==='me'&&typeof v==='string'&&v.trim())store.set('me','');if(n==='names'&&Array.isArray(v))store.set('names',[]);if(n==='cfg'&&isObj(v))store.set('cfg',null)}}
   takeIn(o);if(/^[0-9a-f]{12}$/.test(o.pid))store.set('sync',{...this.at(),want:o.pid});this.adopt();if(typeof o.mute==='boolean'){muted=o.mute;store.set('mute',muted)}if('cfg'in o)cfg=readCfg();this.fresh=true},
  /* Daily leaderboards tell players apart by pid, so every phone signed in with one email goes on under the same one. A phone that
     has already played today changes over once the day is done, so today's result stays its own. Earlier results keep the old pid. */
- adopt(){const{want,...st}=this.at();if(!want)return;if(want!==pid){if(KINDS.some(k=>DAY.all[k+today()]?.[pid]||runOf(k+today())))return;store.set('pid',pid=want)}store.set('sync',st)},
+ adopt(){const{want,...st}=this.at();if(!want)return;if(want!==pid){if(KINDS.some(k=>DAY.all[k+today()]?.[pid]||runOf(k+today()))||[DAY.all,DAY.extra].some(o=>Object.values(o).some(of=>of[pid]&&!of[pid].sv)))return;store.set('pid',pid=want);DAY.load();fidFor()}store.set('sync',st)},
  out(){store.set('key','');store.set('mail','');store.set('sync',{days:this.at().days});this.state='';if(screen==='home')home()},
  draw(){const f=this.fresh;this.fresh=false;if(f&&screen==='home')home();else if(f&&screen==='board'&&!$('#old').value){const y=scrollY;boardPage();scrollTo(0,y)}const e=$('#saved');if(e)e.textContent=saveLine()},
- /* the daily leaderboards: send what the server hasn't had, then read what's new. The public relays carry them too, for pages from before this. */
- async days(){if(!WEB||this.dbusy)return;this.dbusy=true;clearTimeout(this.dt);let ch=false;
-  if(!store.get('lates',null)){set0('lates',{});store.set('sync',{...this.at(),days:0})}DAY.share(); /* the first time, read from the start: an older page skipped the C rows */
-  try{for(let turn=0;turn<100;turn++){const put=[];for(const d in DAY.all)for(const[id,e]of Object.entries(DAY.all[d]))if(!e.sv&&put.length<200)put.push([d,id,e]);for(const d in DAY.extra)for(const[id,e]of Object.entries(DAY.extra[d]))if(id===pid&&!e.sv&&put.length<200)put.push(['C'+d,id,e]);
-    const r=await this.ask('days',{since:this.at().days,put:put.map(([d,id,{sv,...e}])=>[d,id,e])});for(const[,,e]of put)e.sv=1;
-    for(const[d,id,e]of r.items){if(d[0]==='C'){ch=DAY.addLate(d.slice(1),id,e)||ch;continue}if(!DAYKEY.test(d)||!isObj(e))continue;if(typeof e.l==='string'&&week().includes(d))ch=DAY.add(d,id,e)||ch;
-     else if(!DAY.all[d]?.[id]&&(!isNew(d)||e.r===RULES)&&/^[0-9a-f]{12}$/.test(id)&&typeof e.n==='string'&&e.n.trim()&&[e.t,e.p,e.c].every(fin)&&Object.keys(DAY.all[d]||{}).length<300){const n=e.n.trim().slice(0,14);(DAY.all[d]??={})[id]={n:RUDE.test(n.toLowerCase())?'Player':n,t:e.t,p:e.p,c:e.c,s:!!e.s,...(fin(e.m)?{m:e.m}:{}),...stamp(d)};ch=true}
-     if(DAY.all[d]?.[id])DAY.all[d][id].sv=1}
-    set0('days',DAY.all);set0('lates',DAY.extra);store.set('sync',{...this.at(),days:r.seq});DAY.online=true;if(this.mail!==!!r.email){this.mail=!!r.email;const b=$('#save');if(b)b.hidden=!this.mail&&!this.key}if(!r.more&&put.length<200)break}}
+ /* the daily leaderboards: send what the server hasn't had, and get the rankings that are on the screen */
+ async days(){if(!WEB)return;if(this.dbusy){this.dagain=true;return}this.dbusy=true;clearTimeout(this.dt);DAY.share();const id=pid;
+  try{for(let turn=0;turn<20;turn++){const put=[];for(const[pre,o]of[['',DAY.all],['C',DAY.extra]])for(const d in o){const e=o[d][id];if(e&&!e.sv&&put.length<30)put.push([pre+d,e])}
+    const ask=DAY.want(),n=store.get('me','').trim().slice(0,14),r=await this.ask('board',{id,name:n,put:put.map(([d,{sv,...e}])=>[d,e]),ask,know:Object.keys(store.get('know',{}))});
+    const wait=new Set(r.later);for(const[d,e]of put)if(!wait.has(d)){e.sv=1;if(d[0]==='C')delete e.l}for(const d of[...r.no,...r.bad])DAY.no.add(d);if(DAY.no.size)set0('refused',[...DAY.no].slice(-40));
+    for(const a in r.boards)DAY.got(a,r.boards[a]);DAY.trim();DAY.as={n,as:r.as};
+    set0('days',DAY.all);set0('lates',DAY.extra);DAY.online=true;if(this.mail!==!!r.email){this.mail=!!r.email;const b=$('#save');if(b)b.hidden=!this.mail&&!this.key}if(put.length<30&&!wait.size||put.length&&wait.size>=put.length)break}}
   catch(e){console.warn(e.message);DAY.online=false;this.dt=setTimeout(()=>this.days(),30000)}
-  this.dbusy=false;drawDays();if(ch&&screen==='home')for(const k of onToday())$('#dayl'+k).textContent=dayLine(k)}};
+  this.dbusy=false;drawDays();if(this.dagain){this.dagain=false;this.days()}}};
 /* everything worth keeping goes through store.set, so that is the one place to notice a change */
-const set0=store.set;store.set=(k,v)=>{set0(k,v);if(BEST.test(k)||['rounds','mydays','rivals','me','names','cfg','mute'].includes(k))SV.soon();if((k==='days'||k==='mydays')&&!SV.dbusy){clearTimeout(SV.dt);SV.dt=setTimeout(()=>SV.days(),1500)}};
+const set0=store.set;store.set=(k,v)=>{set0(k,v);if(BEST.test(k)||['rounds','mydays','rivals','know','me','names','cfg','mute'].includes(k))SV.soon();if((k==='days'||k==='mydays')&&!SV.dbusy){clearTimeout(SV.dt);SV.dt=setTimeout(()=>SV.days(),1500)}};
 addEventListener('visibilitychange',()=>{if(!WORDS.length)return;if(document.hidden)SV.sync();else{SV.pull=true;SV.sync();SV.days()}});
 addEventListener('online',()=>{if(WORDS.length){SV.sync();SV.days()}});
-setInterval(()=>{if($('#days')&&!document.hidden&&WORDS.length)SV.days()},30000);
+setInterval(()=>{if($('#days')&&!document.hidden&&WORDS.length)SV.days()},60000);
 const saveLine=()=>SV.state==='wait'?'Waiting for a connection. Nothing is lost.':'Your scores are saved online.';
 const saveBtn=()=>!SV.own?'':`<button class="mode" id="save"${SV.key||SV.mail?'':' hidden'}><b>${SV.key?'My scores are saved':'Save my scores for good'}</b><span>${SV.key?esc(store.get('mail','')):'Right now they’re only on this phone'}</span></button>`;
 const wireSave=()=>{const e=$('#save');if(e)e.onclick=()=>SV.key?savePage():signPage();SV.adopt();if(SV.pull)SV.soon()}; /* anything held back during a game comes in now */
@@ -1063,7 +1064,7 @@ function savePage(msg=''){show('save',top()+`<div class="col"><h2>My scores are 
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>G&&['play','hand','results','ready'].includes(screen)?{G,screen,left:P?P.end-Date.now():0}:{});
 async function start(d){try{await loadWords()}catch(e){console.warn(e);app.innerHTML='<h1>Rattle</h1><p>The dictionary didn’t load. Check your connection.</p><button class="btn hot" id="again">Try again</button>';$('#again').onclick=()=>start(d);return}
- const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);fit();tally('open');settle();LB.connect();DAY.open();home();if(openLink())return;openMove();SV.sync();SV.days();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
+ const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);fit();tally('open');DAY.load();fidFor();settle();LB.connect();home();if(openLink())return;openMove();SV.sync();SV.days();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>

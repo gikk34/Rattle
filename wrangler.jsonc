@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-28",
   // server/index.js answers /api/ and keeps the scores. Everything else is a file from this folder.
   "main": "server/index.js",
-  "assets": { "directory": "." },
+  "assets": { "directory": ".", "binding": "ASSETS" },
   // index.html sends www to the main address, so nobody ends up with two sets of scores.
   "routes": [
     { "pattern": "rattlegame.com", "custom_domain": true },

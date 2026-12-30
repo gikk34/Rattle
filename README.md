@@ -10,6 +10,7 @@ Find words in a tray of letter tiles, scored by letter value. Play together on s
 - `mqtt.min.js`: [MQTT.js](https://github.com/mqttjs/MQTT.js), MIT license
 - `defs/`: short definitions from WordNet 3.1 and Webster's 1913 dictionary, see `defs/LICENSE.txt`
 - `clues.json`: common words and their definitions, for Secret word
+- `server/`: the online part. `board.js` is made from the marked parts of `index.html`; after changing those, run `node server/make-board.mjs`
 - `stats.js`: anonymous play counts, sent as daily totals to stats.rattlegame.com; players can switch it off
 - `manifest.webmanifest`, `icon-*.png`: let phones add the site to the home screen as an app
 - `wrangler.jsonc`, `.assetsignore`: tell Cloudflare what to publish

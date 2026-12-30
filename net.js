@@ -83,40 +83,5 @@
       },
     };
   }
-  /* The daily leaderboard. Phones are rarely open at the same time, so each result is a retained message, which a relay
-     keeps and hands to whoever subscribes later. Free relays may forget, so after connecting a phone fills in whatever
-     it knows that a relay doesn't have. days: the dates to follow; heard(day, id, entry); known() -> [[day, id, entry]].
-     The key is in this file, so treat everything here as public. */
-  async function store(days, heard, known) {
-    const enc = new TextEncoder(), dec = new TextDecoder(), 
-      /* v2 since the letters changed and v3 since the daily puzzle became Classic, so a page from before can't add a score from a different board */
-      root = d => 'rattle-words/' + (/^\d/.test(d) && d >= '2027-01-01' ? 'daily-v4/' : d.replace('L', '') < '2026-12-29' ? 'daily-v1/' : 'daily-v2/');
-    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('key daily')), 'AES-GCM', false, ['encrypt', 'decrypt']);
-    async function seal(d, id, e) {
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const body = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(d + '/' + id) }, key, enc.encode(JSON.stringify(e))));
-      const out = new Uint8Array(12 + body.length); out.set(iv); out.set(body, 12); return out;
-    }
-    let dead = false;
-    const all = RELAYS.map(url => mqtt.connect(url, { clientId: 'rattle' + rnd(), clean: true, connectTimeout: 8000, reconnectPeriod: 4000, keepalive: 30 }));
-    const send = async (c, d, id, e) => { const m = await seal(d, id, e); if (!dead && c.connected) c.publish(root(d) + d + '/' + id, m, { retain: true, qos: 1 }); };
-    await new Promise((ok, no) => {
-      const t = setTimeout(() => { dead = true; all.forEach(c => c.end(true)); no({ code: 'unavailable' }); }, 12000);
-      all.forEach(c => {
-        const has = new Set();
-        c.on('error', () => {});
-        c.on('message', async (topic, b) => {
-          const [d, id] = topic.split('/').slice(-2);
-          if (dead || !b.length || b.length > 6000 || !days.includes(d)) return;
-          try { const e = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: enc.encode(d + '/' + id) }, key, b.slice(12)))); has.add(d + '/' + id); if (!dead) heard(d, id, e); } catch {}
-        });
-        c.on('connect', () => has.clear() || c.subscribe(days.map(d => root(d) + d + '/+'), { qos: 1 }, e => {
-          if (e) return; clearTimeout(t); ok();
-          setTimeout(() => { if (!dead) for (const [d, id, x] of known()) if (!has.has(d + '/' + id)) send(c, d, id, x); }, 2000);
-        }));
-      });
-    });
-    return { put(d, id, e) { all.forEach(c => send(c, d, id, e)); }, close() { dead = true; all.forEach(c => c.end()); } };
-  }
-  window.RattleNet = { join, store };
+  window.RattleNet = { join };
 })();

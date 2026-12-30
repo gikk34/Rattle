@@ -1,16 +1,17 @@
 /* The online part of Rattle: it keeps players' scores and the daily leaderboards. Cloudflare serves the game's files
    itself and only sends /api/ here. Two kinds of storage, both Durable Objects with their own small database:
    Vault, one per email address that has signed in: that player's bests, rounds, daily results and settings, one row each.
-   Days, one for everybody: every finished daily, and the secret that scrambles email addresses.
+   Days, one for everybody: every finished daily, the rankings, and the secret that scrambles email addresses.
    The address itself is never stored. A vault's name is a keyed hash of it, and only the email service sees the address,
    to deliver the sign-in code. Needs one secret, RESEND_KEY; without it signing in is off and the rest still works. */
 import { DurableObject } from 'cloudflare:workers';
+import { load, unload, facts, scoreOf, same, RUDE, stepsOf } from './board.js';
 
 const FROM = 'Rattle <hello@rattlegame.com>', DAILY_EMAILS = 90; // Resend's free plan stops at 100 a day
 const EMAIL = /^[^\s@"<>(),;:\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/, SESSION = /^([0-9a-f]{64})\.([0-9a-f]{48})$/, DAY = /^[LRS]?(\d{4}-\d\d-\d\d)$/, ID = /^[0-9a-f]{12}$/;
-const KEY = /^(b:best[A-Za-z0-9]{0,24}|r:[A-Z0-9-]{5,24}|d:[LRS]?\d{4}-\d\d-\d\d|v:[A-Za-z0-9-]{5,24}|s:(me|names|cfg|mute|pid))$/;
+const KEY = /^(b:best[A-Za-z0-9]{0,24}|r:[A-Z0-9-]{5,24}|d:[LRS]?\d{4}-\d\d-\d\d|v:[A-Za-z0-9-]{5,24}|s:(me|names|cfg|mute|pid)|f:[0-9a-f]{12})$/;
 const num = (x, lo, hi) => Number.isFinite(x) && x >= lo && x <= hi, isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
-/* dailies from before online saving have no words left on the phones, so for those days alone a bare score is accepted */
+/* dailies from before online saving have no words left on the phones, so for the days before SPLIT, and only until OLD_DAYS, a bare score is accepted */
 const OLD_DAYS = '2027-01-07', FIRST_DAY = '2026-12-27';
 /* from this day the daily puzzle has new rules, and a result under them carries r: 2. One from a page opened before the change doesn't, and isn't kept */
 const CLASSIC = '2027-01-01', RULES = 3;
@@ -21,10 +22,11 @@ const newer = {
   r: (a, b) => (b.t || b.at) > (a.t || a.at),
   d: (a, b) => !!a.late && !b.late, // one try a day: the first result stays
   v: (a, b) => b.at > a.at,
+  f: (a, b) => b.at > a.at, // people played together with
   s: (a, b, first) => !first, // a phone that has just joined takes over the saved settings
 };
 const fits = (k, v) => k[0] === 'b' ? num(v, 0, 9e6) : k[0] === 's' ? v !== null : isObj(v) && (k[0] !== 'r' || num(v.at, 0, 1e14) && (v.t === undefined || num(v.t, 0, 1e14)))
-  && (k[0] !== 'v' || num(v.at, 1, 1e14)) && (k[0] !== 'd' || num(v.p, 0, 9e6));
+  && (k[0] !== 'v' && k[0] !== 'f' || num(v.at, 1, 1e14)) && (k[0] !== 'd' || num(v.p, 0, 9e6));
 
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), random = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
@@ -89,10 +91,129 @@ export class Vault extends DurableObject {
   }
 }
 
+/* ---------- rankings ----------
+   Every finished daily is a row in days, as it was sent. The rankings are worked out from those rows as they come in:
+   res: one line per player and day. v is what a day is won on; it is null for a catch-up or an archive day, which count toward
+     the lifetime scores only.
+   tot: one line per player for each track. k is '' the puzzle, L the daily ladder, R the Saturday challenge, S survival. lp and ln:
+     lifetime points and days, where L takes in R. dp, dn, avg: the days played on the day itself.
+   who: the name each player shows up under. Two Sams are Sam and Sam 2, numbered by who came first.
+   fids: a player's second id, the one their phone shares with people they play together with. It can look someone up and nothing
+     else, while the first one (pid) can also post, so that one never leaves the phone except to come here.
+   A place is counted from a sorted list of numbers, kept as one value, so it costs the same with 10 players or 100,000. */
+const SPLIT = '2026-12-30', ALL_MIN = { '': 5, L: 5, S: 5, R: 3 }, CROWD = 20, FULL = 200000, enc = new TextEncoder();
+/* played on the day itself, before SPLIT. Catch-ups and archive days (C) always go by id */
+const early = key => key[0] !== 'C' && key.replace(/^[LRS]/, '') < SPLIT;
+const kindOf = d => /^[LRS]/.test(d) ? d[0] : '', valOf = e => e.p - (e.m || 0) / 1e6, half = (p, o) => o ? Math.ceil(p / 2) : p;
+/* names with a rude word in them, also when it is spelled with digits or dots, become Player */
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
+export const nameOf = n => {
+  const a = n.replace(/[\p{C}]/gu, '').trim().slice(0, 14).trim(), b = a.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, ''), c = b.replace(/[013457@$!]/g, x => LEET[x]);
+  return !a || [b, c, c.replace(/(?<=\b\w)[ ._*-]+(?=\w\b)/g, '')].some(x => RUDE.test(x)) ? 'Player' : a;
+};
+const fidOf = async id => hex(await crypto.subtle.digest('SHA-256', enc.encode('rattle friend ' + id))).slice(0, 12);
+
 export class Days extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS days (seq INTEGER PRIMARY KEY, day TEXT NOT NULL, id TEXT NOT NULL, e TEXT NOT NULL, UNIQUE (day, id))');
+    const sql = ctx.storage.sql;
+    sql.exec('CREATE TABLE IF NOT EXISTS days (seq INTEGER PRIMARY KEY, day TEXT NOT NULL, id TEXT NOT NULL, e TEXT NOT NULL, UNIQUE (day, id))');
+    this.lists = new Map(); this.facts = new Map(); this.fresh = new Map();
+    if (ctx.storage.kv.get('ranked') !== 1) ctx.blockConcurrencyWhile(() => this.rebuild());
+  }
+  /* works all the rankings out again from the rows in days. Needed once, and while results from before SPLIT can still come in */
+  async rebuild() {
+    const { sql, kv } = this.ctx.storage, rows = sql.exec('SELECT day, id, e FROM days').toArray().map(r => ({ day: r.day, id: r.id, e: JSON.parse(r.e) })).sort((a, b) => a.e.t - b.e.t || (a.id < b.id ? -1 : 1));
+    const fids = new Map(); for (const { id } of rows) if (!fids.has(id)) fids.set(id, await fidOf(id));
+    this.ctx.storage.transactionSync(() => {
+      for (const t of ['res', 'tot', 'who', 'fids', 'lists']) sql.exec('DROP TABLE IF EXISTS ' + t);
+      sql.exec('CREATE TABLE res (day TEXT, line TEXT, v REAL, p INTEGER, c INTEGER, m INTEGER, PRIMARY KEY (day, line)) WITHOUT ROWID');
+      sql.exec('CREATE INDEX res_v ON res (day, v) WHERE v IS NOT NULL');
+      sql.exec('CREATE TABLE tot (k TEXT, line TEXT, lp INTEGER NOT NULL DEFAULT 0, ln INTEGER NOT NULL DEFAULT 0, dp INTEGER NOT NULL DEFAULT 0, dn INTEGER NOT NULL DEFAULT 0, avg REAL, PRIMARY KEY (k, line)) WITHOUT ROWID');
+      sql.exec('CREATE INDEX tot_lp ON tot (k, lp) WHERE ln > 0'); sql.exec('CREATE INDEX tot_avg ON tot (k, avg) WHERE avg IS NOT NULL');
+      sql.exec('CREATE TABLE who (line TEXT PRIMARY KEY, low TEXT NOT NULL, num INTEGER NOT NULL, n TEXT NOT NULL) WITHOUT ROWID'); sql.exec('CREATE INDEX who_low ON who (low, num)');
+      sql.exec('CREATE TABLE fids (f TEXT PRIMARY KEY, line TEXT NOT NULL) WITHOUT ROWID'); sql.exec('CREATE TABLE lists (k TEXT PRIMARY KEY, v BLOB NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID');
+      this.lists.clear();
+      /* Before SPLIT a player was a name. A phone carries on the line of the last name it had then. If several phones shared that line, that lasts only while they keep the name */
+      const last = {}, ids = {}, old = early, low = e => e.n.toLowerCase();
+      for (const { day, id, e } of rows) if (old(day) && low(e) !== 'player') { last[id] = low(e); (ids[low(e)] ??= []).includes(id) || ids[low(e)].push(id); }
+      kv.put('alias', this.alias = { last, many: Object.keys(ids).filter(n => ids[n].length > 1) });
+      const touched = new Set(); for (const { day, id, e } of rows) this.count(day, id, e, fids.get(id), touched);
+      this.save(touched); kv.put('ranked', 1);
+    });
+  }
+  lineOf(id, n, day = SPLIT) {
+    const { last, many } = this.alias ??= this.ctx.storage.kv.get('alias'), low = n.toLowerCase(), k = last[id];
+    return early(day) ? 'n:' + low : k && (!many.includes(k) || k === low) ? 'n:' + k : id;
+  }
+  /* sorted numbers, smallest first */
+  list(k) {
+    let l = this.lists.get(k);
+    if (!l) {
+      const r = this.ctx.storage.sql.exec('SELECT v, n FROM lists WHERE k = ?', k).toArray()[0];
+      l = { v: r ? new Float64Array(r.v) : new Float64Array(0), n: r?.n || 0 };
+      if (this.lists.size > 60) this.lists.clear();
+      this.lists.set(k, l);
+    }
+    return l;
+  }
+  static under(v, x) { let a = 0, b = v.length; while (a < b) { const m = a + b >> 1; v[m] < x ? a = m + 1 : b = m; } return a; }
+  static upTo(v, x) { let a = 0, b = v.length; while (a < b) { const m = a + b >> 1; v[m] <= x ? a = m + 1 : b = m; } return a; }
+  swap(k, was, x, touched) {
+    const l = this.list(k); let v = l.v;
+    if (was === x) return;
+    if (was !== null && was !== undefined) { const i = Days.under(v, was), o = new Float64Array(v.length - 1); o.set(v.subarray(0, i)); o.set(v.subarray(i + 1), i); v = o; }
+    if (x !== null && x !== undefined) { const i = Days.upTo(v, x), o = new Float64Array(v.length + 1); o.set(v.subarray(0, i)); o[i] = x; o.set(v.subarray(i), i + 1); v = o; }
+    l.v = v; touched.add(k); this.lists.set(k, l);
+  }
+  save(touched) { for (const k of touched) { const l = this.list(k); this.ctx.storage.sql.exec('INSERT INTO lists (k, v, n) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v, n = excluded.n', k, l.v.slice().buffer, l.n); } }
+  /* the number a name would get. Also steers clear of someone who typed "Sam 2" as their name */
+  numFor(n) {
+    if (n === 'Player') return 1;
+    const sql = this.ctx.storage.sql, low = n.toLowerCase(), m = /^(.+) (\d{1,6})$/.exec(low);
+    let i = (sql.exec('SELECT max(num) AS m FROM who WHERE low = ?', low).one().m || 0) + 1;
+    if (i === 1 && m && +m[2] > 1 && sql.exec('SELECT 1 FROM who WHERE low = ? AND num = ?', m[1], +m[2]).toArray().length) i = 2;
+    while (i > 1 && sql.exec('SELECT 1 FROM who WHERE low = ? AND num = 1', low + ' ' + i).toArray().length) i++;
+    return i;
+  }
+  label(line) { const w = this.ctx.storage.sql.exec('SELECT n, num FROM who WHERE line = ?', line).toArray()[0]; return !w ? 'Player' : w.num > 1 ? w.n + ' ' + w.num : w.n; }
+  /* adds one row of days to the rankings. e.n has been through nameOf, except for rows from before that */
+  count(key, id, e, fid, touched) {
+    const sql = this.ctx.storage.sql, late = key[0] === 'C', day = late ? key.slice(1) : key, k = kindOf(day), n = nameOf(e.n), line = this.lineOf(id, n, key);
+    const w = sql.exec('SELECT low, n FROM who WHERE line = ?', line).toArray()[0], low = n.toLowerCase();
+    if (!w || w.low !== low) sql.exec('INSERT INTO who (line, low, num, n) VALUES (?, ?, ?, ?) ON CONFLICT (line) DO UPDATE SET low = excluded.low, num = excluded.num, n = excluded.n', line, low, this.numFor(n), n);
+    else if (w.n !== n) sql.exec('UPDATE who SET n = ? WHERE line = ?', n, line);
+    if (sql.exec('SELECT line FROM fids WHERE f = ?', fid).toArray()[0]?.line !== line) sql.exec('INSERT INTO fids (f, line) VALUES (?, ?) ON CONFLICT (f) DO UPDATE SET line = excluded.line', fid, line);
+    const had = sql.exec('SELECT v, p FROM res WHERE day = ? AND line = ?', day, line).toArray()[0];
+    if (had && (late || had.v !== null)) return; // a day counts once
+    const v = late ? null : valOf(e), pts = k === 'S' ? 0 : half(k ? Math.min(e.p, stepsOf(day)) : e.p, e.o);
+    sql.exec('INSERT INTO res (day, line, v, p, c, m) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (day, line) DO UPDATE SET v = excluded.v, p = excluded.p, c = excluded.c, m = excluded.m', day, line, v, late ? pts : e.p, e.c ?? null, e.m ?? null);
+    if (!late) this.swap('d:' + day, null, v, touched);
+    const add = (k, lp, ln, dp, dn) => {
+      const o = sql.exec('SELECT lp, ln, dp, dn, avg FROM tot WHERE k = ? AND line = ?', k, line).toArray()[0] || { lp: 0, ln: 0, dp: 0, dn: 0, avg: null };
+      const t = { lp: o.lp + lp, ln: o.ln + ln, dp: o.dp + dp, dn: o.dn + dn }, avg = t.dn >= ALL_MIN[k] ? t.dp / t.dn : null;
+      sql.exec('INSERT INTO tot (k, line, lp, ln, dp, dn, avg) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (k, line) DO UPDATE SET lp = excluded.lp, ln = excluded.ln, dp = excluded.dp, dn = excluded.dn, avg = excluded.avg', k, line, t.lp, t.ln, t.dp, t.dn, avg);
+      if (t.ln) this.swap('l:' + k, o.ln ? o.lp : null, t.lp, touched);
+      this.swap('a:' + k, o.avg, avg, touched);
+      if (dn && !o.dn) { this.list('a:' + k).n++; touched.add('a:' + k); }
+    };
+    const lp = had ? pts - had.p : pts, ln = had ? 0 : 1; // had: a catch-up was counted first, and now the day's own result has come in
+    if (k === 'R') { add('L', lp, ln, 0, 0); if (!late) add('R', 0, 0, e.p, 1); }
+    else add(k, k === 'S' ? 0 : lp, k === 'S' ? 0 : ln, late ? 0 : e.p, late ? 0 : 1);
+  }
+  /* the board and its words for a day, worked out once with the game's own code and then kept. null: can't be checked just now */
+  async factsOf(day, may) {
+    if (this.facts.has(day)) return this.facts.get(day);
+    const kv = this.ctx.storage.kv, kept = kv.get('f:' + day);
+    if (kept) { if (this.facts.size > 40) this.facts.clear(); this.facts.set(day, kept); return kept; }
+    if (may.n-- <= 0) return undefined;
+    try {
+      const get = async p => { const r = await this.env.ASSETS.fetch('https://rattle/' + p); if (!r.ok) throw Error(p + ' ' + r.status); return r.text(); };
+      if (!same(await get(''))) { console.error('server/board.js is older than index.html: run node server/make-board.mjs'); return null; }
+      const [words, clues] = await Promise.all([get('words.txt'), get('clues.json')]);
+      load(words, JSON.parse(clues)); let f; try { f = facts(day); } finally { unload(); }
+      kv.put('f:' + day, f); this.facts.set(day, f); return f;
+    } catch (e) { console.error('board', e.message); return null; }
   }
   /* made once and never shown: without it nobody can test whether an address has an account */
   async pepper() { const kv = this.ctx.storage.kv; let p = kv.get('pepper'); if (!p) kv.put('pepper', p = random(32)); return p; }
@@ -104,18 +225,69 @@ export class Days extends DurableObject {
     if (mine >= 10) return 429; if (c >= DAILY_EMAILS) return 507;
     this.ips.set(ip, mine + 1); kv.put('emails', { day, c: c + 1 }); return 200;
   }
-  /* the first result a player sends for a day stays */
-  async sync({ since, put, email }) {
-    const sql = this.ctx.storage.sql;
-    for (const [day, id, e] of put) {
-      if (sql.exec('SELECT 1 FROM days WHERE day = ? AND id = ?', day, id).toArray().length || sql.exec('SELECT count(*) AS c FROM days WHERE day = ?', day).one().c >= 3000) continue;
-      sql.exec('INSERT INTO days (day, id, e) VALUES (?, ?, ?)', day, id, JSON.stringify(e));
+  /* Takes in results, then answers with the rankings asked for. The first result a player sends for a day stays.
+     put: [[key, e]], all this player's own. ask: [spec], where a spec is d:day, a:kind or l:kind, with a ! in front for the whole list
+     and not just this player's place. know: the fids of people played together with, for the Played with side. */
+  async board({ ip, id, name, put, ask, know }) {
+    const { sql } = this.ctx.storage, may = { n: 3 }, no = [], later = [], good = [], now = new Date().toISOString().slice(0, 10);
+    for (const [key, e] of put) {
+      const { l, x, ...rest } = e, late = key[0] === 'C', day = late ? key.slice(1) : key;
+      if (typeof l === 'string') {
+        const f = await this.factsOf(day, may);
+        if (f === undefined) { later.push(key); continue; }
+        if (f) {
+          const r = scoreOf(day, f, l.split(' ').filter(Boolean), e.m, x);
+          if (!r) { no.push(key); continue; }
+          if (late) rest.p = r.p; else { delete rest.m; Object.assign(rest, r); }
+        }
+      } else if (late) { no.push(key); continue; }
+      good.push([key, late ? rest : { ...rest, ...(typeof l === 'string' ? { l } : {}), ...(x ? { x } : {}) }]);
     }
-    const rows = sql.exec('SELECT seq, day, id, e FROM days WHERE seq > ? ORDER BY seq LIMIT 1000', since).toArray();
-    /* words are only needed while a day is still being judged; after that its points are enough */
-    const old = new Date(Date.now() - 23 * 864e5).toISOString().slice(0, 10);
-    return { status: 200, body: JSON.stringify({ email, seq: rows.at(-1)?.seq ?? since, more: rows.length === 1000, items: rows.map(r => {
-      const e = JSON.parse(r.e); if (r.day.replace(/^C?[LRS]?/, '') < old) { delete e.l; delete e.x; } return [r.day, r.id, e]; }) }) };
+    const fid = good.length ? await fidOf(id) : '', touched = new Set(); let old = false;
+    this.ctx.storage.transactionSync(() => {
+      for (const [key, e] of good) {
+        if (sql.exec('SELECT 1 FROM days WHERE day = ? AND id = ?', key, id).toArray().length) continue;
+        /* a crowd of made-up players from one address: 60 new ones a day is more than any household or classroom needs */
+        if (this.on !== now) { this.on = now; this.fresh = new Map(); }
+        if (!sql.exec('SELECT 1 FROM fids WHERE f = ?', fid).toArray().length) { const c = this.fresh.get(ip) || 0; if (c >= 60) { later.push(key); continue; } this.fresh.set(ip, c + 1); }
+        if (key[0] !== 'C' && this.list('d:' + key).v.length >= FULL) { no.push(key); continue; }
+        e.n = nameOf(e.n);
+        sql.exec('INSERT INTO days (day, id, e) VALUES (?, ?, ?)', key, id, JSON.stringify(e));
+        if (early(key)) old = true; else this.count(key, id, e, fid, touched);
+      }
+      this.save(touched);
+    });
+    if (old) await this.ctx.blockConcurrencyWhile(() => this.rebuild());
+    const n = nameOf(name || ''), line = this.lineOf(id, n), w = name ? sql.exec('SELECT low, num FROM who WHERE line = ?', line).toArray()[0] : 0;
+    const as = !name ? '' : n === 'Player' ? n : (num => num > 1 ? n + ' ' + num : n)(w && w.low === n.toLowerCase() ? w.num : this.numFor(n));
+    const lines = know.length ? [...new Set(know.map(f => sql.exec('SELECT line FROM fids WHERE f = ?', f).toArray()[0]?.line).filter(x => x && x !== line))] : [];
+    return { status: 200, body: JSON.stringify({ no, later, as, boards: Object.fromEntries(ask.map(a => [a, this.view(a.replace('!', ''), a[0] === '!', line, lines)])) }) };
+  }
+  view(spec, full, line, lines) {
+    const sql = this.ctx.storage.sql, t = spec[0], k = spec.slice(2), L = this.list(spec), below = v => Days.under(L.v, v), place = v => 1 + L.v.length - Days.upTo(L.v, v);
+    const COL = { d: 'v', a: 'avg', l: 'lp' }[t], FROM = t === 'd' ? 'res WHERE day = ? AND v IS NOT NULL' : t === 'a' ? 'tot WHERE k = ? AND avg IS NOT NULL' : 'tot WHERE k = ? AND ln > 0', WHAT = t === 'd' ? 'line, v, p, c, m' : 'line, lp, ln, dp, dn, avg AS v';
+    const get = (rest, ...a) => sql.exec(`SELECT ${WHAT} FROM ${FROM} ${rest}`, k, ...a).toArray();
+    /* All days: with a crowd only those who have played enough days are ranked. Before that, everyone is */
+    const small = t === 'a' && L.n < CROWD, all = small ? sql.exec('SELECT line, lp, ln, dp, dn, dp * 1.0 / dn AS v FROM tot WHERE k = ? AND dn > 0', k).toArray().sort((a, b) => b.v - a.v) : null;
+    const v = r => t === 'l' ? r.lp : r.v, n = small ? all.length : L.v.length, at = r => small ? 1 + all.filter(x => x.v > r.v).length : place(v(r));
+    const out = r => ({ at: at(r), n: this.label(r.line), ...(r.line === line ? { me: 1 } : {}), ...(t === 'd' ? { p: r.p, c: r.c, ...(r.m ? { m: r.m } : {}) } : t === 'a' ? { v: r.v, d: r.dn } : { p: r.lp, d: r.ln }) });
+    const mine = small ? all.find(x => x.line === line) : get('AND line = ?', line)[0], o = { n };
+    if (mine) o.me = { ...out(mine), below: small ? all.filter(x => x.v < mine.v).length : below(v(mine)) };
+    else if (t === 'a' && !small) { const r = sql.exec('SELECT dn FROM tot WHERE k = ? AND line = ?', k, line).toArray()[0]; o.need = Math.max(1, ALL_MIN[k] - (r?.dn || 0)); }
+    if (!full) return o;
+    const top = small ? all.slice(0, CROWD) : get(`ORDER BY ${COL} DESC LIMIT ?`, n < CROWD ? CROWD : 10);
+    o.top = top.map(out);
+    if (mine && !top.some(r => r.line === line)) {
+      const near = [...get(`AND ${COL} > ? ORDER BY ${COL} LIMIT 1`, v(mine)), mine, ...get(`AND ${COL} < ? ORDER BY ${COL} DESC LIMIT 1`, v(mine))];
+      o.near = near.filter(r => !top.some(x => x.line === r.line)).map(out);
+    }
+    if (lines.length) {
+      /* among people played together with, everyone counts, however few days they have */
+      const one = t === 'd' ? 'SELECT line, v, p, c, m FROM res WHERE day = ? AND line = ? AND v IS NOT NULL' : `SELECT line, lp, ln, dp, dn, dp * 1.0 / max(dn, 1) AS v FROM tot WHERE k = ? AND line = ? AND ${t === 'a' ? 'dn' : 'ln'} > 0`;
+      const rows = [line, ...lines].flatMap(x => sql.exec(one, k, x).toArray()).sort((a, b) => v(b) - v(a));
+      o.known = rows.map(r => ({ ...out(r), at: 1 + rows.filter(x => v(x) > v(r)).length })); o.idle = lines.length - rows.filter(r => r.line !== line).length;
+    }
+    return o;
   }
 }
 
@@ -124,10 +296,10 @@ const FIRST_OLD = '2026-01-01', MOST = { '': 1500, L: 5, R: 18 },
   /* from this day (BUILD in index.html) the daily ladder has 6 words on Thursday and 7 on Friday */
   BUILD = '2026-12-31', ladderMost = date => date >= BUILD && { 4: 6, 5: 7 }[new Date(date + 'T12:00Z').getUTCDay()] || MOST.L;
 function lateEntry([key, id, e]) {
-  const day = key.slice(1), date = DAY.exec(day)?.[1], now = Date.now(), at = n => new Date(now + n * 864e5).toISOString().slice(0, 10), most = day[0] === 'L' ? ladderMost(date) : MOST[day === date ? '' : day[0]];
+  const words = typeof e?.l === 'string' && e.l.length <= 3000 && /^[a-z ]*$/.test(e.l), day = key.slice(1), date = DAY.exec(day)?.[1], now = Date.now(), at = n => new Date(now + n * 864e5).toISOString().slice(0, 10), most = day[0] === 'L' ? ladderMost(date) : MOST[day === date ? '' : day[0]];
   if (!date || !ID.test(id) || !isObj(e) || typeof e.n !== 'string' || !e.n.trim() || !num(e.t, 1, now + 864e5) || !num(e.p, 0, most ?? -1)) return null;
   if (date > at(1) || date < (e.o ? FIRST_OLD : FIRST_DAY) || !e.o && date < at(-24)) return null;
-  return [key, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, ...(e.o ? { o: 1 } : {}) }];
+  return [key, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, ...(num(e.m, 1, 9e6) ? { m: e.m } : {}), ...(words ? { l: e.l } : {}), ...(e.o ? { o: 1 } : {}) }];
 }
 function dayEntry(x) {
   if (!Array.isArray(x)) return null;
@@ -138,7 +310,7 @@ function dayEntry(x) {
   const ruled = day === date && date >= CLASSIC;
   if (ruled && e.r !== RULES) return null;
   const words = typeof e.l === 'string' && e.l.length <= 3000 && /^[a-z ]*$/.test(e.l);
-  if (words ? date < new Date(now - 24 * 864e5).toISOString().slice(0, 10) : date >= OLD_DAYS) return null;
+  if (words ? date < new Date(now - 24 * 864e5).toISOString().slice(0, 10) : date >= SPLIT || now >= Date.parse(OLD_DAYS)) return null;
   return [day, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, c: e.c, s: !!e.s, ...(num(e.m, 1, 9e6) ? { m: e.m } : {}), ...(words ? { l: e.l } : {}), ...(ruled ? { r: RULES } : {}),
     ...(words && Array.isArray(e.x) && e.x.length < 500 && e.x.every(y => num(y, 0, 9e6)) ? { x: e.x } : {}) }];
 }
@@ -167,8 +339,16 @@ async function answer(req, env) {
   if (!isObj(b)) return no(400);
   const days = env.DAYS.get(env.DAYS.idFromName('all')), vault = name => env.VAULT.get(env.VAULT.idFromName(name));
   if (path === '/api/days') {
-    if (!Array.isArray(b.put) || b.put.length > 500) return no(400);
-    return days.sync({ since: num(b.since, 0, 1e12) ? b.since : 0, put: b.put.map(dayEntry).filter(Boolean), email: !!env.RESEND_KEY });
+    /* what pages from before the crowd rankings ask. They get no rows any more: a reload brings the new page */
+    return { status: 200, body: JSON.stringify({ email: !!env.RESEND_KEY, seq: num(b.since, 0, 1e12) ? b.since : 0, more: false, items: [] }) };
+  }
+  if (path === '/api/board') {
+    const list = (x, most, ok) => Array.isArray(x) ? x.slice(0, most).filter(ok) : [];
+    if (!ID.test(b.id)) return no(400);
+    const put = list(b.put, 30, x => Array.isArray(x)).map(([key, e]) => [key, dayEntry([key, b.id, e])]), bad = put.filter(x => !x[1] && typeof x[0] === 'string').map(x => x[0].slice(0, 12));
+    const r = await days.board({ ip, id: b.id, name: typeof b.name === 'string' ? b.name.slice(0, 40) : '', put: put.filter(x => x[1]).map(([, [key, , e]]) => [key, e]),
+      ask: list(b.ask, 8, a => typeof a === 'string' && /^!?(d:[LRS]?\d{4}-\d\d-\d\d|[al]:[LRS]?)$/.test(a)), know: list(b.know, 100, f => ID.test(f)) });
+    return { status: 200, body: `{"email":${!!env.RESEND_KEY},"bad":${JSON.stringify(bad)},${r.body.slice(1)}` };
   }
   if (path === '/api/email' || path === '/api/enter') {
     if (!env.RESEND_KEY) return no(503);
@@ -195,7 +375,7 @@ async function answer(req, env) {
 const OLD = 'https://gikk34.github.io';
 export default {
   async fetch(req, env) {
-    const old = new URL(req.url).pathname === '/api/days' && req.headers.get('Origin') === OLD;
+    const old = /^\/api\/(days|board)$/.test(new URL(req.url).pathname) && req.headers.get('Origin') === OLD;
     const h = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...(old ? { 'Access-Control-Allow-Origin': OLD, 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } : {}) };
     if (req.method === 'OPTIONS') return new Response(null, { status: old ? 204 : 403, headers: h });
     let r; try { r = await answer(req, env); } catch (e) { console.error(e.message); r = { status: 503 }; }
