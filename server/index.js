@@ -15,8 +15,8 @@ const KEY = /^(b:best[A-Za-z0-9]{0,24}|r:[A-Z0-9-]{5,24}|d:[LRS]?\d{4}-\d\d-\d\d
 const num = (x, lo, hi) => Number.isFinite(x) && x >= lo && x <= hi, isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 /* dailies from before online saving have no words left on the phones, so for the days before SPLIT, and only until OLD_DAYS, a bare score is accepted */
 const OLD_DAYS = '2027-01-07', FIRST_DAY = '2026-12-27';
-/* from this day the daily puzzle has new rules, and a result under them carries r: 2. One from a page opened before the change doesn't, and isn't kept */
-const CLASSIC = '2027-01-01', RULES = 3;
+/* from this day the daily puzzle has new rules, and a result under them carries r (RULES). One from a page opened before the change doesn't, and isn't kept */
+const CLASSIC = '2026-12-30', RULES = 3;
 
 /* should b, just sent, replace the saved a? */
 const newer = {
@@ -206,7 +206,7 @@ export class Days extends DurableObject {
   /* the board and its words for a day, worked out once with the game's own code and then kept. null: can't be checked just now */
   async factsOf(day, may) {
     if (this.facts.has(day)) return this.facts.get(day);
-    const kv = this.ctx.storage.kv, at = (day.replace(/^[LRS]/, '') < FIRST_DAY ? 'arch:' : 'f:') + day, kept = kv.get(at);
+    const kv = this.ctx.storage.kv, at = (day.replace(/^[LRS]/, '') < FIRST_DAY ? 'arch:' : day >= CLASSIC && day < 'L' ? 'f' + RULES + ':' : 'f:') + day, kept = kv.get(at);
     if (kept) { if (this.facts.size > 40) this.facts.clear(); this.facts.set(day, kept); return kept; }
     if (may.n-- <= 0) return undefined;
     try {
