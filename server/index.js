@@ -5,6 +5,8 @@
    The address itself is never stored. A vault's name is a keyed hash of it, and only the email service sees the address,
    to deliver the sign-in code. Needs one secret, RESEND_KEY; without it signing in is off and the rest still works. */
 import { DurableObject } from 'cloudflare:workers';
+/* The unlock (class Paid, one for everybody): who may use the extras. Phones are 'p' and a hash of a random number only that
+   phone knows, email accounts 'v' and the account's name. Table buys has one row for each payment or place on a friend code. */
 import { load, unload, facts, scoreOf, same, RUDE, stepsOf } from './board.js';
 
 const FROM = 'Rattle <hello@rattlegame.com>', DAILY_EMAILS = 90; // Resend's free plan stops at 100 a day
@@ -204,7 +206,7 @@ export class Days extends DurableObject {
   /* the board and its words for a day, worked out once with the game's own code and then kept. null: can't be checked just now */
   async factsOf(day, may) {
     if (this.facts.has(day)) return this.facts.get(day);
-    const kv = this.ctx.storage.kv, kept = kv.get('f:' + day);
+    const kv = this.ctx.storage.kv, at = (day.replace(/^[LRS]/, '') < FIRST_DAY ? 'arch:' : 'f:') + day, kept = kv.get(at);
     if (kept) { if (this.facts.size > 40) this.facts.clear(); this.facts.set(day, kept); return kept; }
     if (may.n-- <= 0) return undefined;
     try {
@@ -212,7 +214,7 @@ export class Days extends DurableObject {
       if (!same(await get(''))) { console.error('server/board.js is older than index.html: run node server/make-board.mjs'); return null; }
       const [words, clues] = await Promise.all([get('words.txt'), get('clues.json')]);
       load(words, JSON.parse(clues)); let f; try { f = facts(day); } finally { unload(); }
-      kv.put('f:' + day, f); this.facts.set(day, f); return f;
+      kv.put(at, f); this.facts.set(day, f); return f;
     } catch (e) { console.error('board', e.message); return null; }
   }
   /* made once and never shown: without it nobody can test whether an address has an account */
@@ -301,6 +303,51 @@ function lateEntry([key, id, e]) {
   if (date > at(1) || date < (e.o ? FIRST_OLD : FIRST_DAY) || !e.o && date < at(-24)) return null;
   return [key, id, { n: e.n.trim().slice(0, 14), t: e.t, p: e.p, ...(num(e.m, 1, 9e6) ? { m: e.m } : {}), ...(words ? { l: e.l } : {}), ...(e.o ? { o: 1 } : {}) }];
 }
+const PHONES = 10, MAILS = 3; // how many of each one payment opens, so that a payment can't be passed around. A place on a friend code opens one account
+/* Codes that open the unlock for free. Only a hash of each is here, because anyone can read this file; Nick has the code itself.
+   max: how many people. open: false turns a code off for anyone new, and those who used it keep the unlock. Never reuse a name */
+const CODES = { friends1: { hash: '294570f87aba71f155fa3fe3ab876dbb1b91790ff6989ab05a201c6540bebe9c', max: 25, open: true } };
+const codeOf = async c => { const h = typeof c === 'string' && c.length < 60 ? await sha('rattle friend code ' + c.toUpperCase().replace(/[^A-Z0-9]/g, '')) : ''; return Object.keys(CODES).find(k => CODES[k].hash === h); };
+export class Paid extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS buys (pay TEXT PRIMARY KEY, at INTEGER NOT NULL, off INTEGER NOT NULL) WITHOUT ROWID');
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS uses (n INTEGER PRIMARY KEY, pay TEXT NOT NULL, who TEXT NOT NULL, UNIQUE (pay, who))');
+    ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS uses_who ON uses (who)');
+  }
+  bought(pay, who) {
+    this.ctx.storage.sql.exec('INSERT INTO buys (pay, at, off) VALUES (?, ?, 0) ON CONFLICT (pay) DO NOTHING', pay, Date.now());
+    this.open(pay, who);
+  }
+  open(pay, who) {
+    const sql = this.ctx.storage.sql;
+    for (const w of who) {
+      if (w[0] === 'v' && sql.exec("SELECT count(*) AS c FROM uses WHERE pay = ? AND who LIKE 'v%'", pay).one().c >= (pay.startsWith('code:') ? 1 : MAILS)) continue;
+      sql.exec('INSERT INTO uses (pay, who) VALUES (?, ?) ON CONFLICT (pay, who) DO NOTHING', pay, w);
+    }
+    /* the newest phones stay */
+    sql.exec("DELETE FROM uses WHERE pay = ? AND who LIKE 'p%' AND n NOT IN (SELECT n FROM uses WHERE pay = ? AND who LIKE 'p%' ORDER BY n DESC LIMIT ?)", pay, pay, PHONES);
+  }
+  /* is there a payment or a code that stands for this phone or account? Then both may use it from now on */
+  check(who) {
+    for (const w of who) {
+      const r = this.ctx.storage.sql.exec('SELECT b.pay FROM uses u JOIN buys b ON b.pay = u.pay WHERE u.who = ? AND b.off = 0 LIMIT 1', w).toArray()[0];
+      if (r) { this.open(r.pay, who); return true; }
+    }
+    return false;
+  }
+  places(code) { return this.ctx.storage.sql.exec('SELECT count(*) AS c FROM buys WHERE pay LIKE ?', 'code:' + code + ':%').one().c; }
+  /* A place on a friend code, kept like a payment. Nothing here waits, so two people can't both take the last one. Someone who
+     has the unlock already, on this phone or with this account, doesn't use up another */
+  claim(code, max, open, who) {
+    if (this.check(who)) return 'on';
+    if (!open) return 'off';
+    const n = this.places(code); if (n >= max) return 'full';
+    this.bought(`code:${code}:${n + 1}`, who); return 'on';
+  }
+}
+
+
 function dayEntry(x) {
   if (!Array.isArray(x)) return null;
   if (typeof x[0] === 'string' && x[0][0] === 'C') return lateEntry(x);
@@ -362,6 +409,20 @@ async function answer(req, env) {
     const may = await days.mayEmail(ip); if (may !== 200) return no(may);
     const r = await vault(name).code(); if (!r.code) return r;
     return no(await sendCode(env, email, r.code) ? 200 : 502);
+  }
+  const paid = env.PAID.get(env.PAID.idFromName('all'));
+  if (path === '/api/code') {
+    const c = await codeOf(b.code); if (!c) return no(403);
+    return { status: 200, body: JSON.stringify({ is: !CODES[c].open ? 'off' : await paid.places(c) >= CODES[c].max ? 'full' : 'ok' }) };
+  }
+  if (path === '/api/unlock') {
+    if (typeof b.phone !== 'string' || !/^[0-9a-f]{48}$/.test(b.phone)) return no(400);
+    const s = SESSION.exec(b.key), who = ['p' + await sha(b.phone)], mail = !!s && await vault(s[1]).signedIn(s[2]);
+    if (mail) who.push('v' + s[1]);
+    if (b.code === undefined) return { status: 200, body: JSON.stringify({ on: await paid.check(who) }) };
+    const c = await codeOf(b.code); if (!c) return no(403); if (!mail) return no(401);
+    const is = await paid.claim(c, CODES[c].max, CODES[c].open, who);
+    return { status: 200, body: JSON.stringify({ on: is === 'on', is }) };
   }
   const m = SESSION.exec(b.key); if (!m) return no(401);
   if (path === '/api/leave') return vault(m[1]).leave(m[2]);

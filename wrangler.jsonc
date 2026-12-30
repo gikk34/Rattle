@@ -14,8 +14,8 @@
   "workers_dev": true,
   // RESEND_KEY, which sends the sign-in codes, is set in the Cloudflare dashboard. This keeps a publish from wiping it.
   "keep_vars": true,
-  "durable_objects": { "bindings": [{ "name": "VAULT", "class_name": "Vault" }, { "name": "DAYS", "class_name": "Days" }] },
-  // Never remove or rename these classes: a migration that deletes one deletes its scores.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Vault", "Days"] }],
+  "durable_objects": { "bindings": [{ "name": "VAULT", "class_name": "Vault" }, { "name": "DAYS", "class_name": "Days" }, { "name": "PAID", "class_name": "Paid" }] },
+  // Never remove or rename these classes: a migration that deletes one deletes its scores, or who has paid.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Vault", "Days"] }, { "tag": "v2", "new_sqlite_classes": ["Paid"] }],
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "7288", "simple": { "limit": 60, "period": 60 } }]
 }
