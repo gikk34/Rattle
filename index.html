@@ -125,6 +125,7 @@ details{background:var(--deep);border-radius:16px;padding:4px 16px}summary{min-h
 .tvw{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;align-content:start}.tvw li{position:relative;overflow:hidden;display:flex;align-items:center;gap:.9rem;background:var(--deep);border-radius:.7rem;padding:.35rem 1rem;font-size:1.5rem;font-weight:700}.tvw li>*{position:relative}.tvw li>u{position:absolute;left:0;top:0;bottom:0;background:#3f6150;transition:width .3s}.tvw span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvw b{color:var(--good);font-variant-numeric:tabular-nums}.tvw small{font-size:1.1rem;font-weight:500;color:var(--soft)}.tvb span{display:grid;line-height:1.25}.tvb small{font-weight:500}.tvw .out{opacity:.55}.tvw .at{min-width:1.1em;color:var(--soft)}
 .tvrun{display:grid;place-content:center;justify-items:center;gap:1rem;width:min(40vw,90vh);text-align:center}.tvrun .pic{width:22rem;height:13.6rem}
 .tv .win{border-width:.3rem;border-radius:1.3rem;padding:1rem 1.2rem}.tv .win h2,.tv .win.all h2{font-size:3rem}.tv .win .at{font-size:1.1rem}.tv .win .sc{font-size:1.4rem}.tv .win .sc b{font-size:4rem;margin-right:.1em}.tv .win ul{display:none}.tvz{grid-template-columns:1fr 1.15fr}.tvz .tvw li{font-size:2rem;padding:.5rem 1.2rem}.tvz .tvw small{font-size:1.3rem}.tvz .no{opacity:.4}.tvz .new{animation:win .45s cubic-bezier(.2,1.5,.4,1)}.tvs{display:grid;place-content:center;text-align:center;min-height:24rem}.tvs>h2{font-size:3.4rem;animation:lit2 .6s ease-in-out infinite alternate}@keyframes lit2{from{opacity:.55}}.tv .tvs .win{padding:2.4rem 2.6rem;min-width:32rem}.tv .tvs .win h2{font-size:5.4rem}.tv .tvs .win .at{font-size:1.6rem}.tv .tvs .win .sc{font-size:1.9rem}.tv .tvs .win .fly{width:2rem;height:2rem;border-radius:.4rem}@media(orientation:portrait){.tvz{grid-template-columns:minmax(0,1fr)}.tv .tvs .win{min-width:0}}
+.look{flex:1;display:grid;place-content:center;justify-items:center;gap:18px;min-height:80vh;text-align:center}.look .pic{width:168px;height:104px}.onTv{display:flex;gap:14px;align-items:center;background:var(--tray);border:4px solid var(--brass);border-radius:22px;padding:14px 16px}.onTv .pic{flex:none}.onTv text,.look text{--f:12px}.onTv h3{line-height:1.25;margin-bottom:3px}.onTv p{color:#e6d3b3;line-height:1.35}.onTv b{color:var(--good)}.onTv a{display:inline-block;margin-top:8px;color:var(--ink);font-weight:700}
 .tvk{font-size:1.25rem;min-height:1.7em}.tvk b{color:var(--good)}
 @media(orientation:portrait){.tv{font-size:calc(min(1.9vw,1.35vh)*var(--z,1))}.tv,.tv body{overflow:auto}.tv #app{--W:min(88vw,54vh)}.tvl,.tvp,.tvr,.tvr.two2{grid-template-columns:minmax(0,1fr)}.tv .tray,.tvq:not(.s),.tvrun{justify-self:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -361,6 +362,7 @@ const sizeSeg=c=>seg('size','Board',[4,5,6].map(n=>[n,sq(n)]),c.size);
 const tile=(x,y,l='',w=24,f='var(--honey)')=>`<rect x="${x}" y="${y+2}" width="${w}" height="${w}" rx="5" fill="var(--honeylo)"/><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="5" fill="${f}"/>${l?`<text x="${x+w/2}" y="${y+w/2+(w<20?4:5.5)}">${l}</text>`:''}`;
 const rim=(x,y,l,c)=>tile(x,y,l)+`<rect x="${x+1.5}" y="${y+1.5}" width="21" height="21" rx="4" fill="none" stroke="${c}" stroke-width="3"/>`;
 const pic=x=>`<svg class="pic" viewBox="0 0 84 52" aria-hidden="true">${x}</svg>`;
+const TVPIC=pic('<rect x="8" y="2" width="68" height="42" rx="6" fill="var(--honeylo)"/><rect x="12" y="6" width="60" height="34" rx="3" fill="var(--deep)"/><path d="M26 50h32" stroke="var(--honeylo)" stroke-width="4" stroke-linecap="round"/>'+['W','I','N'].map((l,i)=>tile(15+i*19,14,l,16,i===1?'var(--good)':'var(--honey)')).join(''));
 const GAMES={
  classic:{name:'Classic',line:'Hunt long words, crack one clue',pic:pic(tile(2,0,'S')+tile(29,0,'P')+tile(56,0,'E')+tile(2,26,'L')+tile(29,26,'L')+tile(56,26,'?',24,'var(--good)'))},
  steal:{name:'Steal',line:'First to a word keeps it',pic:pic(tile(2,13,'M')+tile(56,13,'E')+tile(29,13,'I',24,'var(--good)')+'<path d="M41 1v7M31 3l3 6M51 3l-3 6" stroke="var(--hot)" stroke-width="3" stroke-linecap="round"/>')},
@@ -938,9 +940,10 @@ const LV={froze:0,thaw:0,
  peers(){const seen=new Set(),o=[];for(const p of this.R?.peers()||[]){const q=p.presence;if(p.kind!=='viewer'||typeof q.id!=='string'||typeof q.name!=='string'||seen.has(q.id))continue;seen.add(q.id);o.push({peer:p.peer,me:p.sameTab,id:q.id.slice(0,12),name:q.name.slice(0,14)||'Player',c:q.c,w:q.w,h:q.hh||q.h,f:q.f,n:q.n,k:q.k,u:q.u})}return o.slice(0,12)},
  hostPeer(){return this.peers().filter(p=>p.h&&typeof p.h==='object'&&p.h.cfg).sort((a,b)=>b.h.v-a.h.v||(a.peer<b.peer?-1:1))[0]},
  host(){return!!this.hostPeer()?.me},
- /* the winner comes up on a TV first. This phone waits for that, unless its player would rather not */
- tease(h){let t=this.tz;if(t?.seed!==h.seed){const f=this.R.peers().some(p=>'tv'in p.presence)&&finaleOf(h,this);t=this.tz={seed:h.seed,to:f?Date.now()+f.win+1500:0};if(f)setTimeout(()=>t.go(),f.win+1550);t.go=()=>{t.to=0;if(this.h?.seed===h.seed&&this.h.phase==='results'&&this.R){this.sig='';this.update()}}}
-  if(Date.now()>=t.to)return false;show('wait',top()+'<div class="col"><h2>Look at the TV!</h2><p>It’s showing the final scores, from last place to the winner.</p><button class="btn" id="now">Show them here now</button></div>');wireTop(home);$('#now').onclick=()=>t.go();return true},
+ /* while a TV reveals the winner, phones only say to look at the TV: no scores and no buttons (Nick's choice). h is the game that ended */
+ tease(h){let t=this.tz;if(t?.seed!==h.seed){const f=this.R.peers().some(p=>'tv'in p.presence)&&finaleOf(h,this);t=this.tz={seed:h.seed,to:f?Date.now()+f.end:0};
+   if(f)setTimeout(()=>{t.to=0;if(this.tz===t&&this.R&&this.h?.phase!=='play'){this.sig='';this.update()}},f.end)}
+  if(Date.now()>=t.to)return false;if(screen!=='look')show('look',`<div class="look">${TVPIC}<h2>Look at the TV!</h2></div>`);return true},
  /* a TV is showing this code and nobody has started the party yet: the first phone here does */
  opens(){return WEB&&Date.now()-this.since>1500&&this.R.peers().some(p=>p.presence.tv===1)&&!!this.peers().sort((a,b)=>a.peer<b.peer?-1:1)[0]?.me},
  /* a Ladder run on a newer clock goes out as hh, which older pages don't read: they are told to close and reopen Rattle */
@@ -960,7 +963,7 @@ const LV={froze:0,thaw:0,
   if(!hp&&!this.h&&this.opens()){this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});return this.update()}
   if(!hp){if(!this.h&&Date.now()-this.since<(this.peers().length>1?15000:5000))return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host, or close and reopen Rattle on both phones.')}return}
   this.lost=0;const me=this.peers().find(p=>p.me);if(!hp.me&&me?.h)this.R.presence({h:null,hh:null}).catch(()=>{});
-  const h=hp.h;this.h=h;const now=Date.now();
+  const h=hp.h;this.h=h;const now=Date.now();if(h.phase!=='lobby')this.was=h;
   if(h.phase==='play'){if(this.seed!==h.seed){this.froze=this.thaw=0;this.seed=h.seed;this.words=[];this.times=[];this.own={};this.half=this.repeats(h);this.sig='';this.end=now+h.left;const self=this,run=isRun(h.cfg),sud=isSud(h.cfg),own=run||sud,timed=h.cfg.steal||h.cfg.ladder,was=store.get('liverun',null);if(was&&was.id===myId&&was.s===h.seed){this.words=was.w;this.times=was.t}
     tally('begin',h.seed,'live',null);play({b:board(h.seed,h.cfg),hint:h.cfg.hint,secs:h.cfg.secs,sudden:sud,end:run?this.end-span(h.cfg)+LEG:sud?this.end-span(h.cfg)+SUD0*1000:this.end,words:this.words,half:this.half,label:'Round '+h.round,leave:home,onCount(n){if(n)store.set('liverun',{id:myId,s:h.seed,w:self.words,t:self.times});const f=self.finds();self.R?.presence({c:{s:h.seed,n},...(timed||f.l.length<2400?{f}:{})}).catch(()=>{})},
      ...(h.cfg.ladder?{times:self.times,onFind(){self.times.push(sinceStart());if(own)store.set('liverun',{id:myId,s:h.seed,w:self.words,t:self.times});if(!sud&&self.words.length===board(h.seed,h.cfg).ladder.length)self.end=Date.now()+700}}:{}),
@@ -972,7 +975,7 @@ const LV={froze:0,thaw:0,
    else if(!hp.me&&!this.froze&&!h.paused&&now+h.left<this.end){this.end=now+h.left;if(P&&h.cfg.ladder)P.stop=Math.min(P.stop||1/0,this.end);else if(P)P.end=this.end}
    if(ownPace(h.cfg)&&!P&&this.seed===h.seed)this.waiting();
    this.strip();this.hold(h)}
-  else if(h.phase==='lobby'){if(P&&screen==='play'){tally('mark');P=null;lock?.release().catch(()=>{});lock=null}this.hold(h);lobby()}else if(h.phase==='results'){liveResults();this.ready()}},
+  else if(h.phase==='lobby'){if(P&&screen==='play'){tally('mark');P=null;lock?.release().catch(()=>{});lock=null}this.hold(h);if(!(this.was?.seed===this.seed&&openEnd(this.was)&&this.tease(this.was)))lobby()}else if(h.phase==='results'){liveResults();this.ready()}},
  /* the last word list heard from each player this round, so someone who has dropped out still gets their points */
  note(h){if(h?.phase!=='play')return;if(this.heard?.seed!==h.seed)this.heard={seed:h.seed,by:new Map()};const by=this.heard.by;
   for(const p of this.peers()){if(p.w?.s!==h.seed&&p.f?.s!==h.seed)continue;const x=this.list(p,h.seed);if(p.w?.s===h.seed||x.words.length>=(by.get(p.id)?.words.length||0))by.set(p.id,x)}},
@@ -1034,7 +1037,7 @@ setInterval(()=>{LV.tickHost();LV.last();if(LV.R)LV.ready()},500);
 function draw(t){if(LV.sig===t)return;LV.sig=t;show('wait',top()+`<div class="col"><h2>${esc(t)}</h2></div>`);wireTop(home)}
 function liveHome(msg='',code=''){show('live',top()+`<div class="col"><h2>${WEB?'Play together':'Live party'}</h2><div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"></div>
  <button class="btn hot" id="make">${WEB?'Start a game':'Start a party'}</button><div class="opt"><h3>${WEB?'Join with a code':'Join a party'}</h3><div class="row"><input id="rcode" aria-label="Party code" placeholder="4 letters" maxlength="4" autocapitalize="characters" autocomplete="off"><button class="btn" id="join">Join</button></div></div>
- <p class="err" id="msg" role="status">${esc(msg)}</p><p class="soft">${WEB?'No sign-in. Start a game, then text the invite link to whoever’s playing. Scores and canceled words show up on every phone when time runs out.':'Everyone opens this page, signed in to Claude, after you’ve invited them with Share. No accounts? Use Two phones instead.'}</p></div>`);
+ <p class="err" id="msg" role="status">${esc(msg)}</p>${WEB?`<section class="onTv" id="onTv">${TVPIC}<div><h3>In the same room? Put it on the TV</h3><p>Open <b>rattlegame.com/tv</b> on a TV, laptop or iPad. You play on your phones, and it shows the board, the clock and who wins.</p>${Math.min(innerWidth,innerHeight)>=600?'<a href="tv">Use this screen as the TV</a>':''}</div></section>`:''}<p class="soft">${WEB?'No sign-in. Start a game, then text the invite link to whoever’s playing. Scores and canceled words show up on every phone when time runs out.':'Everyone opens this page, signed in to Claude, after you’ve invited them with Share. No accounts? Use Two phones instead.'}</p></div>`);
  wireTop(home);$('#me').oninput=e=>store.set('me',e.target.value.trim());
  const go=async(code,make)=>{if(!store.get('me','')){$('#msg').textContent='Add your name first, so the leaderboard knows who you are.';$('#me').focus();return}$('#make').disabled=$('#join').disabled=true;$('#msg').textContent='Connecting…';try{await LV.open(code,make)}catch(e){console.warn('party',e?.code||e);if(screen==='live'){$('#make').disabled=$('#join').disabled=false;$('#msg').textContent=e?.code==='off'||e?.code==='not_granted'||e?.code==='not_permitted'?'Live parties aren’t available here. Sign in to Claude and open the page from the invite, or use Pass the phone.':'Couldn’t connect. Try again in a moment.'}}};
  $('#make').onclick=()=>go(rand4(),true);$('#join').onclick=()=>{const c=$('#rcode').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?go(c,false):$('#msg').textContent='Party codes are 4 letters.'};
@@ -1295,6 +1298,7 @@ function finaleOf(h,L){const c=h.cfg,m=c.match,who=h.rn||{},sud=isSud(c),best=m?
  else{const pts=x=>sud?mins(x):c.ladder?`${x} word${x===1?'':'s'}`:`${x.toLocaleString()} point${x===1?'':'s'}`;all=Object.keys(who).map(i=>{const t=+h.tot?.[i]||0,w=+h.wins?.[i]||0;return{name:String(who[i]).slice(0,14),v:best?w*1e7+t:t,w,show:best?`${w} won`:pts(t),sub:best?pts(t):''}})}
  all.sort((x,y)=>y.v-x.v);if(all.length<2||!(all[0].v>0))return null;
  const top=best?1:all.filter(x=>x.v===all[0].v).length,low=all.length-top,step=low?Math.max(600,Math.min(1500,9000/low)):0,win=1200+step*low+(low?2200:800);return{all,top,low,step,win,end:win+5000}}
+const openEnd=h=>!!h&&h.phase!=='lobby'&&!h.champ&&(!h.cfg.match||h.cfg.match==='open')&&h.round-(h.phase==='play')>1;
 const NOLINK='Can’t connect. Trying again…';
 const TV=Object.assign(Object.create(LV),{R:null,h:null,heard:null,code:'',seed:'',end:0,held:0,back:0,fin:null,shown:'',open:true,typed:false,said:null,since:0,run:0,sig:'',msg:'',
  /* as: false when this is not a TV. A reload keeps the party */
@@ -1332,7 +1336,7 @@ const TV=Object.assign(Object.create(LV),{R:null,h:null,heard:null,code:'',seed:
  /* The winner is revealed once, when the whole game is over and this screen saw it being played: the match has a winner, or the host
     ends a game without a set length, of 2 rounds or more, by going to pick another. Never between rounds */
  ended(h,was,now){if(h.phase==='play'){this.fin=null;return}let of=null;if(h.phase==='results'&&h.champ&&this.seed===h.seed&&this.shown!==h.seed)of=h;
-  else if(h.phase==='lobby'&&was&&was.phase!=='lobby'&&!was.champ&&(!was.cfg.match||was.cfg.match==='open')&&was.round-(was.phase==='play')>1)of=was;
+  else if(h.phase==='lobby'&&openEnd(was))of=was;
   if(!of)return;this.shown=of.seed;const f=finaleOf(of,this);if(f)this.fin={...f,seed:of.seed,at:now}},
  stage(now=Date.now()){const f=this.fin,t=now-f.at;return t>=f.end?-1:t>=f.win?f.low+2:t<1200?0:Math.min(f.low+1,1+Math.floor((t-1200)/(f.step||1)))},
  finale(){const f=this.fin,n=this.stage(),{all,top,low}=f,won=n===low+2,names=all.slice(0,top).map(x=>x.name);if(n<0){this.fin=null;LV.cheered=this.h.seed;return this.draw()}
