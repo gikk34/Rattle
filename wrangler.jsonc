@@ -1,11 +1,12 @@
 {
-  // Cloudflare serves this folder as it is; .assetsignore lists what stays out. A push to main publishes it.
+  // A push to main publishes the site. build/make.mjs first makes dist/, a copy that is hard to read, and that is what players get.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rattle",
   "compatibility_date": "2026-12-28",
-  // server/index.js answers /api/ and keeps the scores. Everything else is a file from this folder.
+  // server/index.js answers /api/ and keeps the scores. Everything else is a file from dist/.
   "main": "server/index.js",
-  "assets": { "directory": ".", "binding": "ASSETS" },
+  "build": { "command": "node build/make.mjs" },
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
   // index.html sends www to the main address, so nobody ends up with two sets of scores.
   "routes": [
     { "pattern": "rattlegame.com", "custom_domain": true },
