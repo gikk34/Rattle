@@ -5,6 +5,7 @@ Rattle Letter game
 Find words in a tray of letter tiles, scored by letter value. Play together on separate phones, pass one phone around, or play solo.
 
 - `index.html`: the whole game
+- `tv.html`: rattlegame.com/tv, the short address for a TV or laptop; the TV screen itself is in `index.html`
 - `words.txt`: the word list, based on the public domain ENABLE list
 - `net.js`: passes encrypted messages between phones through free public MQTT relays
 - `mqtt.min.js`: [MQTT.js](https://github.com/mqttjs/MQTT.js), MIT license

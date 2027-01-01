@@ -479,6 +479,8 @@ async function answer(req, env) {
 const OLD = 'https://gikk34.github.io';
 export default {
   async fetch(req, env) {
+    /* a TV's keyboard may type rattlegame.com/TV; /tv itself is the file tv.html and never gets here */
+    const u = new URL(req.url); if (req.method === 'GET' && u.pathname !== '/tv' && /^\/tv\/?$/i.test(u.pathname)) return Response.redirect(u.origin + '/tv', 302);
     const old = /^\/api\/(days|board)$/.test(new URL(req.url).pathname) && req.headers.get('Origin') === OLD;
     const h = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...(old ? { 'Access-Control-Allow-Origin': OLD, 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } : {}) };
     if (req.method === 'OPTIONS') return new Response(null, { status: old ? 204 : 403, headers: h });

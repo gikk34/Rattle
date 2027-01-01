@@ -108,6 +108,24 @@ details{background:var(--deep);border-radius:16px;padding:4px 16px}summary{min-h
 .stick{position:sticky;bottom:0;z-index:4;margin:0 -16px -28px;padding:10px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#23453600,var(--bg) 14px)}.stick{display:flex;gap:10px}.stick .btn{flex:none;font-size:17px;min-height:52px}.stick .btn.hot{flex:1;font-size:18px}.stick .btn:not(.hot){padding:10px 14px;border:2px solid var(--line)}.cust{scroll-margin-top:12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:680px){.home{grid-template-columns:1fr 1fr;flex:1}.res.w{grid-template-columns:1fr 1fr}}
+/* the TV screen: everything in rem, which follows the screen's size, so it reads from a sofa and never needs scrolling. No cqw or aspect-ratio, which older TVs lack */
+.tv{font-size:calc(min(1.25vw,2.2vh)*var(--z,1))}.tv,.tv body{overflow:hidden}.tv body{font-size:1rem;line-height:1.35}.tv #app{max-width:none;min-height:0;height:auto;padding:1.6rem 2.4rem;gap:0;--W:min(54vw,calc(100vh - 4rem))}
+.tv h1{font-size:3rem}.tv h2{font-size:2.3rem}.tv h3{font-size:1.5rem}.tv .soft{color:var(--soft);font-size:1.2rem}.tv .btn{font-size:1.1rem;padding:.5em 1em;border-radius:.7em;min-height:0}.tv input{font-size:1.6rem;min-height:0;padding:.35em .6em;border-radius:.5em;letter-spacing:.12em;text-transform:uppercase}
+.tvg{display:grid;gap:2.4rem;align-items:center;min-height:calc(100vh - 3.2rem)}.tvg>*{display:grid;gap:1.1rem;align-content:center}
+.tvl{grid-template-columns:auto 1fr}.tvp{grid-template-columns:auto 1fr;align-items:stretch}.tvr{grid-template-columns:1.15fr 1fr 1fr;align-items:start;align-content:center}.tvr.two2{grid-template-columns:1fr 1fr}.tvr>*{align-content:start}
+.tvq{display:block;background:#fff;border-radius:1rem;padding:1rem;width:27rem;height:27rem}.tvq svg{display:block;width:100%;height:100%}.tvq.s{width:8.4rem;height:8.4rem;padding:.4rem;border-radius:.5rem;flex:none}
+.tvc{font-size:8rem;line-height:1;font-weight:800;letter-spacing:.08em}.tvj{display:flex;gap:1.1rem;align-items:center;font-size:1.15rem;line-height:1.3}.tvj b{display:block;font-size:2.6rem;line-height:1.1;letter-spacing:.08em}
+.tv .chips{gap:.6rem}.tv .chip{font-size:1.5rem;border-radius:.6rem;padding:.2em .7em;gap:.5em}.tvf{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}.tvf input{width:7.5em}.tv .err{font-size:1.2rem}
+.tv .pic{width:8.4rem;height:5.2rem}.tvn{display:flex;gap:1.3rem;align-items:center;background:var(--tray);border:.25rem solid var(--brass);border-radius:1.2rem;padding:1rem 1.4rem}.tvn p{color:#e6d3b3;font-size:1.3rem}
+.tv .tray{--q:calc(var(--W)*.0092);width:var(--W);height:var(--W);margin:0;border-width:.3rem;padding:0;display:grid;place-items:center;align-self:center}.tv .grid{width:calc(var(--W)*.91);height:calc(var(--W)*.91);aspect-ratio:auto;gap:3%;grid-template-rows:repeat(var(--n),minmax(0,1fr))}
+.tv .grid .t{font-size:calc(46*var(--q)/var(--n));gap:calc(8*var(--q)/var(--n));box-shadow:0 calc(.9*var(--q)) 0 var(--honeylo)}.tv .grid .t i{font-size:calc(17*var(--q)/var(--n))}.tv .grid .t em{font-size:calc(17*var(--q)/var(--n));padding:calc(3.5*var(--q)/var(--n)) calc(5*var(--q)/var(--n)) calc(2.5*var(--q)/var(--n));border-radius:calc(8*var(--q)/var(--n));left:calc(-6.5*var(--q)/var(--n));top:calc(-2.25*var(--q))}
+.tv .grid .t[class*=b]{box-shadow:inset 0 0 0 calc(5*var(--q)/var(--n)) var(--rim),0 calc(.9*var(--q)) 0 var(--honeylo)}.tv .count{top:0;right:0;bottom:0;left:0;font-size:calc(30*var(--q));text-align:center}.tv .count small{display:block;font-size:calc(8*var(--q));line-height:1.3}
+.tvp>.side{grid-template-rows:auto auto 1fr auto;align-content:stretch}.tvt{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;font-size:1.3rem}.tvt b{font-size:6rem;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.low .tvt b{color:var(--hot)}.tv .bar{height:.8rem}
+.tv #clue{font-size:1rem;border-width:.25rem;border-radius:1rem;padding:.7rem 1rem .9rem}.tv .ch{font-size:1.15rem}.tv .sl{gap:.25rem}.tv .sl i{flex:0 1 2.1rem;height:2.3rem;font-size:1.1rem;border-width:.13rem;border-radius:.4rem}.tv .cd{font-size:1.6rem!important;margin-top:.5rem}
+.tvw{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;align-content:start}.tvw li{position:relative;overflow:hidden;display:flex;align-items:center;gap:.9rem;background:var(--deep);border-radius:.7rem;padding:.35rem 1rem;font-size:1.5rem;font-weight:700}.tvw li>*{position:relative}.tvw li>u{position:absolute;left:0;top:0;bottom:0;background:#3f6150;transition:width .3s}.tvw span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvw b{color:var(--good);font-variant-numeric:tabular-nums}.tvw small{font-size:1.1rem;font-weight:500;color:var(--soft)}.tvb span{display:grid;line-height:1.25}.tvb small{font-weight:500}.tvw .out{opacity:.55}.tvw .at{min-width:1.1em;color:var(--soft)}
+.tvrun{display:grid;place-content:center;justify-items:center;gap:1rem;width:min(40vw,90vh);text-align:center}.tvrun .pic{width:22rem;height:13.6rem}
+.tv .win{border-width:.3rem;border-radius:1.3rem;padding:1rem 1.2rem}.tv .win h2,.tv .win.all h2{font-size:3rem}.tv .win .at{font-size:1.1rem}.tv .win .sc{font-size:1.4rem}.tv .win .sc b{font-size:4rem;margin-right:.1em}.tv .win ul{display:none}.tvk{font-size:1.25rem;min-height:1.7em}.tvk b{color:var(--good)}
+@media(orientation:portrait){.tv{font-size:calc(min(1.9vw,1.35vh)*var(--z,1))}.tv,.tv body{overflow:auto}.tv #app{--W:min(88vw,54vh)}.tvl,.tvp,.tvr,.tvr.two2{grid-template-columns:minmax(0,1fr)}.tv .tray,.tvq:not(.s),.tvrun{justify-self:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -121,6 +139,9 @@ details{background:var(--deep);border-radius:16px;padding:4px 16px}summary{min-h
 {
 /* This one file is both versions. The website loads net.js first, which sets RattleNet; inside Claude it is absent. */
 const WEB=!!window.RattleNet;
+/* TVs run older browsers than phones do */
+for(const C of[Array,String])C.prototype.at||Object.defineProperty(C.prototype,'at',{value(i){return this[i<0?this.length+i:i]},configurable:true,writable:true});
+Object.hasOwn||=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 /* anonymous counts, website only (stats.js). A fault there must never stop a game */
 const tally=(f,...a)=>{try{window.RattleTally?.[f](...a)}catch(e){console.warn('count',e)}};
 /* ---------- basics ---------- */
@@ -916,6 +937,8 @@ const LV={froze:0,thaw:0,
  peers(){const seen=new Set(),o=[];for(const p of this.R?.peers()||[]){const q=p.presence;if(p.kind!=='viewer'||typeof q.id!=='string'||typeof q.name!=='string'||seen.has(q.id))continue;seen.add(q.id);o.push({peer:p.peer,me:p.sameTab,id:q.id.slice(0,12),name:q.name.slice(0,14)||'Player',c:q.c,w:q.w,h:q.hh||q.h,f:q.f,n:q.n,k:q.k,u:q.u})}return o.slice(0,12)},
  hostPeer(){return this.peers().filter(p=>p.h&&typeof p.h==='object'&&p.h.cfg).sort((a,b)=>b.h.v-a.h.v||(a.peer<b.peer?-1:1))[0]},
  host(){return!!this.hostPeer()?.me},
+ /* a TV is showing this code and nobody has started the party yet: the first phone here does */
+ opens(){return WEB&&Date.now()-this.since>1500&&this.R.peers().some(p=>p.presence.tv===1)&&!!this.peers().sort((a,b)=>a.peer<b.peer?-1:1)[0]?.me},
  /* a Ladder run on a newer clock goes out as hh, which older pages don't read: they are told to close and reopen Rattle */
  pub(h){if(WEB&&!h.ses&&this.h?.ses)h={...h,ses:this.h.ses};if(!h.uw&&this.h?.uw)h={...h,uw:this.h.uw}; /* the session's stats, and the ladder and secret words already played, outlive every round, match and change of game */
   this.h=h;this.sent=Date.now();this.R?.presence(isRun(h.cfg)&&h.cfg.up&&h.phase!=='lobby'?{h:null,hh:h}:{h,hh:null}).catch(()=>{})},
@@ -930,6 +953,7 @@ const LV={froze:0,thaw:0,
   this.off=R.onPeers(()=>this.update(),()=>{if(this.R===R){this.R=null;liveHome('You were disconnected from the party.')}});
   if(make)this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});this.update()},
  update(){if(!this.R)return;if(WEB)this.swap();const hp=this.hostPeer();this.note(hp?.h);this.topped();
+  if(!hp&&!this.h&&this.opens()){this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});return this.update()}
   if(!hp){if(!this.h&&Date.now()-this.since<(this.peers().length>1?15000:5000))return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host, or close and reopen Rattle on both phones.')}return}
   this.lost=0;const me=this.peers().find(p=>p.me);if(!hp.me&&me?.h)this.R.presence({h:null,hh:null}).catch(()=>{});
   const h=hp.h;this.h=h;const now=Date.now();
@@ -1013,7 +1037,7 @@ function liveHome(msg='',code=''){show('live',top()+`<div class="col"><h2>${WEB?
  if(code){$('#rcode').value=code;if(store.get('me',''))go(code,false);else $('#msg').textContent='Add your name, then tap Join.'}}
 const takeBtn='<button class="link" id="take">Host gone? Take over</button>';
 function lobby(){const h=LV.h,host=LV.host(),ps=LV.peers(),sig='L'+host+JSON.stringify([h.cfg,ps.map(p=>[p.id,p.name])]);if(LV.sig===sig)return;LV.sig=sig;const y=screen==='lobby'?scrollY:0;
- show('lobby',top()+`<div class="col"><div class="row inv"><div><p class="soft">Party code</p><p class="code">${esc(LV.code)}</p></div>${WEB?'<button class="btn" id="inv">Text the invite link</button>':''}</div><div><h3>${ps.length} here</h3><ul class="chips">${ps.map(p=>`<li class="chip">${esc(p.name)}${p.me?' (you)':''}</li>`).join('')}</ul></div>
+ show('lobby',top()+`<div class="col"><div class="row inv"><div><p class="soft">Party code</p><p class="code">${esc(LV.code)}</p></div>${WEB?'<button class="btn" id="inv">Text the invite link</button>':''}</div>${WEB?'<p class="soft">Want it on a big screen? Open <b>rattlegame.com/tv</b> on a TV, laptop or tablet and type this code there.</p>':''}<div><h3>${ps.length} here</h3><ul class="chips">${ps.map(p=>`<li class="chip">${esc(p.name)}${p.me?' (you)':''}</li>`).join('')}</ul></div>
  ${host?`<h2>Pick a game</h2>${options(h.cfg,true,true,ps.length)}${session(h)}<div class="stick"><button class="btn" id="tocust">Customize</button><button class="btn hot" id="go">Start round 1</button></div>`:`<h3>Waiting for ${esc(LV.hostPeer()?.name||'the host')} to start</h3>${briefing(h.cfg,ps.length)}${takeBtn}${session(h)}`}</div>`);
  scrollTo(0,y);wireTop(home);if(WEB)$('#inv').onclick=async e=>{const url=location.origin+location.pathname+'#'+LV.code;try{if(navigator.share)await navigator.share({text:'Play Rattle with me',url});else{await navigator.clipboard.writeText(url);e.target.textContent='Link copied'}}catch(x){if(x?.name!=='AbortError')e.target.textContent=url}};
  if(host){$('#go').onclick=()=>LV.start();wireOpts(()=>{LV.pub({...LV.h,cfg:{...cfg}});LV.update()})}else $('#take').onclick=()=>LV.take()}
@@ -1049,8 +1073,10 @@ function winner(h,b,rows,who){if(rows.length<2)return'';const c=h.cfg,sud=isSud(
  if(ch&&m!=='b1'){const src=best?h.wins||{}:h.tot,num=x=>sud&&!best?mins(x):x,ids=Object.keys(who).filter(i=>i!==ch).sort((x,y)=>(src[y]||0)-(src[x]||0));at='Match winner';h2=name(ch,who[ch]||'Someone who left');sc=[num(src[ch]||0),best?'rounds won':of?'words in all':sud?'in all':'points in all'];rest=ids.map(i=>[name(i,who[i]),num(src[i]||0)])}
  else{const top=rows.filter(r=>val(r)===val(rows[0])),none=!sud&&!rows[0].pts,names=top.map(r=>name(r.id,r.name)).sort((x,y)=>(y==='You')-(x==='You'));if(ch)at='Winner';h2=none?'Nobody scored':top.length>1?'It’s a tie':names[0]==='You'?'You win':names[0]+' wins';sc=none?null:[amt(rows[0]),word(rows[0])+(top.length>1?', '+(names.length>2?names.slice(0,-1).join(', ')+' and '+names.at(-1):names.join(' and ')):'')];rest=none?[]:rows.filter(r=>!top.includes(r)).map(r=>[name(r.id,r.name),amt(r)])}
  const key=h.seed,go=LV.cheered!==key;LV.cheered=key;return`<div class="win${ch?' all':''}${go?' go':''}">${ch&&go?[...Array(12)].map((_,i)=>`<i class="fly" aria-hidden="true" style="left:${4+i*8}%;animation-delay:${i*7%12*35}ms"></i>`).join(''):''}<p class="at">${at}</p><h2>${esc(h2)}</h2>${sc?`<p class="sc"><b>${sc[0]}</b> ${esc(sc[1])}</p>`:''}${rest.length?`<ul>${rest.map(([n,x])=>`<li><span>${esc(n)}</span><b>${x}</b></li>`).join('')}</ul>`:''}</div>`}
+/* everyone's word lists for a finished round, as h and this screen's own ears have them */
+function roundOf(h,L){const late=L.late(h),ps=[...L.players(h).filter(p=>!late.some(x=>x.id===p.id)).map(p=>h.all?{...p,words:null}:p),...late];ps.push(...L.gone(ps,h.seed));return ps.filter(p=>p.words||h.rn?.[p.id]).map(p=>({id:p.id,name:p.name,words:p.words||[],t:p.t,half:p.half}))}
 function liveResults(){const h=LV.h,host=LV.host();if(LV.seed!==h.seed){LV.seed=h.seed;LV.words=[]}
- const late=LV.late(h);let ps=[...LV.players(h).filter(p=>!late.some(x=>x.id===p.id)).map(p=>h.all?{...p,words:null}:p),...late];ps.push(...LV.gone(ps,h.seed));ps=ps.filter(p=>p.words||h.rn?.[p.id]).map(p=>({id:p.id,name:p.name,words:p.words||[],t:p.t,half:p.half}));const sig='R'+host+JSON.stringify([h.seed,h.tot,ps]);if(LV.sig===sig)return;LV.sig=sig;
+ const late=LV.late(h),ps=roundOf(h,LV),sig='R'+host+JSON.stringify([h.seed,h.tot,ps]);if(LV.sig===sig)return;LV.sig=sig;
  const b=board(h.seed,h.cfg),rows=judge(b,ps,{...h.cfg,count:h.count}),m=h.cfg.match,who=h.rn||{},own=(late.some(x=>x.id===myId)||LV.peers().find(p=>p.me)?.w?.s===h.seed)&&rows.find(r=>r.id===myId); /* after a reload this phone's list is gone from the round, but not from its memory */
  if(h.cfg.rep&&own)LV.keepUsed(h,scored(own));if(own&&(!h.cfg.ladder||isSud(h.cfg)))FAV.add(h.seed,own.ws.map(x=>x.w));if(WEB&&own&&rows.length>1)meet(LV.peers().filter(p=>!p.me&&rows.some(r=>r.id===p.id)));if(rows.length>1&&rows.every(r=>r.name!=='Player'))LB.record(h.seed,h.cfg,rows,false);if(!rows.length)return draw('Waiting for the next round…');
  drawResults({b,rows,left:Object.keys(who).filter(i=>typeof who[i]==='string'&&!rows.some(r=>r.id===i)).map(i=>({id:i,name:who[i].slice(0,14)})),win:winner(h,b,rows,who),tot:h.tot,multi:true,mine:own||null,seed:h.seed,cfg:h.cfg,sudden:isSud(h.cfg),title:h.champ?champion(m,h.champ===myId?'You':who[h.champ]||'Someone who left'):sudTitle(h.cfg,rows)||'Round '+h.round,
@@ -1243,11 +1269,101 @@ function friendSix(code,email){show('code',top()+`<form class="col" novalidate><
   if(screen!=='code')return;if(r.on)return unlocked();b.hidden=true;say(noPlace(r.is)+' You’re signed in, and your scores are saved.')}}
 function unlocked(){show('code',top()+`<div class="col"><h2>It’s unlocked</h2><p>You now have these for good, for free:</p>${PERKS}<p class="soft">On a new phone, sign in with the same email and it comes back.</p><button class="btn hot" id="old">See past puzzles</button><button class="btn" id="ok">Play</button></div>`);wireTop(home);$('#ok').onclick=home;$('#old').onclick=()=>archivePage()}
 
+/* ---------- the TV screen ----------
+   rattlegame.com/tv (tv.html sends it here, to #tv): a big screen for everyone in the room. It joins a party's messages like a phone
+   does, but without an id or a name, so no phone counts it as a player, and it never hosts. It opens a party of its own, with a code to
+   scan; the first phone to arrive becomes the host (LV.opens). Or someone types the code of a party already going.
+   Words stay off this screen until the round is over. */
+/* QR code for a short address: version 3, level M, mask 0, up to 42 characters */
+function qr(text){const N=29,DATA=44,EC=26,bits=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)},by=[...new TextEncoder().encode(text)];if(by.length>42)return'';
+ put(4,4);put(by.length,8);by.forEach(x=>put(x,8));put(0,Math.min(4,DATA*8-bits.length));while(bits.length%8)bits.push(0);const d=[];for(let i=0;i<bits.length;i+=8)d.push(parseInt(bits.slice(i,i+8).join(''),2));for(let i=0;d.length<DATA;i++)d.push(i%2?17:236);
+ const E=[],L=[];for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x=x<<1^(x>127?285:0)}const mul=(a,b)=>a&&b?E[(L[a]+L[b])%255]:0;let g=[1];for(let i=0;i<EC;i++){const n=Array(g.length+1).fill(0);g.forEach((c,j)=>{n[j]^=c;n[j+1]^=mul(c,E[i])});g=n}
+ const r=[...d,...Array(EC).fill(0)];for(let i=0;i<DATA;i++){const c=r[i];if(c)g.forEach((x,j)=>r[i+j]^=mul(x,c))}const all=[...d,...r.slice(DATA)].flatMap(x=>[7,6,5,4,3,2,1,0].map(i=>x>>i&1));
+ const m=[...Array(N)].map(()=>Array(N).fill(null)),sq=(x,y,s,f)=>{for(let i=0;i<s;i++)for(let j=0;j<s;j++)if(m[y+i]&&x+j>=0&&x+j<N)m[y+i][x+j]=f(Math.max(Math.abs(i-(s-1)/2),Math.abs(j-(s-1)/2)))};
+ for(const[x,y]of[[-1,-1],[N-8,-1],[-1,N-8]])sq(x,y,9,k=>+(k<2||k===3));sq(20,20,5,k=>+(k!==1));for(let i=8;i<N-8;i++)m[6][i]=m[i][6]=+!(i%2);
+ const F=0b101010000010010;for(let i=0;i<15;i++){const b=F>>i&1;if(i<6)m[i][8]=b;else if(i<8)m[i+1][8]=b;else m[N-15+i][8]=b;if(i<8)m[8][N-1-i]=b;else if(i<9)m[8][7]=b;else m[8][14-i]=b}m[N-8][8]=1;
+ let k=0,up=true;for(let x=N-1;x>0;x-=2){if(x===6)x--;for(let t=0;t<N;t++){const y=up?N-1-t:t;for(const c of[x,x-1])if(m[y][c]===null)m[y][c]=(all[k++]||0)^+((y+c)%2===0)}up=!up}
+ return`<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" role="img" aria-label="Code to scan"><path fill="#000" d="${m.flatMap((r,y)=>r.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'')).join('')}"/></svg>`}
+const NOLINK='Can’t connect. Trying again…';
+const TV=Object.assign(Object.create(LV),{R:null,h:null,heard:null,code:'',seed:'',end:0,held:0,back:0,at:0,open:true,typed:false,said:null,since:0,run:0,sig:'',msg:'',
+ /* as: false when this is not a TV. A reload keeps the party */
+ is:()=>WEB&&/^#tv(=[A-Z]{4})?$/i.test(location.hash),
+ begin(){myId='tv';document.documentElement.classList.add('tv');document.title='Rattle on your TV';setInterval(()=>this.tick(),200);addEventListener('resize',()=>{this.sig='';this.draw()});
+  const awake=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};awake();document.addEventListener('visibilitychange',awake);
+  addEventListener('keydown',e=>{const i=$('#tvcode');if(i&&document.activeElement!==i&&/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)i.focus()}); /* on a laptop, just type the code */
+  this.join(location.hash.slice(4).toUpperCase()||rand4(),false)},
+ async join(code,typed,msg=''){const run=++this.run,old=this.R;this.R=null;old?.leave().catch(()=>{});Object.assign(this,{h:null,heard:null,seed:'',code,typed,open:!typed,said:null,sig:'',msg,since:Date.now()});LV.code=code;if(!typed)history.replaceState(null,'','#tv='+code);this.draw();
+  let R;try{R=await RattleNet.join('rattle2-'+code.toLowerCase())}catch{if(run===this.run)setTimeout(()=>{if(run===this.run)this.join(code,typed,NOLINK)},3000);return}
+  if(run!==this.run)return R.leave().catch(()=>{});this.R=R;this.since=Date.now();if(msg===NOLINK)this.msg='';this.tell();R.onPeers(()=>{if(run===this.run)this.update()})},
+ /* tv:1 invites the first phone to start the party here; 0 once it has a host */
+ tell(){const v=+this.open;if(this.R&&v!==this.said){this.said=v;this.R.presence({tv:v}).catch(()=>{})}},
+ update(now=Date.now()){if(!this.R)return;const h=this.hostPeer()?.h;
+  if(h){if(this.typed){this.typed=false;history.replaceState(null,'','#tv='+this.code)}this.open=false;this.msg='';this.h=h;this.note(h);
+   if(h.phase!=='play')this.held=this.back=0;else if(this.seed!==h.seed){this.seed=h.seed;this.back=0;this.held=h.paused?h.left:0;this.end=now+h.left}else if(h.paused)this.held=h.left;else if(this.held){this.held=0;this.end=now+h.left;this.back=now+BREAK}else this.end=Math.min(this.end,now+h.left)}
+  else if(!this.peers().length&&!this.typed){this.open=true;this.h=null}
+  this.tell();this.draw()},
+ draw(){const p=this.h?.phase;p==='play'?this.round():p==='results'?this.results():this.lobby();this.tick()},
+ put(sig,html){if(this.sig===sig)return false;this.sig=sig;const i=$('#tvcode'),v=i?.value,on=i&&document.activeElement===i;show('tv',html);const j=$('#tvcode');if(j&&v){j.value=v}if(j&&on)j.focus();this.fit();return true},
+ /* shrink a full screen until it all shows; a TV can't scroll */
+ fit(){const e=document.documentElement;let z=1;e.style.setProperty('--z',1);while(innerWidth>innerHeight&&app.scrollHeight>innerHeight+1&&z>.45)e.style.setProperty('--z',z-=.04)},
+ link(){return location.origin+location.pathname+'#'+this.code},
+ site:()=>location.host.replace(/^www\./,''),
+ joinBox(){return`<div class="tvj"><div class="tvq s">${qr(this.link())}</div><div>Scan to join, or open ${esc(this.site())} and use party code<b>${esc(this.code)}</b></div></div>`},
+ lobby(){const ps=this.peers(),c=this.h?.cfg,g=c&&GAMES[gameOf(c,true)],host=this.hostPeer()?.name,full=document.fullscreenEnabled&&!document.fullscreenElement;
+  if(!this.put('L'+JSON.stringify([this.code,this.typed,this.msg,c,host,ps.map(p=>p.name),!!this.R,full]),`<div class="tvg tvl"><div class="tvq">${qr(this.link())}</div><div>
+   ${this.typed?`<h2>Looking for party ${esc(this.code)}…</h2>`:`<h1>Scan to play Rattle</h1><p style="font-size:1.4rem">Point a phone’s camera at the square. Or open <b>${esc(this.site())}</b> on the phone, tap Play together, and join with this code:</p><p class="tvc">${esc(this.code)}</p>`}
+   ${this.msg?`<p class="err" role="status">${esc(this.msg)}</p>`:!this.R?'<p class="soft">Connecting…</p>':''}
+   ${ps.length?`<h3>${ps.length} here</h3><ul class="chips">${ps.map(p=>`<li class="chip">${esc(p.name)}</li>`).join('')}</ul>`:''}
+   ${g?`<div class="tvn">${g.pic}<div><h2>${isRun(c)?'Ladder run':g.name}</h2><p>${g.line}</p></div></div><p class="soft">${esc(host||'The host')} picks the game and starts it on their phone.</p>`:''}
+   <form class="tvf">${ps.length?'':'<label for="tvcode">Already playing? Type your party’s code:</label><input id="tvcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">'}${full?'<button class="btn" type="button" id="tvfull">Full screen</button>':''}</form></div></div>`))return;
+  const i=$('#tvcode');$('.tvf').onsubmit=e=>{e.preventDefault();this.enter()};if(i)i.oninput=()=>this.enter();if(full)$('#tvfull').onclick=()=>document.documentElement.requestFullscreen().catch(()=>{})},
+ enter(){const i=$('#tvcode'),c=i?.value.toUpperCase().replace(/[^A-Z]/g,'')||'';if(c.length!==4)return;i.value='';i.blur();if(c!==this.code)this.join(c,true)},
+ /* each player's line during a round: never a word, only how far they are */
+ rows(now){const h=this.h,c=h.cfg,b=board(h.seed,c),ps=this.peers(),all=[...ps.map(p=>({...this.list(p,h.seed),n:p.c?.s===h.seed?+p.c.n||0:0,done:p.w?.s===h.seed})),...this.gone(ps,h.seed).map(x=>({...x,n:x.words.length,left:true}))];for(const p of all)p.n=Math.max(p.n,p.words.length);
+  if(isSud(c)){const t=(this.held?0:now)-(this.end-span(c)),left=p=>{const s=lasted(b,p.words,p.t).secs;return p.done||p.left?0:Math.max(0,Math.ceil(s-Math.max(0,this.held?(span(c)-this.held)/1000:t/1000)))};return all.map(p=>{const s=left(p);return{name:p.name,v:s,show:s?mins(s):'out',out:!s,w:s/60}})}
+  if(b.ladder)return all.map(p=>({name:p.name,v:p.n,show:`${p.n} of ${b.ladder.length}`,w:p.n/b.ladder.length}));
+  if(c.steal){const own=firstFinder(all),v=p=>p.words.filter(w=>b.all.has(w)&&own[w].id===p.id).reduce((s,w)=>s+(p.half.includes(w)?halve(b.all.get(w).pts):b.all.get(w).pts)+(w===b.secret?b.sp:0),0);return all.map(p=>({name:p.name,v:v(p),show:v(p)+' points'}))}
+  return all.map(p=>({name:p.name,v:p.n,show:p.n+(p.n===1?' word':' words')}))},
+ round(){const h=this.h,c=h.cfg,b=board(h.seed,c),g=GAMES[gameOf(c,true)];
+  this.put('P'+h.seed+innerWidth+innerHeight,`<div class="tvg tvp">${b.run?`<div class="tvrun">${g.pic}<h2>Ladder run</h2><p class="soft" style="font-size:1.4rem">Three boards, each bigger than the last. First to the top wins.</p></div>`:tiles(b,isSud(c)||b.ladder)}
+   <div class="side"><div><div class="tvt"><span>Round ${+h.round||1}<br>${b.run?'Ladder run':g.name}</span><b id="tvtime"></b></div><div class="bar"><i></i></div></div>
+   ${b.secret?`<p class="clue" id="clue">${clueBox(b.secret.length>7?'Secret':'Secret word',b.secret,'+'+b.sp,false)}</p>`:`<p class="soft" style="font-size:1.25rem">${b.run?'':g.line+(isSud(c)?'. The last one going wins.':b.ladder?'. The clues are on your phones.':'.')}</p>`}
+   <ul class="tvw" id="tvp"></ul>${this.joinBox()}</div></div>`)},
+ tick(now=Date.now()){const h=this.h;if(screen!=='tv')return;
+  if(this.typed&&this.R&&now-this.since>9000)return this.join(rand4(),false,`No party is using the code ${this.code}. Check it on a phone and type it again.`);
+  if(h?.phase==='results')return this.ready(now);const e=$('#tvp');if(h?.phase!=='play'||!e||this.seed!==h.seed)return;
+  const c=h.cfg,sud=isSud(c),b=board(h.seed,c),left=this.held||this.end-now,len=span(c),pre=left-len,rows=this.rows(now);
+  let show=left;if(sud)show=len-left;else if(b.run)show=left-BREAK*(LEGS.length-1-legAt(b.run,Math.max(0,...rows.map(r=>r.v))).s);
+  const top=b.run?len-BREAK*(LEGS.length-1):len,s=Math.max(0,Math.min(top/1000,sud?Math.floor(show/1000):Math.ceil(show/1000)));$('#tvtime').textContent=mins(s);$('.bar i').style.width=Math.max(0,Math.min(100,show/top*100))+'%';$('.tvp').classList.toggle('low',!sud&&s<=10);
+  const li=[...rows].sort((x,y)=>y.v-x.v).map(r=>`<li${r.out?' class="out"':''}>${r.w!==undefined?`<u style="width:${Math.min(100,r.w*100)}%"></u>`:''}<span>${esc(r.name)}</span><b>${r.show}</b></li>`).join('');if(this.li!==li||!e.children.length){const n=e.children.length;this.li=li;e.innerHTML=li;if(n!==rows.length)this.fit()}
+  /* phones hide the letters during the countdown and a pause, so this screen does too */
+  const tray=$('.tray')||$('.tvrun'),cover=this.held?'Paused':pre>0?String(Math.ceil(pre/1000)):this.back>now?String(Math.ceil((this.back-now)/1000)):left<=0?'Time’s up':'';let k=$('.count');
+  if(!cover)k?.remove();else if(k?.dataset.t!==cover){k?.remove();tray.style.position='relative';tray.insertAdjacentHTML('beforeend',`<div class="count" data-t="${cover}">${/\d/.test(cover)?cover:`<small>${cover}</small>`}</div>`)}},
+ results(){const h=this.h,c=h.cfg,ps=roundOf(h,this),b=board(h.seed,c),rows=judge(b,ps,{...c,count:h.count}),who=h.rn||{},sud=isSud(c),s=sesRead(h.ses),of=b.ladder?.length,m=c.match;
+  if(!rows.length)return this.put('W',`<div class="tvg"><h2>Waiting for the next round…</h2></div>`);
+  const sig='R'+JSON.stringify([h.seed,h.tot,ps,h.ses,innerWidth,innerHeight]);if(this.sig===sig)return;
+  const amt=r=>of?`${r.pts} of ${of}`:sud?mins(r.pts):'+'+r.pts,found={};for(const r of rows)for(const x of r.ws)if(!x.dup)(found[x.w]??={w:x.w,pts:x.pts,by:[]}).by.push(r.name);
+  const names=l=>l.length>2?l.length+' players':l.join(' and '),best=Object.values(found).sort((x,y)=>(sud?y.w.length-x.w.length:0)||y.pts-x.pts||y.w.length-x.w.length).slice(0,6),any=new Set(ps.flatMap(p=>p.words)),
+   /* everyday words only: the ones that make the room groan */
+   miss=of?[]:[...b.all].filter(([w])=>!any.has(w)&&w!==b.secret&&!RUDE.test(w)&&Object.hasOwn(CLUES,w)).sort((x,y)=>(sud?y[0].length-x[0].length:0)||y[1].pts-x[1].pts).slice(0,4),got=b.secret?rows.filter(r=>r.extra.some(x=>x[0].startsWith('Secret word'))).map(r=>r.name):[],
+   reach=of?b.run?b.run.slice(0,legAt(b.run,Math.max(...rows.map(r=>r.pts))).s+1).flatMap(x=>x.ladder):b.ladder:[];
+  const line=h.champ?final(m,h.wins||{},h.tot,who,unit(c)):standing(m,h.wins||{},h.tot,h.round,who,unit(c)),sp=Object.values(s.p).sort((x,y)=>y.w-x.w||x.r-y.r||x.n.localeCompare(y.n)),vs=sp,
+   tops=SESTOP.flatMap(([t,f,say])=>{const hi=Math.max(0,...vs.map(f)),w=vs.filter(v=>f(v)===hi);return hi>0?[`<li class="tvb"><span><small>${t}</small>${esc(say(w[0]))}</span><small>${esc(names([...new Set(w.map(v=>v.n))]))}</small></li>`]:[]}).slice(0,4);
+  const ses=s.n&&sp.length>1;
+  this.put(sig,`<div class="tvg tvr${ses?'':' two2'}"><div>${winner(h,b,rows,who)||`<h2>Round ${+h.round||1}</h2>`}
+   <ul class="tvw">${rows.map(r=>`<li><b class="at">${1+rows.filter(x=>val(x)>val(r)).length}</b><span>${esc(r.name)}</span>${of?r.pts?`<small>${clock(r.ms)}</small>`:'':`<small>${r.ws.length} word${r.ws.length===1?'':'s'}</small>`}<b>${amt(r)}</b>${!of&&!sud&&h.round>1?`<small>${h.tot?.[r.id]||0} total</small>`:''}</li>`).join('')}</ul>${line?`<p class="soft" style="font-size:1.2rem">${esc(line)}</p>`:''}<p class="tvk" id="tvk" role="status"></p></div>
+   <div>${of?`<h2>${b.run?'The words':'The ladder'}</h2>${b.run?`<ul class="chips">${reach.map(w=>`<li class="chip">${w}</li>`).join('')}</ul>`:`<ul class="tvw">${reach.map((w,k)=>`<li><b>${w}</b><small style="flex:1">${esc(clueOf(w,hardStep(k,of)))}</small></li>`).join('')}</ul>`}`
+   :`<h2>Best words</h2>${best.length?`<ul class="tvw">${best.map(x=>`<li><span>${x.w}</span><small>${esc(names(x.by))}</small><b>${sud?'+':''}${x.pts}</b></li>`).join('')}</ul>`:'<p class="soft">Nobody found a word.</p>'}${b.secret?`<p style="font-size:1.3rem">The secret word was <b>${b.secret}</b>. ${got.length?esc(names(got))+' found it.':'Nobody found it.'}</p>`:''}${miss.length?`<h3>Nobody found</h3><ul class="chips">${miss.map(([w,v])=>`<li class="chip">${w}<b>${sud?'+'+adds(w):v.pts}</b></li>`).join('')}</ul>`:''}`}</div>
+   ${ses?`<div><h2>This session</h2><ul class="tvw">${sp.slice(0,8).map(v=>`<li><b class="at">${1+sp.filter(x=>x.w>v.w).length}</b><span>${esc(v.n)}</span><b>${v.w} won</b></li>`).join('')}</ul><p class="soft">${s.n===1?'1 round':s.n+' rounds'} so far, in every mode.</p>${tops.length?`<h3>Session bests</h3><ul class="tvw">${tops.join('')}</ul>`:''}</div>`:''}</div>`)},
+ ready(now=Date.now()){const h=this.h,e=$('#tvk');if(!e)return;const ps=this.peers(),on=ps.filter(p=>p.n===h.seed);if(this.go?.seed!==h.seed)this.go={seed:h.seed,at:0};if(on.length)this.go.at||=now;
+  const t=this.go.at?`<b>Next round in ${Math.max(0,Math.ceil((this.go.at+READY-now)/1000))}</b> ${on.length} of ${ps.length} ready`:'Tap Next round on your phone when you’re ready.';if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}}});
+
 /* ---------- start ---------- */
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>G&&['play','hand','results','ready'].includes(screen)?{G,screen,left:P?P.end-Date.now():0}:{});
 fetch('hard.json').then(r=>r.ok?r.json():{}).then(d=>HARD=d).catch(()=>{}); /* without it, those words keep their plain clue */
 async function start(d){if(GOING)return;try{await loadWords()}catch(e){console.warn(e);app.innerHTML='<h1>Rattle</h1><p>The dictionary didn’t load. Check your connection.</p><button class="btn hot" id="again">Try again</button>';$('#again').onclick=()=>start(d);return}
+ if(!OLDSITE&&TV.is())return TV.begin();
  const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);fit();tally('open');DAY.load();fidFor();settle();LB.connect();home();PAY.look();if(openLink())return;openMove();SV.sync();SV.days();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
