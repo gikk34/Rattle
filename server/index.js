@@ -235,7 +235,7 @@ export class Days extends DurableObject {
   /* Takes in results, then answers with the rankings asked for. The first result a player sends for a day stays.
      put: [[key, e]], all this player's own. ask: [spec], where a spec is d:day, a:kind or l:kind, with a ! in front for the whole list
      and not just this player's place. know: the fids of people played together with, for the Played with side. */
-  async board({ ip, id, name, put, ask, know }) {
+  async board({ ip, id, name, put, ask, know, miss }) {
     const { sql } = this.ctx.storage, may = { n: 3 }, no = [], later = [], good = [], now = new Date().toISOString().slice(0, 10);
     for (const [key, e] of put) {
       const { l, x, ...rest } = e, late = key[0] === 'C', day = late ? key.slice(1) : key;
@@ -247,7 +247,7 @@ export class Days extends DurableObject {
           if (!r) { no.push(key); continue; }
           if (late) rest.p = r.p; else { delete rest.m; Object.assign(rest, r); }
         }
-      } else if (late) { no.push(key); continue; }
+      } else if (late && (e.o || day.replace(/^[LRS]/, '') >= SPLIT || Date.now() >= Date.parse(OLD_DAYS))) { no.push(key); continue; }
       good.push([key, late ? rest : { ...rest, ...(typeof l === 'string' ? { l } : {}), ...(x ? { x } : {}) }]);
     }
     const fid = good.length ? await fidOf(id) : '', touched = new Set(); let old = false;
@@ -271,10 +271,12 @@ export class Days extends DurableObject {
       this.save(touched);
     });
     if (old) await this.ctx.blockConcurrencyWhile(() => this.rebuild());
+    /* what this same player has already played in another copy of Rattle. Only the player's own id, which is never shown to anyone, can ask */
+    const mine = miss.map(key => [key, sql.exec('SELECT e FROM days WHERE day = ? AND id = ?', key, id).toArray()[0]]).filter(x => x[1]).map(([key, x]) => [key, JSON.parse(x.e)]);
     const n = nameOf(name || ''), line = this.lineOf(id, n), w = name ? sql.exec('SELECT low, num FROM who WHERE line = ?', line).toArray()[0] : 0;
     const as = !name ? '' : n === 'Player' ? n : (num => num > 1 ? n + ' ' + num : n)(w && w.low === n.toLowerCase() ? w.num : this.numFor(n));
     const lines = know.length ? [...new Set(know.map(f => sql.exec('SELECT line FROM fids WHERE f = ?', f).toArray()[0]?.line).filter(x => x && x !== line))] : [];
-    return { status: 200, body: JSON.stringify({ no, later, as, boards: Object.fromEntries(ask.map(a => [a, this.view(a.replace('!', ''), a[0] === '!', line, lines)])) }) };
+    return { status: 200, body: JSON.stringify({ no, later, as, mine, boards: Object.fromEntries(ask.map(a => [a, this.view(a.replace('!', ''), a[0] === '!', line, lines)])) }) };
   }
   view(spec, full, line, lines) {
     const sql = this.ctx.storage.sql, t = spec[0], k = spec.slice(2), L = this.list(spec), below = v => Days.under(L.v, v), place = v => 1 + L.v.length - Days.upTo(L.v, v);
@@ -409,7 +411,8 @@ async function answer(req, env) {
     if (!ID.test(b.id)) return no(400);
     const put = list(b.put, 30, x => Array.isArray(x)).map(([key, e]) => [key, dayEntry([key, b.id, e])]), bad = put.filter(x => !x[1] && typeof x[0] === 'string').map(x => x[0].slice(0, 12));
     const r = await days.board({ ip, id: b.id, name: typeof b.name === 'string' ? b.name.slice(0, 40) : '', put: put.filter(x => x[1]).map(([, [key, , e]]) => [key, e]),
-      ask: list(b.ask, 8, a => typeof a === 'string' && /^!?(d:[LRS]?\d{4}-\d\d-\d\d|[al]:[LRS]?)$/.test(a)), know: list(b.know, 100, f => ID.test(f)) });
+      ask: list(b.ask, 8, a => typeof a === 'string' && /^!?(d:[LRS]?\d{4}-\d\d-\d\d|[al]:[LRS]?)$/.test(a)), know: list(b.know, 100, f => ID.test(f)),
+      miss: list(b.miss, 24, k => typeof k === 'string' && /^C?[LRS]?\d{4}-\d\d-\d\d$/.test(k)) });
     return { status: 200, body: `{"email":${!!env.RESEND_KEY},"bad":${JSON.stringify(bad)},${r.body.slice(1)}` };
   }
   if (path === '/api/email' || path === '/api/enter') {
