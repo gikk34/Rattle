@@ -13,8 +13,8 @@ ${parts.join('\n')}
 const text = parts => parts.join('\\n');
 export const MADE = ${JSON.stringify(sum(parts.join('\n')))};
 export function sum(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
-/* is the game that is live the one this copy was made from? */
-export const same = html => sum(text([...html.matchAll(/\\/\\*<server>\\*\\/\\n([\\s\\S]*?)\\/\\*<\\/server>\\*\\//g)].map(m => m[1]))) === MADE;
+/* is the game that is live the one this copy was made from? The published page carries MADE in a note, put there by build/make.mjs */
+export const same = html => html.includes('<!--' + MADE + '-->') || sum(text([...html.matchAll(/\\/\\*<server>\\*\\/\\n([\\s\\S]*?)\\/\\*<\\/server>\\*\\//g)].map(m => m[1]))) === MADE;
 export function load(words, clues) { CLUES = clues; WORDS = words.trim().split(/\\s+/); MASK = Int32Array.from(WORDS, maskOf); LIST7 = CW = null; }
 export function unload() { WORDS = []; MASK = null; CLUES = {}; LIST7 = CW = null; cache.clear(); }
 /* everything needed to score a day, small enough to keep */

@@ -15,3 +15,4 @@ Find words in a tray of letter tiles, scored by letter value. Play together on s
 - `stats.js`: anonymous play counts, sent as daily totals to stats.rattlegame.com; players can switch it off
 - `manifest.webmanifest`, `icon-*.png`: let phones add the site to the home screen as an app
 - `wrangler.jsonc`, `.assetsignore`: tell Cloudflare what to publish
+- `build/make.mjs`: makes `dist/`, the published copy, with comments removed and names shortened. Cloudflare runs it on every push to main. Edit the files here, never `dist/`; list new site files in it
