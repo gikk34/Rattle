@@ -900,7 +900,11 @@ function importRounds(t){const z=t.match(/RATTLE1:([A-Za-z0-9+/=\s]+)/);if(z)try
    Each player publishes {id,name,c:{s,n},w:{s,l}}. With half points for repeats, w and f also have r: a 1 for each of
    the player's words that is a repeat and a 0 for the rest. n is the round
    whose results they're done with: the next one starts when everyone is, or READY after the first. Every phone keeps track of its own player's earlier words. The host also publishes h, the round in play.
-   The h with the highest v wins, so another player can take over from a host who has gone. */
+   The h with the highest v wins. Whoever sends it runs the clock and counts the words. That is usually the host, h.o (called h.on), but when the
+   host's phone goes quiet another phone stands in, so the round goes on. Standing in doesn't make that player the host: only the host can pause,
+   change the game or start one. Hosting passes on by itself once the host taps Leave, or closes the page and isn't back within SHUT. A phone that
+   is only quiet keeps it; after HOLD the others get a button. */
+const SHUT=60000,HOLD=300000;
 let myId;try{myId=sessionStorage.getItem('rattle.id')||'';if(!myId)sessionStorage.setItem('rattle.id',myId=crypto.randomUUID().slice(0,8))}catch{}myId||=String(Math.random()).slice(2,10);
 const flags=(words,half)=>words.map(w=>half.includes(w)?1:0).join(''),flagged=(words,r)=>typeof r==='string'?words.filter((w,i)=>r[i]==='1'):[];
 const READY=15000;
@@ -921,9 +925,9 @@ const LV={froze:0,thaw:0,
   if(can&&!b){$('#mute')?.insertAdjacentHTML('beforebegin','<button class="btn" id="pause" aria-label="Pause or change the game"><span class="bars"><i></i><i></i></span></button>');if($('#pause'))$('#pause').onclick=()=>this.pause()}else if(!can&&b)b.remove();
   if(!this.froze||screen!=='play'&&screen!=='wait'){if(e){e.remove();say.textContent='Go'}return}
   const host=this.host(),n=this.thaw?Math.max(1,Math.ceil((this.thaw-now)/1000)):0,sig=n?'n'+n:'p'+host;if(e?.dataset.s===sig)return;e?.remove();
-  app.insertAdjacentHTML('beforeend',`<div id="hold" class="hold" role="dialog" aria-label="Paused" tabindex="-1" style="outline:0" data-s="${sig}">${n?`<p>Back in</p><p class="n">${n}</p>`:host?`<h2>Paused</h2><p>Everyone’s clock has stopped.</p><button class="btn hot" id="hgo">Resume</button><button class="btn" id="hchg">Change game</button><p class="soft">Changing the game ends this round and starts a new game.</p><button class="link gap" id="hbye">Leave</button>`:`<h2>Paused</h2><p>${esc(this.hostPeer()?.name||'The host')} paused the game. Your clock has stopped.</p><button class="link gap" id="hbye">Leave</button>${takeBtn}`}</div>`);
+  app.insertAdjacentHTML('beforeend',`<div id="hold" class="hold" role="dialog" aria-label="Paused" tabindex="-1" style="outline:0" data-s="${sig}">${n?`<p>Back in</p><p class="n">${n}</p>`:host?`<h2>Paused</h2><p>Everyone’s clock has stopped.</p><button class="btn hot" id="hgo">Resume</button><button class="btn" id="hchg">Change game</button><p class="soft">Changing the game ends this round and starts a new game.</p><button class="link gap" id="hbye">Leave</button>`:`<h2>Paused</h2><p>${esc(this.boss())} paused the game. Your clock has stopped.</p><button class="link gap" id="hbye">Leave</button>${awayBox}`}</div>`);this.chair(now);
   $('#hold').focus({preventScroll:true}); /* not a button, so an Enter meant for a word does nothing */
-  if(n)return snd.tick();say.textContent='Paused';if($('#hbye'))$('#hbye').onclick=()=>$('#back').click();if(host){$('#hgo').onclick=()=>this.resume();$('#hchg').onclick=()=>this.change()}else $('#take').onclick=()=>this.take()},
+  if(n)return snd.tick();say.textContent='Paused';if($('#hbye'))$('#hbye').onclick=()=>$('#back').click();if(host){$('#hgo').onclick=()=>this.resume();$('#hchg').onclick=()=>this.change()}},
  R:null,half:[],off:null,h:null,code:'',seed:'',end:0,lost:0,sent:0,sig:'',words:[],times:[],own:{},since:0,
  /* Steal: every phone gets everyone's finds and works out the same first finder for each word */
  list(p,seed){const x=p.w?.s===seed?p.w:p.f?.s===seed?p.f:null;const words=typeof x?.l==='string'?x.l.split(' ').filter(Boolean):[];return{id:p.id,name:p.name,words,t:Array.isArray(x?.t)?x.t:[],half:flagged(words,x?.r)}},
@@ -939,7 +943,17 @@ const LV={froze:0,thaw:0,
   const tk=ls.filter(l=>l.id!==myId).flatMap(l=>l.words.filter(w=>b.all.has(w)&&this.own[w].id===l.id));$('#taken').innerHTML=tk.length?`<p class="soft">Already taken</p><ul class="chips">${tk.reverse().map(w=>`<li class="chip dup">${w}</li>`).join('')}</ul>`:''},
  peers(){const seen=new Set(),o=[];for(const p of this.R?.peers()||[]){const q=p.presence;if(p.kind!=='viewer'||typeof q.id!=='string'||typeof q.name!=='string'||seen.has(q.id))continue;seen.add(q.id);o.push({peer:p.peer,me:p.sameTab,id:q.id.slice(0,12),name:q.name.slice(0,14)||'Player',c:q.c,w:q.w,h:q.hh||q.h,f:q.f,n:q.n,k:q.k,u:q.u})}return o.slice(0,12)},
  hostPeer(){return this.peers().filter(p=>p.h&&typeof p.h==='object'&&p.h.cfg).sort((a,b)=>b.h.v-a.h.v||(a.peer<b.peer?-1:1))[0]},
- host(){return!!this.hostPeer()?.me},
+ /* runs: this phone is the one sending h. host: this player is the host */
+ runs(){return!!this.hostPeer()?.me},
+ host(){const hp=this.hostPeer();return!!hp&&(hp.h.o||hp.id)===myId},
+ boss(){const o=this.h?.o;return this.R?.peers().find(p=>o&&p.presence.id===o)?.presence.name?.slice(0,14)||String(this.h?.on||'').slice(0,14)||'The host'},
+ /* the host, if this phone can't hear them: why, and since when */
+ absent(h=this.h){const o=h?.o;if(!o||!this.R||o===myId||this.R.peers().some(p=>p.presence.id===o))return null;return this.R.away?this.R.away(o)||{why:'quiet',at:this.since}:{why:'left',at:0}},
+ quit(now=Date.now()){const a=this.absent();return!!a&&(a.why==='left'||a.why==='closed'&&now-a.at>SHUT)},
+ free(now=Date.now(),h=this.h){const a=this.absent(h);return!!a&&(a.why==='left'||now-a.at>(a.why==='closed'?SHUT:HOLD))},
+ /* what the others see while the host is away */
+ chair(now=Date.now()){const e=$('.htk');if(!e)return;const a=now-(this.woke||0)<15000?null:this.absent(),n=esc(this.boss()),t=!a||a.why==='left'?'':this.free(now)?`<p class="soft">${n}’s phone has been away for a while.</p><button class="link" id="take">Host instead</button>`:`<p class="soft">${n}’s phone is away, but ${n} is still the host.</p>`;
+  if((e.dataset.t||'')===t)return;e.dataset.t=t;e.innerHTML=t;if($('#take'))$('#take').onclick=()=>{if(this.free())this.take(true)}},
  /* while a TV reveals the winner, phones only say to look at the TV: no scores and no buttons (Nick's choice). h is the game that ended */
  tease(h){let t=this.tz;if(t?.seed!==h.seed){const f=this.R.peers().some(p=>'tv'in p.presence)&&finaleOf(h,this);t=this.tz={seed:h.seed,to:f?Date.now()+f.end:0};
    if(f)setTimeout(()=>{t.to=0;if(this.tz===t&&this.R&&this.h?.phase!=='play'){this.sig='';this.update()}},f.end)}
@@ -948,6 +962,7 @@ const LV={froze:0,thaw:0,
  opens(){return WEB&&Date.now()-this.since>1500&&this.R.peers().some(p=>p.presence.tv===1)&&!!this.peers().sort((a,b)=>a.peer<b.peer?-1:1)[0]?.me},
  /* a Ladder run on a newer clock goes out as hh, which older pages don't read: they are told to close and reopen Rattle */
  pub(h){if(WEB&&!h.ses&&this.h?.ses)h={...h,ses:this.h.ses};if(!h.uw&&this.h?.uw)h={...h,uw:this.h.uw}; /* the session's stats, and the ladder and secret words already played, outlive every round, match and change of game */
+  const hp=this.hostPeer();h={...h,o:h.o||this.h?.o||myId};h.on=h.o===myId?store.get('me','')||'Player':h.on||this.h?.on;if(hp&&!hp.me&&!(h.v>hp.h.v))h.v=hp.h.v+1; /* the host speaks up while another phone stands in */
   this.h=h;this.sent=Date.now();this.R?.presence(isRun(h.cfg)&&h.cfg.up&&h.phase!=='lobby'?{h:null,hh:h}:{h,hh:null}).catch(()=>{})},
  leave(){this.froze=this.thaw=0;if(!this.R)return;const r=this.R;this.off?.();this.R=null;this.h=null;this.seed='';this.sig='';this.lost=0;r.leave().catch(()=>{});if(WEB)try{history.replaceState(null,'',location.pathname)}catch{}},
  /* website only: send each newcomer the rounds you two have both played, 40 to a message */
@@ -960,10 +975,10 @@ const LV={froze:0,thaw:0,
   this.off=R.onPeers(()=>this.update(),()=>{if(this.R===R){this.R=null;liveHome('You were disconnected from the party.')}});
   if(make)this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});this.update()},
  update(){if(!this.R)return;if(WEB)this.swap();const hp=this.hostPeer();this.note(hp?.h);this.topped();
-  if(!hp&&!this.h&&this.opens()){this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});return this.update()}
+  if(!hp&&!this.h&&this.opens()){const t=this.R.peers().find(p=>p.presence.tv===1).presence;this.pub({v:1,...(typeof t.o==='string'?{o:t.o,on:t.on}:{}),phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});return this.update()}
   if(!hp){if(!this.h&&Date.now()-this.since<(this.peers().length>1?15000:5000))return draw('Looking for party '+this.code+'…');if(!this.h){this.leave();return liveHome('No party is using that code. Check it with the host, or close and reopen Rattle on both phones.')}return}
   this.lost=0;const me=this.peers().find(p=>p.me);if(!hp.me&&me?.h)this.R.presence({h:null,hh:null}).catch(()=>{});
-  const h=hp.h;this.h=h;const now=Date.now();if(h.phase!=='lobby')this.was=h;
+  const h=hp.h.o?hp.h:{...hp.h,o:hp.id,on:hp.name};this.h=h;const now=Date.now();if(h.phase!=='lobby')this.was=h;
   if(h.phase==='play'){if(this.seed!==h.seed){this.froze=this.thaw=0;this.seed=h.seed;this.words=[];this.times=[];this.own={};this.half=this.repeats(h);this.sig='';this.end=now+h.left;const self=this,run=isRun(h.cfg),sud=isSud(h.cfg),own=run||sud,timed=h.cfg.steal||h.cfg.ladder,was=store.get('liverun',null);if(was&&was.id===myId&&was.s===h.seed){this.words=was.w;this.times=was.t}
     tally('begin',h.seed,'live',null);play({b:board(h.seed,h.cfg),hint:h.cfg.hint,secs:h.cfg.secs,sudden:sud,end:run?this.end-span(h.cfg)+LEG:sud?this.end-span(h.cfg)+SUD0*1000:this.end,words:this.words,half:this.half,label:'Round '+h.round,leave:home,onCount(n){if(n)store.set('liverun',{id:myId,s:h.seed,w:self.words,t:self.times});const f=self.finds();self.R?.presence({c:{s:h.seed,n},...(timed||f.l.length<2400?{f}:{})}).catch(()=>{})},
      ...(h.cfg.ladder?{times:self.times,onFind(){self.times.push(sinceStart());if(own)store.set('liverun',{id:myId,s:h.seed,w:self.words,t:self.times});if(!sud&&self.words.length===board(h.seed,h.cfg).ladder.length)self.end=Date.now()+700}}:{}),
@@ -1001,7 +1016,8 @@ const LV={froze:0,thaw:0,
  players(h){return this.peers().map(p=>{const words=p.w?.s===h.seed&&typeof p.w.l==='string'?p.w.l.split(' ').filter(Boolean):null;return{id:p.id,name:p.name,words,t:Array.isArray(p.w?.t)?p.w.t:[],half:words?flagged(words,p.w.r):[]}})},
  /* woke: when this phone last came back from being asleep. What it remembers may be old, so it hears the others out before judging a round or taking over */
  tickHost(){const now=Date.now();if(now-(this.ran||now)>3000)this.woke=now;this.ran=now;if(!this.R)return;const hp=this.hostPeer(),fresh=now-(this.woke||0)<15000;
-  if(!hp){if(!this.h){this.update();return}if(fresh)this.lost=0;else this.lost||=now;if(this.lost&&now-this.lost>5000){const c=this.peers().sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me||now-this.lost>8000)this.take()}return}
+  if(!hp){if(!this.h){this.update();return}if(fresh)this.lost=0;else this.lost||=now;if(this.lost&&now-this.lost>5000){const c=this.peers().sort((a,b)=>(b.id===this.h.o)-(a.id===this.h.o)||(a.peer<b.peer?-1:1))[0];if(c?.me||now-this.lost>8000)this.take(this.quit(now))}return}
+  if(hp.me&&!fresh&&this.quit(now))return this.take(true);
   const h=hp.h;this.melt(now);this.cover(now);
   if(!hp.me){if(!fresh&&!this.froze&&h.phase==='play'&&this.end&&now>this.end+10000){const c=this.peers().filter(p=>p.id!==hp.id&&p.w?.s===h.seed).sort((a,b)=>a.peer<b.peer?-1:1)[0];if(c?.me)this.take()}return}
   if(h.phase!=='play'||this.seed!==h.seed||this.froze||now-(this.woke||0)<5000)return;if(ownPace(h.cfg))this.climbing(h.seed,now);const allIn=ownPace(h.cfg)&&!P&&!this.climbing(h.seed,now),left=allIn?Math.min(-800,this.end-now):this.end-now;
@@ -1011,13 +1027,14 @@ const LV={froze:0,thaw:0,
    const keep={...late};ps.forEach(p=>p.words&&from(p));const all=JSON.stringify(late).length<(WEB?20000:1800);const count=ps.filter(p=>p.words).length,rows=judge(board(h.seed,h.cfg),ps.map(p=>({...p,words:p.words||[]})),{...h.cfg,count}),tot={...h.tot},rn={...(h.round>1?h.rn:{})},wins=addWin(h.wins,rows);rows.forEach(r=>{tot[r.id]=(tot[r.id]||0)+r.pts;rn[r.id]=r.name});const res={...h,phase:'results',late:all?late:keep,all,count,tot,rn,wins,champ:matchWinner(h.cfg.match,wins,tot,h.round)};delete res.left;if(WEB)res.ses=sesAdd(h.ses,board(h.seed,h.cfg),h.cfg,rows.filter(r=>ps.some(p=>p.id===r.id&&p.words)));tally('send','f|live');this.pub(res);this.update()}}},
  /* between rounds: who has tapped Next round, and the countdown, which every phone runs from the first tap it hears of */
  ready(now=Date.now()){const h=this.h;if(h?.phase!=='results')return;const ps=this.peers(),on=ps.filter(p=>p.n===h.seed),me=on.some(p=>p.me);if(this.go?.seed!==h.seed)this.go={seed:h.seed,at:0};if(on.length)this.go.at||=now;
-  const left=this.go.at?this.go.at+READY-now:READY,all=on.length===ps.length;if(this.host()&&on.length+(this.go.at?1:0)&&(all||left<=0)){if(now-(this.woke||0)<5000)return;if(now-(this.go.sent||0)>3000){this.go.sent=now;this.start()}return}
-  if(this.go.at&&left<-4000&&now-(this.woke||0)>15000&&!this.host()&&on.filter(p=>!p.h).sort((a,b)=>a.peer<b.peer?-1:1)[0]?.me)return this.take(); /* the host's phone is asleep */
+  const left=this.go.at?this.go.at+READY-now:READY,all=on.length===ps.length;if(this.runs()&&on.length+(this.go.at?1:0)&&(all||left<=0)){if(now-(this.woke||0)<5000)return;if(now-(this.go.sent||0)>3000){this.go.sent=now;this.start()}return}
+  if(this.go.at&&left<-4000&&now-(this.woke||0)>15000&&!this.runs()&&on.filter(p=>!p.h).sort((a,b)=>a.peer<b.peer?-1:1)[0]?.me)return this.take(); /* the host's phone is asleep */
   const e=$('#rdy'),b=$('#next');if(!e||!b)return;b.disabled=me;const names=l=>l.map(p=>p.me?'you':p.name).join(', '),off=ps.filter(p=>p.n!==h.seed);
   const t=this.go.at?`<b>Next ${h.champ&&h.cfg.match!=='b1'?'match':'round'} in ${Math.max(0,Math.ceil(left/1000))}</b><span>${me?off.length?'Waiting for '+esc(names(off)):'Everyone’s ready':esc(names(on))+(on.length>1?' are':' is')+' ready'}</span>${me?'':'<button class="btn hot" id="rgo">I’m ready</button>'}`:'';
   if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t;e.hidden=!t;if($('#rgo'))$('#rgo').onclick=()=>this.tap()}},
  tap(){const h=this.h;if(h?.phase==='results')this.R?.presence({n:h.seed}).then(()=>this.ready()).catch(()=>{})},
- take(){const h=this.h;this.lost=0;const n={...h,v:h.v+1};if(h.phase==='play')n.left=Math.max(0,this.end-(this.froze||Date.now())+(this.thaw?BREAK:0));this.pub(n);this.sig='';this.update()}};
+ /* own: become the host too, not just stand in */
+ take(own){const h=this.h;this.lost=0;const n={...h,v:h.v+1,...(own?{o:myId}:{})};if(h.phase==='play')n.left=Math.max(0,this.end-(this.froze||Date.now())+(this.thaw?BREAK:0));this.pub(n);this.sig='';this.update()}};
 /* website only: the home screen's Rejoin your game button. The phone listens in on the party it was last in, without joining
    it, so the button is there only while someone else is still in that party and its match isn't over */
 const BACK={R:null,code:'',run:0,on:false,who:[],
@@ -1033,7 +1050,7 @@ const BACK={R:null,code:'',run:0,on:false,who:[],
    const see=()=>{if(run!==this.run)return;const ps=R.peers().map(p=>p.presence).filter(q=>typeof q.id==='string'&&typeof q.name==='string'&&q.id!==s.id),h=ps.map(q=>q.hh||q.h).filter(h=>h&&typeof h==='object'&&h.cfg).sort((a,b)=>b.v-a.v)[0];
     if(ps.length){sure=true;this.who=[...new Set(ps.map(q=>q.name.slice(0,14)||'Player'))];if(h)this.on=!h.champ}else if(sure)this.on=false;this.paint()};
    R.onPeers(see);setTimeout(()=>{sure=true;see()},8000)},0)}};
-setInterval(()=>{LV.tickHost();LV.last();if(LV.R)LV.ready()},500);
+setInterval(()=>{LV.tickHost();LV.last();if(LV.R){LV.ready();LV.chair()}},500);
 function draw(t){if(LV.sig===t)return;LV.sig=t;show('wait',top()+`<div class="col"><h2>${esc(t)}</h2></div>`);wireTop(home)}
 function liveHome(msg='',code=''){show('live',top()+`<div class="col"><h2>${WEB?'Play together':'Live party'}</h2><div class="opt"><label for="me"><h3>Your name</h3></label><input id="me" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(store.get('me',''))}"></div>
  <button class="btn hot" id="make">${WEB?'Start a game':'Start a party'}</button><div class="opt"><h3>${WEB?'Join with a code':'Join a party'}</h3><div class="row"><input id="rcode" aria-label="Party code" placeholder="4 letters" maxlength="4" autocapitalize="characters" autocomplete="off"><button class="btn" id="join">Join</button></div></div>
@@ -1042,12 +1059,12 @@ function liveHome(msg='',code=''){show('live',top()+`<div class="col"><h2>${WEB?
  const go=async(code,make)=>{if(!store.get('me','')){$('#msg').textContent='Add your name first, so the leaderboard knows who you are.';$('#me').focus();return}$('#make').disabled=$('#join').disabled=true;$('#msg').textContent='Connecting…';try{await LV.open(code,make)}catch(e){console.warn('party',e?.code||e);if(screen==='live'){$('#make').disabled=$('#join').disabled=false;$('#msg').textContent=e?.code==='off'||e?.code==='not_granted'||e?.code==='not_permitted'?'Live parties aren’t available here. Sign in to Claude and open the page from the invite, or use Pass the phone.':'Couldn’t connect. Try again in a moment.'}}};
  $('#make').onclick=()=>go(rand4(),true);$('#join').onclick=()=>{const c=$('#rcode').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?go(c,false):$('#msg').textContent='Party codes are 4 letters.'};
  if(code){$('#rcode').value=code;if(store.get('me',''))go(code,false);else $('#msg').textContent='Add your name, then tap Join.'}}
-const takeBtn='<button class="link" id="take">Host gone? Take over</button>';
-function lobby(){const h=LV.h,host=LV.host(),ps=LV.peers(),sig='L'+host+JSON.stringify([h.cfg,ps.map(p=>[p.id,p.name])]);if(LV.sig===sig)return;LV.sig=sig;const y=screen==='lobby'?scrollY:0;
- show('lobby',top()+`<div class="col"><div class="row inv"><div><p class="soft">Party code</p><p class="code">${esc(LV.code)}</p></div>${WEB?'<button class="btn" id="inv">Text the invite link</button>':''}</div>${WEB?'<p class="soft">Want it on a big screen? Open <b>rattlegame.com/tv</b> on a TV, laptop or tablet and type this code there.</p>':''}<div><h3>${ps.length} here</h3><ul class="chips">${ps.map(p=>`<li class="chip">${esc(p.name)}${p.me?' (you)':''}</li>`).join('')}</ul></div>
- ${host?`<h2>Pick a game</h2>${options(h.cfg,true,true,ps.length)}${session(h)}<div class="stick"><button class="btn" id="tocust">Customize</button><button class="btn hot" id="go">Start round 1</button></div>`:`<h3>Waiting for ${esc(LV.hostPeer()?.name||'the host')} to start</h3>${briefing(h.cfg,ps.length)}${takeBtn}${session(h)}`}</div>`);
+const awayBox='<div class="htk" role="status"></div>';
+function lobby(){const h=LV.h,host=LV.host(),ps=LV.peers(),out=LV.absent()&&!LV.quit()?LV.boss():'',sig='L'+host+JSON.stringify([h.cfg,out,LV.boss(),ps.map(p=>[p.id,p.name])]);if(LV.sig===sig)return;LV.sig=sig;const y=screen==='lobby'?scrollY:0;
+ show('lobby',top()+`<div class="col"><div class="row inv"><div><p class="soft">Party code</p><p class="code">${esc(LV.code)}</p></div>${WEB?'<button class="btn" id="inv">Text the invite link</button>':''}</div>${WEB?'<p class="soft">Want it on a big screen? Open <b>rattlegame.com/tv</b> on a TV, laptop or tablet and type this code there.</p>':''}<div><h3>${ps.length} here</h3><ul class="chips">${ps.map(p=>`<li class="chip">${esc(p.name)}${p.me?' (you)':''}</li>`).join('')}${out?`<li class="chip">${esc(out)} (away)</li>`:''}</ul></div>
+ ${host?`<h2>Pick a game</h2>${options(h.cfg,true,true,ps.length)}${session(h)}<div class="stick"><button class="btn" id="tocust">Customize</button><button class="btn hot" id="go">Start round 1</button></div>`:`<h3>Waiting for ${esc(LV.boss())} to start</h3>${awayBox}${briefing(h.cfg,ps.length)}${session(h)}`}</div>`);
  scrollTo(0,y);wireTop(home);if(WEB)$('#inv').onclick=async e=>{const url=location.origin+location.pathname+'#'+LV.code;try{if(navigator.share)await navigator.share({text:'Play Rattle with me',url});else{await navigator.clipboard.writeText(url);e.target.textContent='Link copied'}}catch(x){if(x?.name!=='AbortError')e.target.textContent=url}};
- if(host){$('#go').onclick=()=>LV.start();wireOpts(()=>{LV.pub({...LV.h,cfg:{...cfg}});LV.update()})}else $('#take').onclick=()=>LV.take()}
+ if(host){$('#go').onclick=()=>LV.start();wireOpts(()=>{LV.pub({...LV.h,cfg:{...cfg}});LV.update()})}else LV.chair()}
 /* ---------- this session ----------
    Stats for one party, from its first round until the last player leaves, whatever games it plays. The host adds each round as it
    judges it and sends the lot along in h.ses, so someone who joins late or reloads sees it all. Nothing is saved.
@@ -1089,9 +1106,9 @@ function liveResults(){const h=LV.h,host=LV.host(),saw=LV.seed===h.seed;if(LV.se
  if(saw&&h.champ&&LV.tease(h))return;
  drawResults({b,rows,left:Object.keys(who).filter(i=>typeof who[i]==='string'&&!rows.some(r=>r.id===i)).map(i=>({id:i,name:who[i].slice(0,14)})),win:winner(h,b,rows,who),tot:h.tot,multi:true,mine:own||null,seed:h.seed,cfg:h.cfg,sudden:isSud(h.cfg),title:h.champ?champion(m,h.champ===myId?'You':who[h.champ]||'Someone who left'):sudTitle(h.cfg,rows)||'Round '+h.round,
   note:[h.champ?final(m,h.wins||{},h.tot,who,unit(h.cfg)):standing(m,h.wins||{},h.tot,h.round,who,unit(h.cfg))||wonLine(h.cfg,h.wins,who),!h.cfg.ladder&&LB.line()?'All time: '+LB.line()+'.':'',`The next ${h.champ&&m!=='b1'?'match':'round'} starts when everyone taps the button, or ${READY/1000} seconds after the first tap.`].filter(Boolean).join(' '),
-  actions:`<button class="btn hot" id="next">${h.champ?another(m):'Next round'}</button>`+(host?`<button class="btn" id="chg">Change game</button>`:takeBtn),back:home});
+  actions:`<button class="btn hot" id="next">${h.champ?another(m):'Next round'}</button>`+(host?`<button class="btn" id="chg">Change game</button>`:awayBox),back:home});
  $('.res').insertAdjacentHTML('afterend',session(h));$('.res').insertAdjacentHTML('beforeend','<div class="rdy" id="rdy" role="status" hidden></div>');$('#next').onclick=()=>LV.tap();
- if(host){$('#chg').onclick=()=>{LV.pub({...LV.h,phase:'lobby',cfg:{...cfg}});LV.update()}}else $('#take').onclick=()=>LV.take()}
+ if(host){$('#chg').onclick=()=>{LV.pub({...LV.h,phase:'lobby',cfg:{...cfg}});LV.update()}}else LV.chair()}
 
 /* ---------- moving to the new address ----------
    A browser keeps each address's saves apart, so the old address packs everything up as text, RATTLEMOVE1:<base64 of
@@ -1307,15 +1324,15 @@ const TV=Object.assign(Object.create(LV),{R:null,h:null,heard:null,code:'',seed:
   const awake=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};awake();document.addEventListener('visibilitychange',awake);
   addEventListener('keydown',e=>{const i=$('#tvcode');if(i&&document.activeElement!==i&&/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)i.focus()}); /* on a laptop, just type the code */
   this.join(location.hash.slice(4).toUpperCase()||rand4(),false)},
- async join(code,typed,msg=''){const run=++this.run,old=this.R;this.R=null;old?.leave().catch(()=>{});Object.assign(this,{h:null,heard:null,seed:'',fin:null,code,typed,open:!typed,said:null,sig:'',msg,since:Date.now()});LV.code=code;if(!typed)history.replaceState(null,'','#tv='+code);this.draw();
+ async join(code,typed,msg=''){const run=++this.run,old=this.R;this.R=null;old?.leave().catch(()=>{});Object.assign(this,{h:null,heard:null,seed:'',fin:null,code,typed,open:!typed,owe:null,said:null,sig:'',msg,since:Date.now()});LV.code=code;if(!typed)history.replaceState(null,'','#tv='+code);this.draw();
   let R;try{R=await RattleNet.join('rattle2-'+code.toLowerCase())}catch{if(run===this.run)setTimeout(()=>{if(run===this.run)this.join(code,typed,NOLINK)},3000);return}
   if(run!==this.run)return R.leave().catch(()=>{});this.R=R;this.since=Date.now();if(msg===NOLINK)this.msg='';this.tell();R.onPeers(()=>{if(run===this.run)this.update()})},
  /* tv:1 invites the first phone to start the party here; 0 once it has a host */
- tell(){const v=+this.open;if(this.R&&v!==this.said){this.said=v;this.R.presence({tv:v}).catch(()=>{})}},
+ tell(){const o=this.open&&this.owe&&this.absent(this.owe)?.why==='quiet'&&!this.free(Date.now(),this.owe)?this.owe:null,v=+this.open+(o?o.o:'');if(this.R&&v!==this.said){this.said=v;this.R.presence({tv:+this.open,o:o&&o.o,on:o&&o.on}).catch(()=>{})}},
  update(now=Date.now()){if(!this.R)return;const h=this.hostPeer()?.h;
-  if(h){if(this.typed){this.typed=false;history.replaceState(null,'','#tv='+this.code)}this.open=false;this.msg='';const was=this.h;this.h=h;this.note(h);this.ended(h,was,now);
+  if(h){if(this.typed){this.typed=false;history.replaceState(null,'','#tv='+this.code)}this.open=false;this.owe=null;this.msg='';const was=this.h;this.h=h;this.note(h);this.ended(h,was,now);
    if(h.phase!=='play')this.held=this.back=0;else if(this.seed!==h.seed){this.seed=h.seed;this.back=0;this.held=h.paused?h.left:0;this.end=now+h.left}else if(h.paused)this.held=h.left;else if(this.held){this.held=0;this.end=now+h.left;this.back=now+BREAK}else this.end=Math.min(this.end,now+h.left)}
-  else if(!this.peers().length&&!this.typed){this.open=true;this.h=null}
+  else if(!this.peers().length&&!this.typed){if(this.h)this.owe={o:this.h.o,on:this.h.on};this.open=true;this.h=null}
   this.tell();this.draw()},
  draw(){const p=this.h?.phase;if(this.fin)this.finale();else p==='play'?this.round():p==='results'?this.results():this.lobby();this.tick()},
  put(sig,html){if(this.sig===sig)return false;this.sig=sig;const i=$('#tvcode'),v=i?.value,on=i&&document.activeElement===i;show('tv',html);const j=$('#tvcode');if(j&&v){j.value=v}if(j&&on)j.focus();this.fit();return true},
@@ -1324,7 +1341,7 @@ const TV=Object.assign(Object.create(LV),{R:null,h:null,heard:null,code:'',seed:
  link(){return location.origin+location.pathname+'#'+this.code},
  site:()=>location.host.replace(/^www\./,''),
  joinBox(){return`<div class="tvj"><div class="tvq s">${qr(this.link())}</div><div>Scan to join, or open ${esc(this.site())} and use party code<b>${esc(this.code)}</b></div></div>`},
- lobby(){const ps=this.peers(),c=this.h?.cfg,g=c&&GAMES[gameOf(c,true)],host=this.hostPeer()?.name,full=document.fullscreenEnabled&&!document.fullscreenElement;
+ lobby(){const ps=this.peers(),c=this.h?.cfg,g=c&&GAMES[gameOf(c,true)],host=this.h&&this.boss(),full=document.fullscreenEnabled&&!document.fullscreenElement;
   if(!this.put('L'+JSON.stringify([this.code,this.typed,this.msg,c,host,ps.map(p=>p.name),!!this.R,full]),`<div class="tvg tvl"><div class="tvq">${qr(this.link())}</div><div>
    ${this.typed?`<h2>Looking for party ${esc(this.code)}…</h2>`:`<h1>Scan to play Rattle</h1><p style="font-size:1.4rem">Point a phone’s camera at the square. Or open <b>${esc(this.site())}</b> on the phone, tap Play together, and join with this code:</p><p class="tvc">${esc(this.code)}</p>`}
    ${this.msg?`<p class="err" role="status">${esc(this.msg)}</p>`:!this.R?'<p class="soft">Connecting…</p>':''}
@@ -1354,7 +1371,7 @@ const TV=Object.assign(Object.create(LV),{R:null,h:null,heard:null,code:'',seed:
    <div class="side"><div><div class="tvt"><span>Round ${+h.round||1}<br>${b.run?'Ladder run':g.name}</span><b id="tvtime"></b></div><div class="bar"><i></i></div></div>
    ${b.secret?`<p class="clue" id="clue">${clueBox(b.secret.length>7?'Secret':'Secret word',b.secret,'+'+b.sp,false)}</p>`:`<p class="soft" style="font-size:1.25rem">${b.run?'':g.line+(isSud(c)?'. The last one going wins.':b.ladder?'. The clues are on your phones.':'.')}</p>`}
    <ul class="tvw" id="tvp"></ul>${this.joinBox()}</div></div>`)},
- tick(now=Date.now()){const h=this.h;if(screen!=='tv')return;if(this.fin){if(!this.sig.startsWith('F'+this.fin.seed+this.stage(now)+'.'))this.draw();return}
+ tick(now=Date.now()){this.tell();const h=this.h;if(screen!=='tv')return;if(this.fin){if(!this.sig.startsWith('F'+this.fin.seed+this.stage(now)+'.'))this.draw();return}
   if(this.typed&&this.R&&now-this.since>9000)return this.join(rand4(),false,`No party is using the code ${this.code}. Check it on a phone and type it again.`);
   if(h?.phase==='results')return this.ready(now);const e=$('#tvp');if(h?.phase!=='play'||!e||this.seed!==h.seed)return;
   const c=h.cfg,sud=isSud(c),b=board(h.seed,c),left=this.held||this.end-now,len=span(c),pre=left-len,rows=this.rows(now);
