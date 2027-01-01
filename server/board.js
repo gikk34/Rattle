@@ -15,7 +15,8 @@ const NORMAL={4:['2L','2L','2W'],5:['2L','2L','2L','2W','2W'],6:['2L','2L','2L',
 const bonusSet=(n,tl)=>{if(!tl)return BON[n];const a=NORMAL[n].slice(),want=Math.round(n*n*FILL[tl]);for(let i=0;a.length<want;i++)a.push(MORE[i%MORE.length]);return a};
 const TIMES=[60,90,120,150,180];
 const DEF={size:4,secs:120,bonus:true,cancel:true,cancel3:false,match:'open',bl:false,bm:false,min:3,steal:false,secret:false,tl:1,ladder:false,rep:false,pk:0};
-const SETS={classic:()=>({ladder:false,steal:false,bonus:'long',secret:true,tl:1,size:4,secs:90}),steal:()=>({ladder:false,steal:true,bonus:false,secret:false,tl:1,size:4,secs:90}),ladder:c=>({ladder:c.ladder==='run'?'run':true,size:4}),survival:()=>({ladder:'sudden',size:6})};
+/* what tapping a card sets: everything, so nothing changed for one game carries over to the next */
+const fresh=x=>{const{pk,...d}=DEF;return{...d,secs:90,bonus:false,...x}},SETS={classic:()=>fresh({bonus:'long',secret:true}),steal:()=>fresh({steal:true}),ladder:()=>fresh({ladder:true}),survival:()=>fresh({ladder:'sudden',size:6})};
 
 const RUDE=/fuck|shit|cunt|nigg|fag|kike|spic|wetback|rape|rapist|slut|whore|twat|jism|gook|dyke|dago|wog|coon|darky|honky|bitch|retard|piss|cock|tit(s|ty|ties)$|^(cum|tit|fart|turd|arse|ass|asses|jew|jews|jewed|jewing|abo|abos|pom|homo|homos|lesbo|lezzy|spaz|prick|pricks|boche|goy|goyim|shiksa|shikse|hebe|wop|wops|yid|yids|chink|chinks)$/;
 
@@ -38,23 +39,23 @@ const RUNGS=5,CLUE3=Object.fromEntries('ace:the highest card in many games|act:o
 const STUCK=30000,STEP=20000,HINTS=' For every 20 seconds you go without a word, another of its letters lights up: up to 3, but never the last 2.',HINT1=' If you go 30 seconds without a word, its first letter lights up.';
 const hinted=(w,ms,most)=>most?Math.max(0,Math.min(most,w.length-2,Math.floor(ms/STEP))):+(ms>=STUCK);
 const LADDER='Find five secret words from their clues, one at a time, from 3 letters up to 7. Nothing else counts. The first to find the 7-letter word wins, or whoever is furthest after 2 minutes.'+HINTS;
-/* Ladder run (c.ladder is 'run'): three ladders in a row on bigger boards. The clock starts at LEG and each finished
-   board adds LEG to what is left, plus c.up seconds more for each size up (30; 0 or missing means the first clock, always 2 minutes); it stands still for BREAK between boards. Find times are on that clock, so everything
+/* Ladder run (c.ladder is 'run'): three ladders in a row on bigger boards. c.up says which clock: FULL is one clock of FULL seconds for
+   the whole run. Runs from before January 2027 (archive Saturdays, links) start with LEG, and each finished board adds LEG plus c.up seconds for each size up, 0 or 30. It stands still for BREAK between boards. Find times are on that clock, so everything
    about a run in progress follows from when it started and the find times. */
-const LEG=120000,BREAK=3000,LEGS=[[4,7],[5,8],[6,9]],RUNSTEPS=18,isRun=c=>c?.ladder==='run',stepsIn=t=>t==='run'?RUNSTEPS:RUNGS;
-const FIRSTCLOCK='You start with 2 minutes, and finishing a board adds 2 more.',CLOCK='You start with 2 minutes. Finishing the first board adds 2:30, and the second adds 3:00.';
+const LEG=120000,BREAK=3000,LEGS=[[4,7],[5,8],[6,9]],FULL=360,RUNSTEPS=18,isRun=c=>c?.ladder==='run',stepsIn=t=>t==='run'?RUNSTEPS:RUNGS;
+const FIRSTCLOCK='You start with 2 minutes, and finishing a board adds 2 more.',CLOCK30='You start with 2 minutes. Finishing the first board adds 2:30, and the second adds 3:00.',CLOCK='You have 6 minutes for all three boards.',clockOf=up=>up===0?FIRSTCLOCK:up===30?CLOCK30:CLOCK;
 const RUN='Three ladders in a row: 3 to 7 letters on 4 × 4, 3 to 8 on 5 × 5, then 3 to 9 on 6 × 6. '+CLOCK+' The first to find the 9-letter word wins, or whoever gets furthest.'+HINTS;
 const rungs=c=>isRun(c)?RUNSTEPS:c.top?c.top-2:RUNGS;
 /* when board s runs out, in ms on the run's clock */
-const legEnd=(up,s)=>{let t=0;for(let i=0;i<=s;i++)t+=LEG+i*1000*(up||0);return t};
+const legEnd=(up,s)=>{if(up===FULL)return FULL*1000;let t=0;for(let i=0;i<=s;i++)t+=LEG+i*1000*(up||0);return t};
 const span=c=>isSud(c)?SUDMAX*1000:isRun(c)?legEnd(c.up,LEGS.length-1)+(LEGS.length-1)*BREAK:c.secs*1000;
 const legAt=(run,n)=>{let s=0,base=0;while(s<run.length-1&&n>=base+run[s].ladder.length)base+=run[s++].ladder.length;return{s,base}};
 /* Survival (c.ladder is 'sudden', its first name): an ordinary board with no letter scores. The clock starts at SUD0 seconds and every
-   word adds some, half as much once the round is SLOW seconds old, up to SUDMAX. A player's score is all the time they had,
+   word adds some (ADDS, by length), and words of 3 or 4 letters half as much once the round is SLOW seconds old, up to SUDMAX. A player's score is all the time they had,
    which follows from their words and find times, so every phone gets the same answer. */
-const SUD0=20,SLOW=120,SUDMAX=300,isSud=c=>c?.ladder==='sudden',adds=w=>w.length<5?w.length:w.length===5?6:8;
-const SUDDEN='You start with 20 seconds, and every word adds more: 3 for 3 letters, 4 for 4, 6 for 5, and 8 for 6 or more. After 2 minutes, words add half as much. The last one still going wins. Nobody can go past 5 minutes.';
-function lasted(b,words,t){let secs=SUD0;const ws=[],seen=new Set();words.forEach((w,i)=>{const at=t?.[i];if(!b.all.has(w)||seen.has(w)||!(at<=secs*1000+500))return;seen.add(w);const pts=Math.min(SUDMAX-secs,at<SLOW*1000?adds(w):Math.ceil(adds(w)/2));secs+=pts;ws.push({w,pts})});return{secs,ws}}
+const SUD0=20,SLOW=120,SUDMAX=300,isSud=c=>c?.ladder==='sudden',ADDS=[0,0,0,3,4,7,12,18,25],adds=(w,at=0)=>{const n=ADDS[Math.min(8,w.length)];return at>=SLOW*1000&&w.length<5?Math.ceil(n/2):n};
+const SUDDEN='You start with 20 seconds, and every word adds more: 3 for 3 letters, 4 for 4, 7 for 5, 12 for 6, 18 for 7, and 25 for 8 or more. After 2 minutes, words of 3 or 4 letters add half as much. The last one still going wins. Nobody can go past 5 minutes.';
+function lasted(b,words,t){let secs=SUD0;const ws=[],seen=new Set();words.forEach((w,i)=>{const at=t?.[i];if(!b.all.has(w)||seen.has(w)||!(at<=secs*1000+500))return;seen.add(w);const pts=Math.min(SUDMAX-secs,adds(w,at));secs+=pts;ws.push({w,pts})});return{secs,ws}}
 const mins=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const ownPace=c=>isRun(c)||isSud(c); /* live: each player's clock is their own */
 /* the clue box in play: a numbered blank for each letter, filled in once the word is found. The numbers are drawn in CSS, so they aren't read aloud */
@@ -66,7 +67,7 @@ const climbed=(n,ms,of=RUNGS)=>n===of?`Finished in ${clock(ms)}`:n?`Last word at
 /* Fresh words needs a running total: in a best of match, whoever is ahead in a round would hold words back for the next one */
 const repOn=c=>!!c.rep&&c.match?.[0]!=='b';
 /* a ladder ignores every other setting */
-const rules=c=>c.ladder?{...DEF,ladder:c.ladder,size:isRun(c)?0:c.size,match:c.match,...(isRun(c)?{up:c.up??30}:{}),...(isSud(c)?{}:{hint:c.hint??3}),secs:isSud(c)?SUD0:120,bonus:false,cancel:false,cancel3:false}:{...c,rep:repOn(c)};
+const rules=c=>c.ladder?{...DEF,ladder:c.ladder,size:isRun(c)?0:c.size,match:c.match,...(isRun(c)?{up:c.up??FULL}:{}),...(isSud(c)?{}:{hint:c.hint??3}),secs:isSud(c)?SUD0:120,bonus:false,cancel:false,cancel3:false}:{...c,rep:repOn(c)};
 let LIST7=null,CW=null;
 function ladderBoard(seed,n){const fix=FIXED[seed];if(fix){const b={n,cells:fix.cells.split(' '),bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};b.ladder=fix.ladder.split(' ');for(const w of b.ladder)b.all.set(w,best(b,w));return b}
  const r=rng('ladder,'+seed+','+n),one=a=>a[r()*a.length|0];
@@ -175,7 +176,7 @@ const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='R'&&da
 const stepsOf=d=>kindOf(d)==='L'?rungs(cfgFor(d)):DAILIES[kindOf(d)].of;
 
 const text = parts => parts.join('\n');
-export const MADE = "q8xcmt7xfdfj";
+export const MADE = "13vv9kuvygq8w";
 export function sum(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 /* is the game that is live the one this copy was made from? */
 export const same = html => sum(text([...html.matchAll(/\/\*<server>\*\/\n([\s\S]*?)\/\*<\/server>\*\//g)].map(m => m[1]))) === MADE;
