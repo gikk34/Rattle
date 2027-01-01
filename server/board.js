@@ -107,7 +107,10 @@ function solve(b){let m=0;for(const c of b.cells)m|=maskOf(c);const out=new Map(
 const cache=new Map();
 /* words a good board should have, by size, and the share of them expected when only longer words count */
 const ENOUGH={4:90,5:220,6:380},SHARE={3:1,4:.75,5:.5};
-function board(seed,c){if(c.ladder&&!isSud(c)){const k=c.ladder+'ladder,'+seed+','+c.size+(c.top?','+c.top:'')+(c.up?',up'+c.up:'');if(!cache.has(k))cache.set(k,isRun(c)?{...runBoard(seed),up:c.up||0}:c.top?{...legBoard(seed,c.size,c.top,new Set(GRIM)),ms:c.secs*1000}:ladderBoard(seed,c.size));return cache.get(k)}
+/* c.over: the letters and the secret word of the board without bonus tiles, with the tiles laid over them. Sunday's daily puzzle uses it, so its
+   board needn't be picked again and a page from before Sundays had bonus tiles still has the right letters */
+function board(seed,c){if(c.over){const k='over,'+seed;if(!cache.has(k)){const b={...board(seed,{...c,over:0,bonus:bonusOf(false,longOn(c))})},at=shuffle([...b.cells.keys()],rng(k));b.bon=b.cells.map(()=>'');bonusSet(b.n,c.tl).forEach((x,i)=>b.bon[at[i]]=x);b.all=solve(b);cache.set(k,b)}return cache.get(k)}
+ if(c.ladder&&!isSud(c)){const k=c.ladder+'ladder,'+seed+','+c.size+(c.top?','+c.top:'')+(c.up?',up'+c.up:'');if(!cache.has(k))cache.set(k,isRun(c)?{...runBoard(seed),up:c.up||0}:c.top?{...legBoard(seed,c.size,c.top,new Set(GRIM)),ms:c.secs*1000}:ladderBoard(seed,c.size));return cache.get(k)}
  const min=c.min||3,key=[seed,c.size,c.bonus,...(min>3?[min]:[]),...(c.secret?['secret']:[]),...(tilesOn(c)&&c.tl?['tl'+c.tl]:[])].join();if(cache.has(key))return cache.get(key);
  const r=rng(key),n=c.size,long=longOn(c),floor=Math.max(min,long?5:3);let keep=null,top=-1;const fix=FIXED[seed];if(fix){keep={n,cells:fix.cells.split(' '),bon:fix.bon.split(','),long,min,secret:fix.secret};keep.all=solve(keep)} /* long game: pick boards rich in words of 5+ letters */
  for(let k=0;!fix&&k<30;k++){const cells=letters(n,r),bon=Array(n*n).fill('');
@@ -158,7 +161,8 @@ const REDO={'2026-12-30':54,'2026-12-31':28,'R2026-02-21':1,'R2026-02-28':3,'R20
 /* Rattle's first daily was on REAL. The archive goes back further, to ARCH, with puzzles made for it that play by today's rules.
    Their entries in REDO, chosen by pick.year.cjs, keep the archive free of repeats and grim words. Don't change any of these once live */
 const REAL='2026-12-27',ARCH='2026-01-01',isMade=d=>d.replace(/^[LRS]/,'')<REAL;
-const DAILY={size:4,secs:90,bonus:'long',tl:1,min:3,secret:true,sp:30},DAILYL=rules({ladder:true,size:4,match:'open'}),/* The daily ladder builds through the week: Thursday is one 5 x 5 ladder and Friday one 6 x 6, made like boards 2 and 3 of a Ladder
+/* Nick's Sundays: the daily puzzle has bonus tiles too, from SUNDAY on. Don't change SUNDAY once it has come */
+const DAILY={size:4,secs:90,bonus:'long',tl:1,min:3,secret:true,sp:30},SUNDAY='2027-01-03',DAILY7={...DAILY,bonus:'both',over:1},puzzleCfg=d=>d>=SUNDAY&&new Date(d+'T12:00').getDay()===0?DAILY7:DAILY,DAILYL=rules({ladder:true,size:4,match:'open'}),/* The daily ladder builds through the week: Thursday is one 5 x 5 ladder and Friday one 6 x 6, made like boards 2 and 3 of a Ladder
    run (top: the longest word) with 30 seconds more for each size up, and Saturday is the whole run. Earlier days were all 4 x 4. Don't change BUILD once live */
  HINTDAY='2026-12-30',DAILYL1={...DAILYL,hint:0},BUILD='2026-12-31',TALL={4:{...DAILYL,size:5,top:8,secs:150},5:{...DAILYL,size:6,top:9,secs:180}},ladderCfg=d=>d>=BUILD&&TALL[new Date(d+'T12:00').getDay()]||(d>='2026-12-27'&&d<HINTDAY?DAILYL1:DAILYL),
  daySeed=(d,r=RULES)=>'daily-'+d+(REDO[d]&&(r===RULES||!isNew(d))?'.'+REDO[d]:''); /* a game started under the old rules keeps its board */
@@ -171,12 +175,12 @@ const KINDS=['','L','R',...(survivalOn()?['S']:[])],EVENT=6,isEvent=d=>new Date(
  ladderOf=d=>isEvent(d)?'R':'L',onToday=()=>KINDS.filter(k=>!/[LR]/.test(k)||k===ladderOf(today()));
 /* Saturday challenges before BUILD had 2 minutes for every board */
 const RUN1={...DAILIES.R.cfg,up:0};
-const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='R'&&dateOf(d)<BUILD?RUN1:kindOf(d)==='L'?ladderCfg(dateOf(d)):kindOf(d)?DAILIES[kindOf(d)].cfg:isMade(d)||isNew(d)&&r===RULES?DAILY:BEFORE,stamp=(d,r=RULES)=>isNew(d)&&r===RULES?{r}:{};
+const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='R'&&dateOf(d)<BUILD?RUN1:kindOf(d)==='L'?ladderCfg(dateOf(d)):kindOf(d)?DAILIES[kindOf(d)].cfg:isMade(d)||isNew(d)&&r===RULES?puzzleCfg(d):BEFORE,stamp=(d,r=RULES)=>isNew(d)&&r===RULES?{r}:{};
 /* how many words that day's ladder has */
 const stepsOf=d=>kindOf(d)==='L'?rungs(cfgFor(d)):DAILIES[kindOf(d)].of;
 
 const text = parts => parts.join('\n');
-export const MADE = "13vv9kuvygq8w";
+export const MADE = "y6ojow2fm1a";
 export function sum(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 /* is the game that is live the one this copy was made from? */
 export const same = html => sum(text([...html.matchAll(/\/\*<server>\*\/\n([\s\S]*?)\/\*<\/server>\*\//g)].map(m => m[1]))) === MADE;
