@@ -24,7 +24,7 @@
     const notify = () => { notifying ||= setTimeout(() => { notifying = 0; if (!dead) peerFns.forEach(f => f()); }, 0); };
     function drop(k, why) {
       const p = peers.get(k), id = p?.presence.id;
-      if (p) { peers.delete(k); if (id) away.set(id, { peer: k, why, at: Date.now() }); notify(); }
+      if (p) { peers.delete(k); if (id) away.set(id, { peer: k, name: p.presence.name, why, at: Date.now() }); notify(); }
       else for (const a of away.values()) if (a.peer === k && why !== 'quiet') { a.why = why; a.at = Date.now(); notify(); } // had gone quiet before
     }
     async function pack(msg) {
@@ -79,6 +79,7 @@
       me,
       peers: () => [...peers.values()],
       away: id => away.get(id),
+      gone: () => [...away].map(([id, a]) => ({ id, ...a })),
       async presence(patch) {
         const p = peers.get(me), s = { ...p.presence, ...patch };
         for (const k in s) if (s[k] === null) delete s[k];
