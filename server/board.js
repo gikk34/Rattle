@@ -61,7 +61,7 @@ const ownPace=c=>isRun(c)||isSud(c); /* live: each player's clock is their own *
 /* the clue box in play: a numbered blank for each letter, filled in once the word is found. The numbers are drawn in CSS, so they aren't read aloud */
 const clueBox=(label,w,right,got,hint,hard)=>{const d=clueOf(w,hard);return`<span class="ch"><b>${label}</b><span class="vh">, ${w.length} letters </span><span class="sl">${[...w].map((x,i)=>`<i${i<hint?' class="hint"':''}>${got||i<hint?x.toUpperCase():''}</i>`).join('')}</span><b> ${right}</b></span><span class="vh">: </span><span class="cd" style="font-size:${d.length>80?15:d.length>45?17:20}px">${esc(d[0].toUpperCase()+d.slice(1))}</span>`};
 /* The first steps of a ladder have plain, everyday clues and the last ones dictionary clues: the last 2 of 5 words, the last 3 of 6 or 7. clues.json is plain up to 6 letters and dictionary style from 7; HARD has dictionary clues for the 6-letter words, which can be either */
-const clueOf=(w,hard)=>hard&&HARD[w]||CLUE3[w]||CLUES[w];
+const clueOf=(w,hard)=>hard&&(HARD[w]||WIDE6[w])||CLUE3[w]||CLUES[w]||WIDE[w];
 let HARD={};
 const hardStep=(k,of)=>k>=of-(of>5?3:2);
 const val=r=>r.pts-(r.ms||0)/1e6; /* rounds are won on this */
@@ -71,24 +71,30 @@ const climbed=(n,ms,of=RUNGS)=>n===of?`Finished in ${clock(ms)}`:n?`Last word at
 const repOn=c=>!!c.rep&&c.match?.[0]!=='b';
 /* a ladder ignores every other setting */
 const rules=c=>c.ladder?{...DEF,ladder:c.ladder,size:isRun(c)?0:c.size,match:c.match,...(isRun(c)?{up:c.up??FULL}:{}),...(isSud(c)?{}:{hint:c.hint??3}),secs:isSud(c)?SUD0:120,bonus:false,cancel:false,cancel3:false}:{...c,rep:repOn(c)};
-let LIST7=null,CW=null;
+let LIST7=null,CW=null,BIG=null;
+/* more words for ladders, each with its clue: WIDE has plain ones, WIDE6 the dictionary-style ones of 6 letters. They must stay out of CLUES, because the dailies,
+   the archive and links sent before them depend on exactly which words are in there. Only a ladder whose seed starts with A uses them */
+let WIDE={},WIDE6={};const bigger=seed=>/^(run)?A[A-Z]{12}\+*$/.test(seed),
+ banks=seed=>{LIST7??=bankOf(7);CW??=[...Object.keys(CLUE3),...Object.keys(CLUES).filter(w=>w.length<7&&w.length>3&&!RUDE.test(w))];if(!bigger(seed))return{l7:LIST7,cw:CW,of:bankOf};
+  const m=k=>Object.keys(WIDE).filter(w=>w.length===k);BIG??={l7:[...LIST7,...m(7)],cw:[...CW,...Object.keys(WIDE).filter(w=>w.length<7)],of:k=>[...bankOf(k),...m(k)]};return BIG},
+ bankOf=k=>Object.keys(CLUES).filter(w=>w.length===k&&!/q/.test(w)&&!RUDE.test(w));
 function ladderBoard(seed,n){const fix=FIXED[seed];if(fix){const b={n,cells:fix.cells.split(' '),bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};b.ladder=fix.ladder.split(' ');for(const w of b.ladder)b.all.set(w,best(b,w));return b}
  const r=rng('ladder,'+seed+','+n),one=a=>a[r()*a.length|0];
- LIST7??=Object.keys(CLUES).filter(w=>w.length===7&&!/q/.test(w)&&!RUDE.test(w));CW??=[...Object.keys(CLUE3),...Object.keys(CLUES).filter(w=>w.length<7&&w.length>3&&!RUDE.test(w))];
- for(;;){const big=one(LIST7),p=[r()*n*n|0];while(p.length<7){const o=NB[n][p.at(-1)].filter(j=>!p.includes(j));if(!o.length)break;p.push(one(o))}if(p.length<7)continue;
+ const{l7,cw}=banks(seed);
+ for(;;){const big=one(l7),p=[r()*n*n|0];while(p.length<7){const o=NB[n][p.at(-1)].filter(j=>!p.includes(j));if(!o.length)break;p.push(one(o))}if(p.length<7)continue;
   const cells=letters(n,r);p.forEach((i,k)=>cells[i]=big[k]);
   const b={n,cells,bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};let m=0;for(const c of cells)m|=maskOf(c);
-  const by={3:[],4:[],5:[],6:[]};for(const w of CW)if(!(maskOf(w)&~m)&&best(b,w))by[w.length].push(w);
+  const by={3:[],4:[],5:[],6:[]};for(const w of cw)if(!(maskOf(w)&~m)&&best(b,w))by[w.length].push(w);
   const L=[big];for(const k of[6,5,4,3]){const ok=by[k].filter(w=>!L.some(x=>x.includes(w)||x.slice(0,4)===w.slice(0,4)));if(!ok.length)break;L.unshift(one(ok))}
   if(L.length<RUNGS)continue;for(const w of L)b.all.set(w,best(b,w));b.ladder=L;return b}}
 /* boards 2 and 3 of a run: the longest words, 7 letters and up, are laid out first, and the rest have to turn up by themselves */
-function legBoard(seed,n,top,used){const r=rng('run,'+seed+','+n),one=a=>a[r()*a.length|0],bank=k=>Object.keys(CLUES).filter(w=>w.length===k&&!/q/.test(w)&&!RUDE.test(w));LIST7??=bank(7);CW??=[...Object.keys(CLUE3),...Object.keys(CLUES).filter(w=>w.length<7&&w.length>3&&!RUDE.test(w))];
- const long={7:LIST7,8:bank(8),9:bank(9)},clash=(w,L)=>used.has(w)||L.some(x=>x.includes(w)||x.slice(0,4)===w.slice(0,4));
+function legBoard(seed,n,top,used){const r=rng('run,'+seed+','+n),one=a=>a[r()*a.length|0],{l7,cw,of:bank}=banks(seed);
+ const long={7:l7,8:bank(8),9:bank(9)},clash=(w,L)=>used.has(w)||L.some(x=>x.includes(w)||x.slice(0,4)===w.slice(0,4));
  const lay=(cells,w)=>{for(let t=0;t<60;t++){const p=[];for(let k=0;k<w.length;k++){const o=(k?NB[n][p.at(-1)]:[...cells.keys()]).filter(j=>!p.includes(j)&&(!cells[j]||cells[j]===w[k]));if(!o.length)break;p.push(one(o))}if(p.length===w.length){p.forEach((i,k)=>cells[i]=w[k]);return true}}return false};
  for(;;){const cells=Array(n*n).fill(''),L=[];for(let k=top;k>6;k--){const w=one(long[k]);if(clash(w,L)||!lay(cells,w))break;L.unshift(w)}if(L.length<top-6)continue;
   const fill=letters(n,r);cells.forEach((c,i)=>{if(!c)cells[i]=fill[i]});
   const b={n,cells,bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};let m=0;for(const c of cells)m|=maskOf(c);
-  const by={3:[],4:[],5:[],6:[]};for(const w of CW)if(!(maskOf(w)&~m)&&best(b,w))by[w.length].push(w);
+  const by={3:[],4:[],5:[],6:[]};for(const w of cw)if(!(maskOf(w)&~m)&&best(b,w))by[w.length].push(w);
   for(const k of[6,5,4,3]){const ok=by[k].filter(w=>!clash(w,L));if(!ok.length)break;L.unshift(one(ok))}
   if(L.length<top-2)continue;for(const w of L)b.all.set(w,best(b,w));b.ladder=L;return b}}
 /* a run's board is its first one, plus run: all three, and ladder: all 18 words in order */
@@ -100,7 +106,7 @@ const climb=(b,p)=>{let k=0,ms=0;const cap=b.run?legEnd(b.up,LEGS.length-1):b.ms
 /* ---------- dictionary, boards, scoring ---------- */
 let WORDS=[],MASK,SET,CLUES={}; /* CLUES: common words with a definition that works as a clue */
 const maskOf=w=>{let m=0;for(let i=0;i<w.length;i++)m|=1<<(w.charCodeAt(i)-97);return m};
-async function loadWords(){const[r,k]=await Promise.all([fetch('words.txt'),fetch('clues.json')]);if(!r.ok||!k.ok)throw Error('words '+r.status+' '+k.status);CLUES=await k.json();WORDS=(await r.text()).trim().split(/\s+/);MASK=Int32Array.from(WORDS,maskOf);SET=new Set(WORDS)}
+async function loadWords(){const[r,k,m]=await Promise.all([fetch('words.txt'),fetch('clues.json'),fetch('more.json')]);if(!r.ok||!k.ok||!m.ok)throw Error('words '+r.status+' '+k.status+' '+m.status);CLUES=await k.json();[WIDE,WIDE6]=await m.json();WORDS=(await r.text()).trim().split(/\s+/);MASK=Int32Array.from(WORDS,maskOf);SET=new Set(WORDS)}
 function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const NB={};for(const n of[4,5,6])NB[n]=[...Array(n*n)].map((_,i)=>[...Array(n*n).keys()].filter(j=>j!==i&&Math.abs((i/n|0)-(j/n|0))<2&&Math.abs(i%n-j%n)<2));
@@ -133,7 +139,7 @@ const mkCode=c=>{let k=0;for(const[f,l]of FIELDS)k=k*l.length+Math.max(0,l.index
 const mkSeed=()=>rand4()+rand4()+rand4(); /* for games that don't need a code: long enough never to repeat */
 /* a seed whose ladder or secret word shares nothing with the words already played. When there are too few words left for that, the board with the fewest repeats */
 const puzzle=(seed,c)=>{const b=board(seed,c);return b.ladder||(b.secret?[b.secret]:[])};
-function freshSeed(c,used){if(!c.ladder&&!c.secret||isSud(c))return mkSeed();const old=new Set(used),t=Date.now();let keep='',least=1/0;do{const s=mkSeed(),n=puzzle(s,c).filter(w=>old.has(w)).length;if(n<least){least=n;keep=s}}while(least&&Date.now()-t<1500);return keep}
+function freshSeed(c,used,big=true){if(!c.ladder&&!c.secret||isSud(c))return mkSeed();const old=new Set(used),t=Date.now();let keep='',least=1/0;do{const s=(big&&c.ladder?'A':'')+mkSeed(),n=puzzle(s,c).filter(w=>old.has(w)).length;if(n<least){least=n;keep=s}}while(least&&Date.now()-t<1500);return keep}
 /* this phone's games, solo and pass the phone: no word comes up twice until the page is closed */
 let SEEN=[];
 const nextSeed=c=>{c=rules(c);const s=freshSeed(c,SEEN);SEEN=[...SEEN,...(isSud(c)?[]:puzzle(s,c))].slice(-900);return s};
@@ -189,7 +195,7 @@ const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='R'&&da
 const stepsOf=d=>kindOf(d)==='L'?rungs(cfgFor(d)):DAILIES[kindOf(d)].of;
 
 const text = parts => parts.join('\n');
-export const MADE = "17u4rncicszb6";
+export const MADE = "ovjzyw1dei8ic";
 export function sum(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 /* is the game that is live the one this copy was made from? */
 export const same = html => sum(text([...html.matchAll(/\/\*<server>\*\/\n([\s\S]*?)\/\*<\/server>\*\//g)].map(m => m[1]))) === MADE;
