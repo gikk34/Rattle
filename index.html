@@ -1173,12 +1173,16 @@ const SV={own:WEB&&!OLDSITE,mail:false,state:'',busy:false,again:false,pull:true
  /* just before a daily starts: has another copy of Rattle played it already? No answer in time, or no connection: play on, and the first result counts */
  async other(day){if(!WEB)return;const id=pid;try{const r=await Promise.race([this.ask('board',{id,miss:[day,...(dateOf(day)===today()?[]:['C'+day])]}),new Promise(f=>setTimeout(f,2500))]);if(r&&id===pid)DAY.mine(r.mine)}catch{}},
  /* the daily leaderboards: send what the server hasn't had, and get the rankings that are on the screen */
- async days(){if(!WEB)return;if(this.dbusy){this.dagain=true;return}this.dbusy=true;clearTimeout(this.dt);DAY.share();const id=pid;
+ fixed:false,
+ async days(){if(!WEB)return;if(this.dbusy){this.dagain=true;return}this.dbusy=true;clearTimeout(this.dt);DAY.share();const id=pid;let fix=null;
   try{for(let turn=0;turn<20;turn++){const put=[];for(const[pre,o]of[['',DAY.all],['C',DAY.extra]])for(const d in o){const e=o[d][id];if(e&&!e.sv&&put.length<30)put.push([pre+d,e])}
-    const ask=DAY.want(),n=store.get('me','').trim().slice(0,14),r=await this.ask('board',{id,name:n,put:put.map(([d,{sv,...e}])=>[d,e]),ask,know:Object.keys(store.get('know',{})),miss:id===pid&&!turn?DAY.miss():[]});
+    const ask=DAY.want(),n=store.get('me','').trim().slice(0,14),r=await this.ask('board',{id,name:n,put:put.map(([d,{sv,...e}])=>[d,e]),ask,know:Object.keys(store.get('know',{})),miss:id===pid&&!turn?DAY.miss():[],...(fix?{fix}:{})});
      if(id===pid&&DAY.mine(r.mine)){const g=$('#go')?.dataset.day;if(screen==='home')home();else if(screen==='daily'&&g&&myDay(g))dailyPage(g)}
     const wait=new Set(r.later);for(const[d,e]of put)if(!wait.has(d)){e.sv=1;if(d[0]==='C')delete e.l}for(const d of[...r.no,...r.bad])DAY.no.add(d);if(DAY.no.size)set0('refused',[...DAY.no].slice(-40));
     for(const a in r.boards)DAY.got(a,r.boards[a]);DAY.trim();DAY.as={n,as:r.as};
+     /* once a visit: if this phone's lifetime score is higher than the server's, tell it what each past day is worth here. The server takes this until January 7, 2027 */
+     fix=null;if(!this.fixed&&id===pid&&n&&put.length<30&&!wait.size&&TRACKS.some(q=>('l:'+q in r.boards||'!l:'+q in r.boards)&&lifeOwn(q).pts>((r.boards['l:'+q]||r.boards['!l:'+q]).me?.p||0))){this.fixed=true;
+      fix=[...new Set([...Object.keys(store.get('mydays',{})),...Object.keys(DAY.all)])].filter(d=>DAYKEY.test(d)&&dateOf(d)<today()&&kindOf(d)!=='S').map(d=>[d,dayPts(d,myDay(d))]).filter(x=>x[1]>0).slice(0,400);if(fix.length)continue;fix=null}
     set0('days',DAY.all);set0('lates',DAY.extra);DAY.online=true;if(this.mail!==!!r.email){this.mail=!!r.email;const b=$('#save');if(b)b.hidden=!this.mail&&!this.key;const c=$('#code');if(c)c.hidden=!this.mail&&!this.key}if(put.length<30&&!wait.size||put.length&&wait.size>=put.length)break}}
   catch(e){console.warn(e.message);DAY.online=false;this.dt=setTimeout(()=>this.days(),30000)}
   this.dbusy=false;drawDays();if(this.dagain){this.dagain=false;this.days()}}};
