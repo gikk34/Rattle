@@ -397,7 +397,7 @@ const today=()=>dayOf(new Date());
 /* ---------- home ---------- */
 const HOME={n:4,cells:[...'rkattlizofwesnhd'],bon:['','','2L','','','','','3L','2W','','','','','','','']};
 let G=null; /* current local game */
-function home(){tally('leave');G=null;BACK.left();LV.leave();
+function home(){tally('leave');G=null;BACK.left();LV.leave();if(OLDSITE&&!ticking())return movedPage();
   show('home',`<div class="top"><span class="sp"></span><claude-people></claude-people><claude-share></claude-share></div>
  <div class="home"><div id="art">${tiles(HOME)}</div><div class="side"><h1>Rattle</h1><p>Swipe tiles to spell words. Every word scores its letter values, so a Z beats a long string of vowels.</p>
  <div class="modes">${WEB?'<button class="mode hot" id="rejoin" hidden><b>Rejoin your game</b><span></span></button><button class="mode hot" id="live"><b>Play together</b><span>Each on your own phone, no sign-in</span></button>':'<button class="mode hot" id="duo"><b>Two phones</b><span>Same board on each phone, no sign-in</span></button>'}
@@ -676,7 +676,7 @@ const defFile=l=>DEFS[l]??=fetch(`defs/${l}.json`).then(r=>{if(!r.ok)throw Error
 async function define(w){const el=$('#def');el.dataset.w=w;const put=(t,of)=>{if(el.dataset.w!==w)return;el.textContent='';const b=document.createElement('b');b.textContent=w;el.append(b,of?` (from ${of}): `:': ',t)};
  put('looking it up…');try{let d=(await defFile(w[0]))[w],of='';if(d?.[0]==='='){of=d.slice(1);d=(await defFile(of[0]))[of]}put(d||'no short definition for this one.',d?of:'')}catch{put('couldn’t load the definition. Tap the word to try again.')}}
 /* the Share button: a count, a score and a link, never a word. "mine" is this player's row, null when they weren't in the round */
-const SITE=WEB?location.origin+location.pathname:'https://gikk34.github.io/Rattle/';
+const SITE=WEB?location.origin+location.pathname:'https://rattlegame.com/';
 /* A challenge link holds the puzzle, its settings and the sender's score: #play=2.<seed>.<size>.<secs>.<modes>.<tiles>.<min>.<ladder>.<points>.<words>.<ms>.<adjusted>,
    or #play=2.d.<day>.<points>.<words>.<ms> for a daily (e, not d, for a daily puzzle from CLASSIC on). No names and no words. The 2 goes up when boards change. The points are what
    the sender's words are worth by themselves, since a friend plays alone: adjusted is 1 when canceling or round bonuses made the round's score differ. */
@@ -701,7 +701,7 @@ function challenge(v){const note=(h,t,label,go)=>{show('chal',top()+`<div class=
   return note('This one has closed',`It was the ${DAILIES[k].name.replace('Daily','daily')} for ${niceDay(d)}, and each one stays open for ${LATE} days. They got ${toBeat(all[key],cfgFor(v.day))}.`,`Play today’s ${DAILIES[ladderOf(today())==='R'&&k?'R':now].it}`,()=>dailyPage((k?ladderOf(today()):'')+today()))}
  const c=v.cfg,f=all[key].first;show('chal',top()+`<div class="col"><h2>Can you beat this?</h2><p class="clue"><b>To beat:</b> ${toBeat(v,c)}.</p>${v.adj?`<p class="soft">${ADJ}</p>`:''}<p>${isRun(c)?`Same three boards. Ladder run: ${RUN.replace(CLOCK,clockOf(c.up))}`:`Same board, ${sq(c.size)}${c.ladder?'':`, ${c.secs} seconds`}.${isSud(c)?' Survival: '+SUDDEN:c.ladder?' Secret word ladder: '+LADDER:(tilesOn(c)&&c.tl<2?' Bonus tiles.':'')+modeText(c)+(c.min>3?` Words need ${c.min} letters or more.`:'')}`}</p>${f?'<p class="soft">You’ve played this one before, so you know the board. Your first try still counts as the real one.</p>':''}<button class="btn hot" id="go">${f?'Play it again':'Start'}</button></div>`);
  wireTop(home);$('#go').onclick=()=>begin({mode:'solo',rival:true,cfg:c,seed:v.seed,players:[{id:'me',name:'You',tot:0}]})}
-function openLink(){const v=WEB&&readLink(location.hash);if(!v)return false;tally('send','link');history.replaceState(null,'',location.pathname);LV.leave();challenge(v);return true}
+function openLink(){if(OLDSITE&&location.hash.length>1){location.replace(NEWSITE+location.hash);return true}const v=WEB&&readLink(location.hash);if(!v)return false;tally('send','link');history.replaceState(null,'',location.pathname);LV.leave();challenge(v);return true}
 addEventListener('hashchange',()=>{if(screen!=='play'&&!LV.R&&WORDS.length)openLink()});
 function brag(o){const{b,sudden,mine:r}=o, pass=G?.mode==='pass',day=G?.mode==='daily',n=r.ws.length,of=b.ladder?.length,I=pass?'Our best player':'I',us=pass?'us':'me',words=`${n} word${n===1?'':'s'}`;
  const date=day&&dateOf(G.day),when=date===today()?'today’s':date===dayBack(1)?'yesterday’s':day?`the ${niceDay(date).replace(/^\w+, /,'')}`:'',at=day?`${when} Rattle ${G.kind==='R'?'Saturday challenge':'daily '+DAILIES[G.kind||''].it}`:b.ladder?`a Rattle ${b.run?'Ladder run':'Secret word ladder'}`:sudden?'Rattle Survival':'Rattle';
@@ -1067,6 +1067,16 @@ function liveResults(){const h=LV.h,host=LV.host();if(LV.seed!==h.seed){LV.seed=
 const OLDHOST='gikk34.github.io',NEWSITE='https://rattlegame.com/',OLDSITE=WEB&&location.hostname===OLDHOST,MOVE='RATTLEMOVE1:';
 /* www would keep its own separate saves, so it always hands over to the main address */
 if(WEB&&location.hostname==='www.rattlegame.com')location.replace(NEWSITE+location.hash);
+/* The old address is no longer a place to play. Links with something after the # (challenges, party codes) and phones with
+   nothing saved go straight on. A phone that still has scores here gets a page that offers to move them, every time, because
+   this address can't tell whether they arrived. Nothing saved here is ever deleted. A daily with its clock running can be finished. */
+const full=k=>Object.values(store.get(k,{})||{}).some(v=>v&&!v.gone),
+ unmoved=()=>{try{return['rounds','mydays','late','words'].some(full)||Object.keys(localStorage).some(k=>/^rattle\.(best|daily|dayrun)/.test(k)&&store.get(k.slice(7),null))}catch{return false}},
+ ticking=()=>[...KINDS.map(k=>store.get('dayrun'+k,null)),...Object.values(store.get('late',{}))].some(u=>u&&Date.now()<u.end),
+ GOING=OLDSITE&&(location.hash.length>1||!unmoved()&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches));
+if(GOING)location.replace(NEWSITE+location.hash);
+function movedPage(){const has=unmoved();show('moved',`<div class="col"><h2>Rattle has moved</h2><p>Rattle is now at <b>rattlegame.com</b>.</p>${has?`<p>This phone still has your scores from the old address: ${inIt(packed())}. Bring them along so you don’t start from zero.</p><button class="btn hot" id="mvs">Move my scores</button><button class="btn" id="on">I’ve already moved them</button>`:'<button class="btn hot" id="on">Go to rattlegame.com</button>'}${APP()?`<p class="soft">For the new home screen icon, open rattlegame.com in your browser and add it to your home screen.${has?' Don’t delete this icon until your scores show up in the new one, because deleting it erases the scores saved here.':' Then you can delete this one.'}</p>`:''}</div>`);
+ if(has)$('#mvs').onclick=moveOut;$('#on').onclick=()=>{location.href=NEWSITE}}
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),fin=Number.isFinite,DAYKEY=/^[LRS]?\d{4}-\d\d-\d\d$/,BEST=/^best[A-Za-z0-9]{0,24}$/;
 function packed(){settle();const o={v:1,pid,best:{},rounds:LB.all,days:DAY.all,mydays:store.get('mydays',{}),rivals:store.get('rivals',{}),know:store.get('know',{}),words:FAV.all(),me:store.get('me',''),names:store.get('names',null),cfg:store.get('cfg',null),mute:store.get('mute',false),off:!!store.get('tally',{}).off};
  for(const k of KINDS){const d=store.get('daily'+k,null)?.day;if(d&&!o.mydays[d]){const m=myDay(d);if(m)o.mydays[d]=m}} /* results from before mydays */
@@ -1233,7 +1243,7 @@ function unlocked(){show('code',top()+`<div class="col"><h2>It’s unlocked</h2>
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>G&&['play','hand','results','ready'].includes(screen)?{G,screen,left:P?P.end-Date.now():0}:{});
 fetch('hard.json').then(r=>r.ok?r.json():{}).then(d=>HARD=d).catch(()=>{}); /* without it, those words keep their plain clue */
-async function start(d){try{await loadWords()}catch(e){console.warn(e);app.innerHTML='<h1>Rattle</h1><p>The dictionary didn’t load. Check your connection.</p><button class="btn hot" id="again">Try again</button>';$('#again').onclick=()=>start(d);return}
+async function start(d){if(GOING)return;try{await loadWords()}catch(e){console.warn(e);app.innerHTML='<h1>Rattle</h1><p>The dictionary didn’t load. Check your connection.</p><button class="btn hot" id="again">Try again</button>';$('#again').onclick=()=>start(d);return}
  const inv=WEB&&location.hash.match(/^#([A-Z]{4})$/i);fit();tally('open');DAY.load();fidFor();settle();LB.connect();home();PAY.look();if(openLink())return;openMove();SV.sync();SV.days();if(inv)liveHome('',inv[1].toUpperCase());if(d?.G?.players&&d.screen){G=d.G;if(d.screen==='results')results();else if(d.screen==='hand')handoff();else if(d.screen==='ready')duoReady();else{playTurn();if(d.left)P.end=Date.now()+d.left}}}
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
