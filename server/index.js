@@ -11,7 +11,7 @@ import { load, unload, facts, scoreOf, same, RUDE, stepsOf, SURVIVAL } from './b
 
 const FROM = 'Rattle <hello@rattlegame.com>', DAILY_EMAILS = 90; // Resend's free plan stops at 100 a day
 const EMAIL = /^[^\s@"<>(),;:\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/, SESSION = /^([0-9a-f]{64})\.([0-9a-f]{48})$/, DAY = /^[LRS]?(\d{4}-\d\d-\d\d)$/, ID = /^[0-9a-f]{12}$/;
-const KEY = /^(b:best[A-Za-z0-9]{0,24}|r:[A-Z0-9-]{5,24}|d:[LRS]?\d{4}-\d\d-\d\d|v:[A-Za-z0-9-]{5,24}|s:(me|names|cfg|mute|pid)|f:[0-9a-f]{12})$/;
+const KEY = /^(b:best[A-Za-z0-9]{0,24}|r:[A-Z0-9-]{5,24}|d:[LRS]?\d{4}-\d\d-\d\d|v:[A-Za-z0-9-]{5,24}|s:(me|names|cfg|mute|pid)|[fw]:[0-9a-f]{12})$/;
 const num = (x, lo, hi) => Number.isFinite(x) && x >= lo && x <= hi, isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 /* dailies from before online saving have no words left on the phones, so for the days before SPLIT, and only until OLD_DAYS, a bare score is accepted */
 const OLD_DAYS = '2027-01-07', FIRST_DAY = '2026-12-27';
@@ -22,13 +22,14 @@ const CLASSIC = '2026-12-30', RULES = 3;
 const newer = {
   b: (a, b) => b > a,
   r: (a, b) => (b.t || b.at) > (a.t || a.at),
-  d: (a, b) => !!a.late && !b.late, // one try a day: the first result stays
+  d: (a, b, first, k) => /^d:\d/.test(k) && !a.p !== !b.p ? !a.p : !!a.late && !b.late, // one try a day: the first result stays, except a zero on the puzzle
   v: (a, b) => b.at > a.at,
   f: (a, b) => b.at > a.at, // people played together with
+  w: (a, b) => b.n > a.n, // how often one phone's player found each word
   s: (a, b, first) => !first, // a phone that has just joined takes over the saved settings
 };
 const fits = (k, v) => k[0] === 'b' ? num(v, 0, 9e6) : k[0] === 's' ? v !== null : isObj(v) && (k[0] !== 'r' || num(v.at, 0, 1e14) && (v.t === undefined || num(v.t, 0, 1e14)))
-  && (k[0] !== 'v' && k[0] !== 'f' || num(v.at, 1, 1e14)) && (k[0] !== 'd' || num(v.p, 0, 9e6));
+  && (k[0] !== 'v' && k[0] !== 'f' || num(v.at, 1, 1e14)) && (k[0] !== 'd' || num(v.p, 0, 9e6)) && (k[0] !== 'w' || num(v.n, 0, 1e9) && isObj(v.w));
 
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), random = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
@@ -74,7 +75,7 @@ export class Vault extends DurableObject {
     let count = kv.get('count'); const was = count, next = n + 1, out = new Map(), took = new Set();
     for (const [k, v, first] of items) {
       const row = sql.exec('SELECT v FROM items WHERE k = ?', k).toArray()[0], s = JSON.stringify(v);
-      if (row && (row.v === s || !newer[k[0]](JSON.parse(row.v), v, first))) { if (row.v !== s) out.set(k, row.v); continue; }
+      if (row && (row.v === s || !newer[k[0]](JSON.parse(row.v), v, first, k))) { if (row.v !== s) out.set(k, row.v); continue; }
       if (!row && ++count > 30000) { count--; continue; }
       sql.exec('INSERT INTO items (k, v, n) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v, n = excluded.n', k, s, next); took.add(k);
     }
@@ -186,11 +187,15 @@ export class Days extends DurableObject {
     if (!w || w.low !== low) sql.exec('INSERT INTO who (line, low, num, n) VALUES (?, ?, ?, ?) ON CONFLICT (line) DO UPDATE SET low = excluded.low, num = excluded.num, n = excluded.n', line, low, this.numFor(n), n);
     else if (w.n !== n) sql.exec('UPDATE who SET n = ? WHERE line = ?', n, line);
     if (sql.exec('SELECT line FROM fids WHERE f = ?', fid).toArray()[0]?.line !== line) sql.exec('INSERT INTO fids (f, line) VALUES (?, ?) ON CONFLICT (f) DO UPDATE SET line = excluded.line', fid, line);
-    const had = sql.exec('SELECT v, p FROM res WHERE day = ? AND line = ?', day, line).toArray()[0];
-    if (had && (late || had.v !== null)) return; // a day counts once
+    const had = sql.exec('SELECT v, p, m FROM res WHERE day = ? AND line = ?', day, line).toArray()[0];
+    /* A day counts once, except that a zero on the puzzle can be played again. A zero played again as a catch-up keeps its place on that
+       day's own leaderboard and adds to the lifetime score; m -1 marks it, so that happens once */
+    const own = !!had && had.v !== null, redo = !!had && !k && !had.p && e.p > 0 && had.m !== -1;
+    if (had && (late || own) && !redo) return;
     const v = late ? null : valOf(e), pts = half(k === 'S' ? Math.min(e.p, 300) : k ? Math.min(e.p, stepsOf(day)) : e.p, e.o);
-    sql.exec('INSERT INTO res (day, line, v, p, c, m) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (day, line) DO UPDATE SET v = excluded.v, p = excluded.p, c = excluded.c, m = excluded.m', day, line, v, late ? pts : e.p, e.c ?? null, e.m ?? null);
-    if (!late) this.swap('d:' + day, null, v, touched);
+    if (late && own) sql.exec('UPDATE res SET m = -1 WHERE day = ? AND line = ?', day, line);
+    else sql.exec('INSERT INTO res (day, line, v, p, c, m) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (day, line) DO UPDATE SET v = excluded.v, p = excluded.p, c = excluded.c, m = excluded.m', day, line, v, late ? pts : e.p, e.c ?? null, had && !k && had.p && !e.p ? -1 : e.m ?? null);
+    if (!late) this.swap('d:' + day, own ? had.v : null, v, touched);
     const add = (k, lp, ln, dp, dn) => {
       const o = sql.exec('SELECT lp, ln, dp, dn, avg FROM tot WHERE k = ? AND line = ?', k, line).toArray()[0] || { lp: 0, ln: 0, dp: 0, dn: 0, avg: null };
       const t = { lp: o.lp + lp, ln: o.ln + ln, dp: o.dp + dp, dn: o.dn + dn }, avg = t.dn >= ALL_MIN[k] ? t.dp / t.dn : null;
@@ -199,9 +204,9 @@ export class Days extends DurableObject {
       this.swap('a:' + k, o.avg, avg, touched);
       if (dn && !o.dn) { this.list('a:' + k).n++; touched.add('a:' + k); }
     };
-    const lp = had ? pts - had.p : pts, ln = had ? 0 : 1; // had: a catch-up was counted first, and now the day's own result has come in
+    const lp = had ? Math.max(0, pts - had.p) : pts, ln = had ? 0 : 1; // had: a catch-up was counted first, and now the day's own result has come in
     if (k === 'R') { add('L', lp, ln, 0, 0); if (!late) add('R', 0, 0, e.p, 1); }
-    else add(k, lp, ln, late ? 0 : e.p, late ? 0 : 1);
+    else add(k, lp, ln, late ? 0 : e.p, late || own ? 0 : 1);
   }
   /* the board and its words for a day, worked out once with the game's own code and then kept. null: can't be checked just now */
   async factsOf(day, may) {
@@ -248,7 +253,13 @@ export class Days extends DurableObject {
     const fid = good.length ? await fidOf(id) : '', touched = new Set(); let old = false;
     this.ctx.storage.transactionSync(() => {
       for (const [key, e] of good) {
-        if (sql.exec('SELECT 1 FROM days WHERE day = ? AND id = ?', key, id).toArray().length) continue;
+        const had = sql.exec('SELECT e FROM days WHERE day = ? AND id = ?', key, id).toArray()[0];
+        if (had) { // the first result stays, except a zero on the puzzle: that one can be played again
+          if (!/^C?\d/.test(key) || !e.p || JSON.parse(had.e).p) continue;
+          e.n = nameOf(e.n); sql.exec('UPDATE days SET e = ? WHERE day = ? AND id = ?', JSON.stringify(e), key, id);
+          if (early(key)) old = true; else this.count(key, id, e, fid, touched);
+          continue;
+        }
         /* a crowd of made-up players from one address: 60 new ones a day is more than any household or classroom needs */
         if (this.on !== now) { this.on = now; this.fresh = new Map(); }
         if (!sql.exec('SELECT 1 FROM fids WHERE f = ?', fid).toArray().length) { const c = this.fresh.get(ip) || 0; if (c >= 60) { later.push(key); continue; } this.fresh.set(ip, c + 1); }
@@ -272,7 +283,7 @@ export class Days extends DurableObject {
     /* All days: with a crowd only those who have played enough days are ranked. Before that, everyone is */
     const small = t === 'a' && L.n < CROWD, all = small ? sql.exec('SELECT line, lp, ln, dp, dn, dp * 1.0 / dn AS v FROM tot WHERE k = ? AND dn > 0', k).toArray().sort((a, b) => b.v - a.v) : null;
     const v = r => t === 'l' ? r.lp : r.v, n = small ? all.length : L.v.length, at = r => small ? 1 + all.filter(x => x.v > r.v).length : place(v(r));
-    const out = r => ({ at: at(r), n: this.label(r.line), ...(r.line === line ? { me: 1 } : {}), ...(t === 'd' ? { p: r.p, c: r.c, ...(r.m ? { m: r.m } : {}) } : t === 'a' ? { v: r.v, d: r.dn } : { p: r.lp, d: r.ln }) });
+    const out = r => ({ at: at(r), n: this.label(r.line), ...(r.line === line ? { me: 1 } : {}), ...(t === 'd' ? { p: r.p, c: r.c, ...(r.m > 0 ? { m: r.m } : {}) } : t === 'a' ? { v: r.v, d: r.dn } : { p: r.lp, d: r.ln }) });
     const mine = small ? all.find(x => x.line === line) : get('AND line = ?', line)[0], o = { n };
     if (mine) o.me = { ...out(mine), below: small ? all.filter(x => x.v < mine.v).length : below(v(mine)) };
     else if (t === 'a' && !small) { const r = sql.exec('SELECT dn FROM tot WHERE k = ? AND line = ?', k, line).toArray()[0]; o.need = Math.max(1, ALL_MIN[k] - (r?.dn || 0)); }
