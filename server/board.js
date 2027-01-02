@@ -73,10 +73,10 @@ const repOn=c=>!!c.rep&&c.match?.[0]!=='b';
 const rules=c=>c.ladder?{...DEF,ladder:c.ladder,size:isRun(c)?0:c.size,match:c.match,...(isRun(c)?{up:c.up??FULL}:{}),...(isSud(c)?{}:{hint:c.hint??3}),secs:isSud(c)?SUD0:120,bonus:false,cancel:false,cancel3:false}:{...c,rep:repOn(c)};
 let LIST7=null,CW=null,BIG=null;
 /* more words for ladders, each with its clue: WIDE has plain ones, WIDE6 the dictionary-style ones of 6 letters. They must stay out of CLUES, because the dailies,
-   the archive and links sent before them depend on exactly which words are in there. Only a ladder whose seed starts with A uses them */
-let WIDE={},WIDE6={};const bigger=seed=>/^(run)?A[A-Z]{12}\+*$/.test(seed),
- banks=seed=>{LIST7??=bankOf(7);CW??=[...Object.keys(CLUE3),...Object.keys(CLUES).filter(w=>w.length<7&&w.length>3&&!RUDE.test(w))];if(!bigger(seed))return{l7:LIST7,cw:CW,of:bankOf};
-  const m=k=>Object.keys(WIDE).filter(w=>w.length===k);BIG??={l7:[...LIST7,...m(7)],cw:[...CW,...Object.keys(WIDE).filter(w=>w.length<7)],of:k=>[...bankOf(k),...m(k)]};return BIG},
+   the archive and links sent before them depend on exactly which words are in there. Only a ladder whose seed starts with A (the first batch, MOREA) or E (both) uses them */
+let WIDE={},WIDE6={},MOREA=[];const bigger=seed=>/^(?:run)?([AE])[A-Z]{12}\+*$/.exec(seed)?.[1],
+ banks=seed=>{LIST7??=bankOf(7);CW??=[...Object.keys(CLUE3),...Object.keys(CLUES).filter(w=>w.length<7&&w.length>3&&!RUDE.test(w))];const L=bigger(seed);if(!L)return{l7:LIST7,cw:CW,of:bankOf};
+  const all=L==='A'?MOREA:Object.keys(WIDE),m=k=>all.filter(w=>w.length===k);BIG??={};return BIG[L]??={l7:[...LIST7,...m(7)],cw:[...CW,...all.filter(w=>w.length<7)],of:k=>[...bankOf(k),...m(k)]}},
  bankOf=k=>Object.keys(CLUES).filter(w=>w.length===k&&!/q/.test(w)&&!RUDE.test(w));
 function ladderBoard(seed,n){const fix=FIXED[seed];if(fix){const b={n,cells:fix.cells.split(' '),bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};b.ladder=fix.ladder.split(' ');for(const w of b.ladder)b.all.set(w,best(b,w));return b}
  const r=rng('ladder,'+seed+','+n),one=a=>a[r()*a.length|0];
@@ -106,7 +106,7 @@ const climb=(b,p)=>{let k=0,ms=0;const cap=b.run?legEnd(b.up,LEGS.length-1):b.ms
 /* ---------- dictionary, boards, scoring ---------- */
 let WORDS=[],MASK,SET,CLUES={}; /* CLUES: common words with a definition that works as a clue */
 const maskOf=w=>{let m=0;for(let i=0;i<w.length;i++)m|=1<<(w.charCodeAt(i)-97);return m};
-async function loadWords(){const[r,k,m]=await Promise.all([fetch('words.txt'),fetch('clues.json'),fetch('more.json')]);if(!r.ok||!k.ok||!m.ok)throw Error('words '+r.status+' '+k.status+' '+m.status);CLUES=await k.json();[WIDE,WIDE6]=await m.json();WORDS=(await r.text()).trim().split(/\s+/);MASK=Int32Array.from(WORDS,maskOf);SET=new Set(WORDS)}
+async function loadWords(){const[r,k,m]=await Promise.all([fetch('words.txt'),fetch('clues.json'),fetch('more.json')]);if(!r.ok||!k.ok||!m.ok)throw Error('words '+r.status+' '+k.status+' '+m.status);CLUES=await k.json();{const[a,b,c={},d={}]=await m.json();MOREA=Object.keys(a);WIDE={...a,...c};WIDE6={...b,...d}}WORDS=(await r.text()).trim().split(/\s+/);MASK=Int32Array.from(WORDS,maskOf);SET=new Set(WORDS)}
 function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const NB={};for(const n of[4,5,6])NB[n]=[...Array(n*n)].map((_,i)=>[...Array(n*n).keys()].filter(j=>j!==i&&Math.abs((i/n|0)-(j/n|0))<2&&Math.abs(i%n-j%n)<2));
@@ -139,10 +139,13 @@ const mkCode=c=>{let k=0;for(const[f,l]of FIELDS)k=k*l.length+Math.max(0,l.index
 const mkSeed=()=>rand4()+rand4()+rand4(); /* for games that don't need a code: long enough never to repeat */
 /* a seed whose ladder or secret word shares nothing with the words already played. When there are too few words left for that, the board with the fewest repeats */
 const puzzle=(seed,c)=>{const b=board(seed,c);return b.ladder||(b.secret?[b.secret]:[])};
-function freshSeed(c,used,big=true){if(!c.ladder&&!c.secret||isSud(c))return mkSeed();const old=new Set(used),t=Date.now();let keep='',least=1/0;do{const s=(big&&c.ladder?'A':'')+mkSeed(),n=puzzle(s,c).filter(w=>old.has(w)).length;if(n<least){least=n;keep=s}}while(least&&Date.now()-t<1500);return keep}
-/* this phone's games, solo and pass the phone: no word comes up twice until the page is closed */
-let SEEN=[];
-const nextSeed=c=>{c=rules(c);const s=freshSeed(c,SEEN);SEEN=[...SEEN,...(isSud(c)?[]:puzzle(s,c))].slice(-900);return s};
+function freshSeed(c,used,big='E'){if(!c.ladder&&!c.secret||isSud(c))return mkSeed();let old=new Set(used);const t=Date.now();let keep='',least=1/0,cut=0;
+ do{const s=(c.ladder?big:'')+mkSeed(),n=puzzle(s,c).filter(w=>old.has(w)).length;if(n<least){least=n;keep=s}
+  if(least&&!cut&&Date.now()-t>500){cut=1;least=1/0;old=new Set(used.slice(-Math.ceil(used.length/2)))}}while(least&&Date.now()-t<1200);return keep} /* no luck in half a second: let the older half come back */
+/* ladder and secret words played on this phone, in any mode and dailies too, oldest first. They stay away from new games, also after the page is closed */
+const SEEN=()=>{const l=store.get('seen',[]);return Array.isArray(l)?l.filter(w=>typeof w==='string'):[]},
+ remember=b=>{const ws=b.ladder||(b.secret?[b.secret]:[]);if(ws.length){const on=new Set(ws);store.set('seen',[...SEEN().filter(w=>!on.has(w)),...ws].slice(-2000))}};
+const nextSeed=c=>{c=rules(c);return freshSeed(c,SEEN())};
 const readNew=s=>{let v=HEAD.indexOf(s[0]);for(const c of s.slice(1))v=v*26+c.charCodeAt(0)-65;if(v>=LUCK*COMBOS)return null;let k=v%COMBOS;const o={seed:s};for(const[f,l]of[...FIELDS].reverse()){o[f]=l[k%l.length];k=Math.floor(k/l.length)}return o};
 const readCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');if(s.length===6&&HEAD.includes(s[0]))return readNew(s);const i=ABC.indexOf(s[0]),t=ABC.indexOf(s[1]),m=ABC.indexOf(s[2]);const x=s.length>5?s.charCodeAt(5)-65:0,y=s.length>6?s.charCodeAt(6)-65:0;return(s.length===5||s.length===6&&x>0&&x<24||s.length===7&&x<24&&y>0&&y<4)&&i>=0&&i<18&&t>=0&&t<15?{seed:s,size:x>11?6:i%6<3?4:5,min:3+(x>>2)%3,secs:TIMES[t%5],bonus:y&1?'both':TYPES[i%3],secret:!!(y&2),match:m>=0&&m<15?MATCHES[m%5]:'open',bl:!!(x&1),bm:!!(x&2)}:null};
 const LONG='The 5th letter of every word counts double. Words of 6 letters or more score double for the whole word.';
@@ -195,7 +198,7 @@ const kindOf=d=>/^[LRS]/.test(d)?d[0]:'',cfgFor=(d,r=RULES)=>kindOf(d)==='R'&&da
 const stepsOf=d=>kindOf(d)==='L'?rungs(cfgFor(d)):DAILIES[kindOf(d)].of;
 
 const text = parts => parts.join('\n');
-export const MADE = "ovjzyw1dei8ic";
+export const MADE = "udtukudbuh8e";
 export function sum(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 /* is the game that is live the one this copy was made from? The published page carries MADE in a note, put there by build/make.mjs */
 export const same = html => html.includes('<!--' + MADE + '-->') || sum(text([...html.matchAll(/\/\*<server>\*\/\n([\s\S]*?)\/\*<\/server>\*\//g)].map(m => m[1]))) === MADE;

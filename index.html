@@ -228,10 +228,10 @@ const repOn=c=>!!c.rep&&c.match?.[0]!=='b';
 const rules=c=>c.ladder?{...DEF,ladder:c.ladder,size:isRun(c)?0:c.size,match:c.match,...(isRun(c)?{up:c.up??FULL}:{}),...(isSud(c)?{}:{hint:c.hint??3}),secs:isSud(c)?SUD0:120,bonus:false,cancel:false,cancel3:false}:{...c,rep:repOn(c)};
 let LIST7=null,CW=null,BIG=null;
 /* more words for ladders, each with its clue: WIDE has plain ones, WIDE6 the dictionary-style ones of 6 letters. They must stay out of CLUES, because the dailies,
-   the archive and links sent before them depend on exactly which words are in there. Only a ladder whose seed starts with A uses them */
-let WIDE={},WIDE6={};const bigger=seed=>/^(run)?A[A-Z]{12}\+*$/.test(seed),
- banks=seed=>{LIST7??=bankOf(7);CW??=[...Object.keys(CLUE3),...Object.keys(CLUES).filter(w=>w.length<7&&w.length>3&&!RUDE.test(w))];if(!bigger(seed))return{l7:LIST7,cw:CW,of:bankOf};
-  const m=k=>Object.keys(WIDE).filter(w=>w.length===k);BIG??={l7:[...LIST7,...m(7)],cw:[...CW,...Object.keys(WIDE).filter(w=>w.length<7)],of:k=>[...bankOf(k),...m(k)]};return BIG},
+   the archive and links sent before them depend on exactly which words are in there. Only a ladder whose seed starts with A (the first batch, MOREA) or E (both) uses them */
+let WIDE={},WIDE6={},MOREA=[];const bigger=seed=>/^(?:run)?([AE])[A-Z]{12}\+*$/.exec(seed)?.[1],
+ banks=seed=>{LIST7??=bankOf(7);CW??=[...Object.keys(CLUE3),...Object.keys(CLUES).filter(w=>w.length<7&&w.length>3&&!RUDE.test(w))];const L=bigger(seed);if(!L)return{l7:LIST7,cw:CW,of:bankOf};
+  const all=L==='A'?MOREA:Object.keys(WIDE),m=k=>all.filter(w=>w.length===k);BIG??={};return BIG[L]??={l7:[...LIST7,...m(7)],cw:[...CW,...all.filter(w=>w.length<7)],of:k=>[...bankOf(k),...m(k)]}},
  bankOf=k=>Object.keys(CLUES).filter(w=>w.length===k&&!/q/.test(w)&&!RUDE.test(w));
 function ladderBoard(seed,n){const fix=FIXED[seed];if(fix){const b={n,cells:fix.cells.split(' '),bon:Array(n*n).fill(''),long:false,min:3,sp:0,all:new Map()};b.ladder=fix.ladder.split(' ');for(const w of b.ladder)b.all.set(w,best(b,w));return b}
  const r=rng('ladder,'+seed+','+n),one=a=>a[r()*a.length|0];
@@ -261,7 +261,7 @@ const climb=(b,p)=>{let k=0,ms=0;const cap=b.run?legEnd(b.up,LEGS.length-1):b.ms
 /* ---------- dictionary, boards, scoring ---------- */
 let WORDS=[],MASK,SET,CLUES={}; /* CLUES: common words with a definition that works as a clue */
 const maskOf=w=>{let m=0;for(let i=0;i<w.length;i++)m|=1<<(w.charCodeAt(i)-97);return m};
-async function loadWords(){const[r,k,m]=await Promise.all([fetch('words.txt'),fetch('clues.json'),fetch('more.json')]);if(!r.ok||!k.ok||!m.ok)throw Error('words '+r.status+' '+k.status+' '+m.status);CLUES=await k.json();[WIDE,WIDE6]=await m.json();WORDS=(await r.text()).trim().split(/\s+/);MASK=Int32Array.from(WORDS,maskOf);SET=new Set(WORDS)}
+async function loadWords(){const[r,k,m]=await Promise.all([fetch('words.txt'),fetch('clues.json'),fetch('more.json')]);if(!r.ok||!k.ok||!m.ok)throw Error('words '+r.status+' '+k.status+' '+m.status);CLUES=await k.json();{const[a,b,c={},d={}]=await m.json();MOREA=Object.keys(a);WIDE={...a,...c};WIDE6={...b,...d}}WORDS=(await r.text()).trim().split(/\s+/);MASK=Int32Array.from(WORDS,maskOf);SET=new Set(WORDS)}
 function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const NB={};for(const n of[4,5,6])NB[n]=[...Array(n*n)].map((_,i)=>[...Array(n*n).keys()].filter(j=>j!==i&&Math.abs((i/n|0)-(j/n|0))<2&&Math.abs(i%n-j%n)<2));
@@ -294,10 +294,13 @@ const mkCode=c=>{let k=0;for(const[f,l]of FIELDS)k=k*l.length+Math.max(0,l.index
 const mkSeed=()=>rand4()+rand4()+rand4(); /* for games that don't need a code: long enough never to repeat */
 /* a seed whose ladder or secret word shares nothing with the words already played. When there are too few words left for that, the board with the fewest repeats */
 const puzzle=(seed,c)=>{const b=board(seed,c);return b.ladder||(b.secret?[b.secret]:[])};
-function freshSeed(c,used,big=true){if(!c.ladder&&!c.secret||isSud(c))return mkSeed();const old=new Set(used),t=Date.now();let keep='',least=1/0;do{const s=(big&&c.ladder?'A':'')+mkSeed(),n=puzzle(s,c).filter(w=>old.has(w)).length;if(n<least){least=n;keep=s}}while(least&&Date.now()-t<1500);return keep}
-/* this phone's games, solo and pass the phone: no word comes up twice until the page is closed */
-let SEEN=[];
-const nextSeed=c=>{c=rules(c);const s=freshSeed(c,SEEN);SEEN=[...SEEN,...(isSud(c)?[]:puzzle(s,c))].slice(-900);return s};
+function freshSeed(c,used,big='E'){if(!c.ladder&&!c.secret||isSud(c))return mkSeed();let old=new Set(used);const t=Date.now();let keep='',least=1/0,cut=0;
+ do{const s=(c.ladder?big:'')+mkSeed(),n=puzzle(s,c).filter(w=>old.has(w)).length;if(n<least){least=n;keep=s}
+  if(least&&!cut&&Date.now()-t>500){cut=1;least=1/0;old=new Set(used.slice(-Math.ceil(used.length/2)))}}while(least&&Date.now()-t<1200);return keep} /* no luck in half a second: let the older half come back */
+/* ladder and secret words played on this phone, in any mode and dailies too, oldest first. They stay away from new games, also after the page is closed */
+const SEEN=()=>{const l=store.get('seen',[]);return Array.isArray(l)?l.filter(w=>typeof w==='string'):[]},
+ remember=b=>{const ws=b.ladder||(b.secret?[b.secret]:[]);if(ws.length){const on=new Set(ws);store.set('seen',[...SEEN().filter(w=>!on.has(w)),...ws].slice(-2000))}};
+const nextSeed=c=>{c=rules(c);return freshSeed(c,SEEN())};
 const readNew=s=>{let v=HEAD.indexOf(s[0]);for(const c of s.slice(1))v=v*26+c.charCodeAt(0)-65;if(v>=LUCK*COMBOS)return null;let k=v%COMBOS;const o={seed:s};for(const[f,l]of[...FIELDS].reverse()){o[f]=l[k%l.length];k=Math.floor(k/l.length)}return o};
 const readCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');if(s.length===6&&HEAD.includes(s[0]))return readNew(s);const i=ABC.indexOf(s[0]),t=ABC.indexOf(s[1]),m=ABC.indexOf(s[2]);const x=s.length>5?s.charCodeAt(5)-65:0,y=s.length>6?s.charCodeAt(6)-65:0;return(s.length===5||s.length===6&&x>0&&x<24||s.length===7&&x<24&&y>0&&y<4)&&i>=0&&i<18&&t>=0&&t<15?{seed:s,size:x>11?6:i%6<3?4:5,min:3+(x>>2)%3,secs:TIMES[t%5],bonus:y&1?'both':TYPES[i%3],secret:!!(y&2),match:m>=0&&m<15?MATCHES[m%5]:'open',bl:!!(x&1),bm:!!(x&2)}:null};
 const LONG='The 5th letter of every word counts double. Words of 6 letters or more score double for the whole word.';
@@ -774,7 +777,7 @@ function nextLeg(){setLeg();const plus=P.up===FULL?'same clock':(P.up?clock(LEG+
 const addCount=()=>{const tray=$('.tray');tray.insertAdjacentHTML('beforeend','<div class="count">3</div>');wireSwipe(tray)};
 /* sudden: the clock is as long as this player's words have made it */
 function stretch(){const from=P.end-P.secs*1000;P.secs=lasted(P.b,P.words,P.times).secs;P.end=from+P.secs*1000}
-function play(o){P={...o,path:[],lost:new Set(),over:false,lastTick:0,base:0};if(o.sudden)stretch();if(o.b.run){P.run=o.b.run;P.up=o.b.up;P.t0=o.end-LEG;setLeg()}
+function play(o){remember(o.b);P={...o,path:[],lost:new Set(),over:false,lastTick:0,base:0};if(o.sudden)stretch();if(o.b.run){P.run=o.b.run;P.up=o.b.up;P.t0=o.end-LEG;setLeg()}
  if(!fitW)fit();show('play',top(esc(o.label))+`<div class="play${o.b.secret||o.b.ladder?' c':''}"><div class="hud"><div><span>Time</span><b id="time"></b></div><div><span id="wc"></span><b id="pts"></b></div></div><div class="bar"><i></i></div>${o.b.ladder?'<p class="clue" id="clue"></p>':''}${o.b.secret?`<p class="clue" id="clue"></p>`:''}<div class="cur" id="cur"></div>${tiles(P.b,o.sudden||P.b.ladder)}<div class="acts"><button class="btn" id="clr">Clear</button><button class="btn hot" id="ok">Enter word</button></div><ul class="chips" id="others"></ul><ul class="chips" id="found"></ul><div id="taken"></div></div>`);
  wireTop(()=>{tally('mark');P=null;o.leave()});$('#ok').onclick=submit;$('#clr').onclick=()=>setPath([]);
  addCount();if(WEB)navigator.wakeLock?.request('screen').then(l=>{lock?.release();lock=l}).catch(()=>{});paint();hint();tick()}
@@ -976,7 +979,7 @@ const LV={froze:0,thaw:0,
  async open(code,make){const room=WEB?RattleNet:await Promise.race([window.claude?.use?window.claude.use('room'):null,new Promise(r=>setTimeout(r,12000,null))]);if(!room)throw{code:'off'};
   this.leave();const R=await room.join('rattle2-'+code.toLowerCase());this.R=R;this.code=code;this.since=Date.now();this.words=[];
   const nm=store.get('me','')||'Player',seat=store.get('seat',null);if(seat&&seat.code===code&&seat.name===nm&&Date.now()-seat.at<432e5)myId=seat.id; /* back in the same party, maybe in a new tab: still the same player */
-  store.set('seat',{code,name:nm,id:myId,at:Date.now()});await R.presence({id:myId,name:nm,k:4,...(WEB&&await fidFor()?{u:fid}:{})});
+  store.set('seat',{code,name:nm,id:myId,at:Date.now()});await R.presence({id:myId,name:nm,k:5,...(WEB&&await fidFor()?{u:fid}:{})});
   if(WEB){R.onData(d=>{if(d&&d.lb)LB.merge(d.lb)});this.met=new Set();try{history.replaceState(null,'','#'+code)}catch{}}
   this.off=R.onPeers(()=>this.update(),()=>{if(this.R===R){this.R=null;liveHome('You were disconnected from the party.')}});
   if(make)this.pub({v:1,phase:'lobby',cfg:{...cfg},round:0,seed:'',tot:{}});this.update()},
@@ -1020,7 +1023,7 @@ const LV={froze:0,thaw:0,
   if(e&&screen==='play')e.innerHTML=this.others().map(p=>`<li class="chip">${esc(p.name)}${p.away?' (away)':''}<b>${p.c?.s===this.seed?+p.c.n||0:0}${this.h?.cfg.ladder?' of '+board(this.h.seed,this.h.cfg).ladder.length:''}</b></li>`).join('')},
  start(){const h=this.h,again=h.phase==='lobby'||!!h.champ;if(isSud(again?cfg:h.cfg)){const old=this.peers().filter(p=>!p.me&&!(p.k>2));if(old.length)return hush(`${old.map(p=>p.name).join(' and ')} needs to close and reopen Rattle to play Survival.`)} /* they'd count the seconds differently */
   let c=again?rules(cfg):h.cfg;if(c.ladder&&!isSud(c))c={...c,hint:this.peers().every(p=>p.me||p.k>1)?3:0};if(isRun(c)){const all=n=>this.peers().every(p=>p.me||p.k>n);c={...c,up:all(2)?FULL:all(0)?30:0}};
-  const uw=this.h.uw?this.h.uw.split(' '):[],seed=freshSeed(c,uw,this.peers().every(p=>p.me||p.k>3)); /* k 4: knows the bigger ladder banks */board(seed,c);if(!isSud(c))uw.push(...puzzle(seed,c));tally('send',info('live',c,this.peers().length));this.pub({v:h.v,phase:'play',cfg:c,round:again?1:h.round+1,seed,g:again?seed:h.g,tot:again?{}:h.tot,rn:again?{}:h.rn||{},wins:again?{}:h.wins||{},champ:null,...(uw.length?{uw:uw.slice(WEB?-900:-100).join(' ')}:{}),left:3000+span(c)});this.update()},
+  const uw=this.h.uw?this.h.uw.split(' '):[],seed=freshSeed(c,[...SEEN(),...uw],(n=>this.peers().every(p=>p.me||p.k>n))(4)?'E':this.peers().every(p=>p.me||p.k>3)?'A':''); /* k 4 knows the ladder words of A, k 5 those of E */board(seed,c);if(!isSud(c))uw.push(...puzzle(seed,c));tally('send',info('live',c,this.peers().length));this.pub({v:h.v,phase:'play',cfg:c,round:again?1:h.round+1,seed,g:again?seed:h.g,tot:again?{}:h.tot,rn:again?{}:h.rn||{},wins:again?{}:h.wins||{},champ:null,...(uw.length?{uw:uw.slice(WEB?-900:-100).join(' ')}:{}),left:3000+span(c)});this.update()},
  players(h){return this.peers().map(p=>{const words=p.w?.s===h.seed&&typeof p.w.l==='string'?p.w.l.split(' ').filter(Boolean):null;return{id:p.id,name:p.name,words,t:Array.isArray(p.w?.t)?p.w.t:[],half:words?flagged(words,p.w.r):[]}})},
  /* woke: when this phone last came back from being asleep. What it remembers may be old, so it hears the others out before judging a round or taking over */
  tickHost(){const now=Date.now();if(now-(this.ran||now)>3000)this.woke=now;this.ran=now;if(!this.R)return;const hp=this.hostPeer(),fresh=now-(this.woke||0)<15000;
